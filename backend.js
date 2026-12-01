@@ -132,9 +132,9 @@ const sample = Object.assign((p, o) => ask(p, o), {
 /* ---------- what the page sees ---------- */
 window.WS = {
   ready, photoUrl, session,
-  async signIn(email){
+  async signIn(email, password){
     if (!sb) throw new Error('not set up yet');
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname + '#admin', shouldCreateUser: false } });
+    const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) throw error;
   },
   async signOut(){ if (sb) await sb.auth.signOut(); },

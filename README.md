@@ -19,10 +19,14 @@ The built-in events and clubs live in `index.html` (search for `const SEED` and 
 
 To add another admin later, run: `insert into ws_admins (email) values ('their@email.com');`
 
-### 2. Supabase sign-in
-1. **Authentication → URL Configuration:** leave the **Site URL** as Spoonbook's. Only **add** `https://weaverside.co.uk/` under **Redirect URLs**, and save.
-2. Your admin email (littlelighthousedigital@gmail.com) needs an account in this project: **Authentication → Users → Add user → Send invitation**, then accept the invite from that inbox. (The sign-in box only sends links to people who already have an account, so strangers can't sign up.)
-3. The sign-in email will look like a Spoonbook email, because the two sites share sign-in. That's expected.
+### 2. Admin account (no emails needed)
+Weaverside shares Spoonbook's sign-in system, so it avoids sending any emails (they'd come from Spoonbook's address).
+1. **Authentication → Users → Add user → Create new user**.
+2. Email `littlelighthousedigital@gmail.com`, choose a password, tick **Auto Confirm User**, then **Create user**.
+3. Sign in at `weaverside.co.uk/#admin` with that email and password.
+
+Forgotten the password? Change it in the same Users screen (⋯ → Reset/Update password) rather than an email reset.
+Leave Authentication → URL Configuration alone: Weaverside doesn't need it.
 
 ### 3. Connect the site to Supabase
 Already done in [`config.js`](config.js) (Spoonbook's project URL and publishable key, both safe to be public). Never paste the secret / service_role key there.
@@ -51,7 +55,7 @@ It can take from a few minutes to a few hours to start working.
 ---
 
 ## Day to day
-- **Admin:** go to `weaverside.co.uk/#admin` (also linked in the footer), sign in with the emailed link.
+- **Admin:** go to `weaverside.co.uk/#admin` (also linked in the footer) and sign in with your email and password.
 - **Add events:** paste a post or add a poster photo in the importer, check the draft, Publish. Or fill the form by hand.
 - **Approve submissions:** they appear under *Waiting for approval*.
 - **Photos:** *Add landscape photo* on any card while signed in. Portrait photos are refused.

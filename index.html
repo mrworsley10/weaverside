@@ -199,8 +199,8 @@ footer{background:var(--river);color:#d8eef1;padding:24px max(5vw,16px);font-siz
 <section id="v-admin" hidden><div class="band"><div class="wrap">
   <h2>Admin</h2>
   <div class="panel" id="signin" style="margin-bottom:14px">
-    <div id="siOut"><p style="margin-top:0">Sign in with your admin email. We'll send you a link.</p>
-      <form id="siForm" class="row"><input id="siEmail" type="email" required placeholder="you@example.com" aria-label="Email" style="flex:1 1 240px;width:auto"><button class="btn alt">Email me a sign-in link</button></form></div>
+    <div id="siOut"><p style="margin-top:0">Admin sign-in</p>
+      <form id="siForm" class="row"><input id="siEmail" type="email" required autocomplete="username" placeholder="Email" aria-label="Email" style="flex:1 1 220px;width:auto"><input id="siPass" type="password" required autocomplete="current-password" placeholder="Password" aria-label="Password" style="flex:1 1 180px;width:auto"><button class="btn alt">Sign in</button></form></div>
     <div id="siIn" hidden><span id="siWho"></span> <button type="button" class="btn ghost" id="siOff" style="margin-left:8px">Sign out</button></div>
     <p class="msg" id="siMsg" aria-live="polite"></p>
   </div>
@@ -614,8 +614,8 @@ route();render();renderClubs();renderMine();renderQueue([]);
 $("#adminNote").textContent="Connecting…";
 {const A=window.WS;
   A.session().then(s=>{if(s){$("#siOut").hidden=true;$("#siIn").hidden=false;$("#siWho").textContent="Signed in as "+(s.user.email||"")}});
-  $("#siForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#siMsg");m.textContent="Sending…";
-    try{await A.signIn($("#siEmail").value.trim());m.textContent="Check your email for the sign-in link."}catch(e){m.textContent="Couldn't send the link: "+(e&&e.message||"try again")}};
+  $("#siForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#siMsg");m.textContent="Signing in…";
+    try{await A.signIn($("#siEmail").value.trim(),$("#siPass").value);location.reload()}catch(e){m.textContent="Couldn't sign in. Check your email and password."}};
   $("#siOff").onclick=async()=>{await A.signOut();location.reload()};
 }
 
