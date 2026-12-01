@@ -62,6 +62,7 @@ select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .ven{display:flex;gap:6px;align-items:flex-start;color:var(--soft);font-weight:600;font-size:15px;margin-top:2px}
 .ven svg{width:16px;height:16px;flex:none;margin-top:3px}
 .club .art{min-height:100%}
+.claim{margin:6px 0 0;font-size:14px}.claim a{color:var(--soft)}
 .ev.hasph{grid-template-columns:260px minmax(0,1fr)}
 .art.ph{background:var(--c) center/cover no-repeat;justify-content:flex-end;align-items:flex-start;padding:8px;align-self:start;aspect-ratio:3/2;margin:12px 0 12px 12px;border-radius:10px}
 .art.ph::after{display:none}
@@ -238,7 +239,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
   <div class="panel" style="margin-top:14px"><h3>Added by you</h3><div id="mine"></div></div>
 </div></div></section>
 </main>
-<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="#add" style="color:#d8eef1">Add an event</a> · <a href="#admin" style="color:#d8eef1">Admin</a></div></footer>
+<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="#add" style="color:#d8eef1">Add an event</a> · <a href="#admin" style="color:#d8eef1">Admin</a><br><small>Website by <a href="mailto:littlelighthousedigital@gmail.com?subject=Website%20enquiry%20(via%20Weaverside)" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>
 
 <script>
 {
@@ -439,7 +440,21 @@ function occ(){
   for(const k in days)days[k].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
   return{runs,days,f,t};
 }
+function seo(){
+  const today=iso(new Date()),out=[],site="https://weaverside.co.uk/";
+  const loc=(e)=>({"@type":"Place",name:e.venue||e.area,address:{"@type":"PostalAddress",addressLocality:e.area,addressRegion:"Cheshire",addressCountry:"GB"}});
+  const base=(e)=>{const o={"@context":"https://schema.org","@type":"Event",name:e.title,description:e.desc||e.title,location:loc(e),eventStatus:"https://schema.org/EventScheduled",eventAttendanceMode:"https://schema.org/OfflineEventAttendanceMode",url:okUrl(e.link)||site};
+    const p=phId(keyE(e));if(p)o.image=[window.WS.photoUrl(p)];return o};
+  for(const e of all()){
+    if(e.run){if(e.run[1]>=today)out.push(Object.assign(base(e),{startDate:e.run[0],endDate:e.run[1]}));continue}
+    for(const d of e.dates||[]){if(d<today)continue;
+      out.push(Object.assign(base(e),e.time?{startDate:d+"T"+e.time,endDate:d+"T"+(e.end||e.time)}:{startDate:d}))}
+  }
+  let el=document.getElementById("ld");if(!el){el=document.createElement("script");el.type="application/ld+json";el.id="ld";document.head.appendChild(el)}
+  el.textContent=JSON.stringify(out.slice(0,150)).replace(/</g,"\\u003c");
+}
 function render(){
+  try{seo()}catch(_){}
   const used=new Set(all().flatMap(e=>e.tags||[]));
   for(const c of document.querySelectorAll("[data-tag]")){const on=used.has(c.dataset.tag);c.hidden=!on;if(!on&&tagSel.has(c.dataset.tag)){tagSel.delete(c.dataset.tag);c.setAttribute("aria-pressed","false")}}
   const{runs,days,f,t}=occ();
@@ -452,11 +467,12 @@ function render(){
   renderRound();
 }
 let cTag=new Set();
+const claimUrl=(c)=>"mailto:littlelighthousedigital@gmail.com?subject="+encodeURIComponent("Claim listing: "+c.name)+"&body="+encodeURIComponent("Hi, I help run "+c.name+" ("+c.area+") and would like to keep its Weaverside listing up to date.\n\nMy role in the club:\nChanges needed (times, venue, contact, photo):\n\nWe would / would not like help with a website for the club.\n");
 function renderClubs(){
   const a=$("#cArea").value,cq=$("#cQ").value.trim().toLowerCase();
   const list=CLUBS.filter(c=>(!a||c.area===a)&&[...cTag].every(t=>c.tags.includes(t))&&(!cq||(c.name+" "+c.where+" "+c.who+" "+c.when).toLowerCase().includes(cq)));
   $("#cCount").textContent=list.length+" of "+CLUBS.length+" clubs and groups. Details gathered December 2026, so check with the club before you go.";
-  $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${esc(place(c.where,c.area))}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}${admBtns(keyC(c))}</div></article>`}).join("")
+  $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${esc(place(c.where,c.area))}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}<p class="claim"><a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a></p>${admBtns(keyC(c))}</div></article>`}).join("")
    +`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>Run a club?</h3><p>Get it listed free and keep your own page up to date.</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="#add">Add your club</a></article>`;
 }
 function renderRound(){
