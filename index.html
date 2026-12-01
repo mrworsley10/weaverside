@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weaverside – What's on</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, neighbourly, practical — a town noticeboard that actually tells you what to do on Saturday.
+   IDEA: the River Weaver at Northwich — swing bridge, black-and-white timber buildings, a narrowboat.
+   PICTURE: a layered riverside scene band; below it the listing itself is the working picture.
+   COLOUR and TYPE: deep river teal dominant, reed green support, narrowboat red accent; Rubik + Nunito Sans.
+   LAYOUT: header, scene band with title, sticky filters, day-grouped list with big hanging dates. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1d23);--ink:light-dark(#10262d,#e6f0f1);--soft:light-dark(#4c6670,#9fb6bc);
+--river:#0f4c5c;--river2:light-dark(#1f6f80,#2b8496);--reed:light-dark(#4f8a3c,#7cb867);--red:#d9432a;
+--card:light-dark(#f3f8f8,#11292f);--line:light-dark(#d7e5e7,#21424a);--sky1:light-dark(#bfe1e6,#0d2b3a);--sky2:light-dark(#eef7f6,#16384a);
+--hill:light-dark(#9cc5a0,#1d4a3b);--hill2:light-dark(#7fb38b,#173d31);--wall:light-dark(#fbfaf5,#d9dccf);--beam:#1c2428;--water:light-dark(#2d7f8f,#14505c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:Rubik,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+a{color:var(--river2)}
+.top{background:var(--river);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(5vw,16px)}
+.logo{font-size:24px;font-weight:700;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo svg{width:30px;height:30px}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+nav a{color:#d8eef1;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:700;font-size:15px}
+nav a[aria-current=page]{background:#ffffff22;color:#fff}
+.scene{position:relative;height:clamp(190px,26vw,280px);background:linear-gradient(var(--sky1),var(--sky2))}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .t{position:absolute;left:max(5vw,16px);top:clamp(16px,3vw,34px);max-width:min(560px,80vw)}
+.scene h1{font-size:clamp(30px,4.4vw,50px);color:var(--river)}
+:root[data-theme=dark] .scene h1{color:#e6f0f1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .scene h1{color:#e6f0f1}}
+.scene p{margin:8px 0 0;font-weight:600;color:var(--ink);display:inline-block;background:color-mix(in srgb,var(--sky2) 85%,transparent);padding:2px 10px;border-radius:8px;position:relative;z-index:1}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--river);border-color:var(--river);color:#fff}
+.chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.filters select,.filters input{width:auto;flex:1 1 180px}
+.day{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.dd{font-family:Rubik,sans-serif;color:var(--river2)}
+.dd b{display:block;font-size:44px;line-height:1}
+.dd span{font-weight:700;font-size:15px}
+.ev{background:var(--card);border-radius:16px;margin-bottom:12px;display:grid;grid-template-columns:76px minmax(0,1fr);overflow:hidden;border:1px solid var(--line);transition:transform .15s,box-shadow .15s}
+.ev:hover{transform:translateY(-2px);box-shadow:0 8px 22px -12px #0f4c5c66}
+.art{background:var(--c,#0f4c5c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 4px;position:relative;overflow:hidden}
+.art::after{content:"";position:absolute;inset:auto -20px -26px auto;width:70px;height:70px;border-radius:50%;background:#ffffff1f}
+.art svg{width:34px;height:34px;color:#fff;position:relative;z-index:1}
+.art small{color:#fff;font:700 11px/1.1 Rubik,sans-serif;text-align:center;position:relative;z-index:1;opacity:.92}
+.bd{padding:14px 16px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap;margin:0 6px 6px 0}
+.pill svg{width:14px;height:14px;flex:none}
+.when{display:flex;gap:6px;align-items:flex-start;font-weight:700;color:var(--red);font-size:15px;margin:4px 0 6px}.when svg{width:15px;height:15px;flex:none;margin-top:3px}.when.tbc{color:var(--soft)}
+.pill.t{color:var(--red);border-color:transparent;background:color-mix(in srgb,var(--red) 12%,transparent)}
+.ven{display:flex;gap:6px;align-items:flex-start;color:var(--soft);font-weight:600;font-size:15px;margin-top:2px}
+.ven svg{width:16px;height:16px;flex:none;margin-top:3px}
+.club .art{min-height:100%}
+.ev.hasph{grid-template-columns:260px minmax(0,1fr)}
+.art.ph{background:var(--c) center/cover no-repeat;justify-content:flex-end;align-items:flex-start;padding:8px;align-self:start;aspect-ratio:3/2;margin:12px 0 12px 12px;border-radius:10px}
+.art.ph::after{display:none}
+.art.ph .badge{display:inline-flex;align-items:center;gap:4px;background:var(--c2);color:#fff;border-radius:999px;padding:3px 8px 3px 5px;font:700 11px Rubik,sans-serif}
+.art.ph .badge svg{width:15px;height:15px}
+.adm{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.adm button{font:inherit;font-size:13px;font-weight:700;min-height:34px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.adm button:disabled{opacity:.6;cursor:wait}
+
+.runs .ev.hasph{grid-template-columns:minmax(0,1fr)}
+.runs .ev.hasph .art.ph{margin:0;border-radius:0;aspect-ratio:16/9}
+@media(max-width:600px){.ev.hasph{grid-template-columns:minmax(0,1fr)}.ev.hasph .art.ph{margin:0;border-radius:0;aspect-ratio:16/9}}
+@media(prefers-reduced-motion:reduce){.ev,.ev:hover{transition:none;transform:none}}
+.ev h3{font-size:20px;margin-bottom:4px}
+.meta{color:var(--soft);font-weight:600;font-size:15px}
+.time{white-space:nowrap;color:var(--red);font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+details summary{cursor:pointer;font-weight:700;color:var(--river2);margin-top:8px;min-height:32px}
+details p{margin:6px 0}
+.runs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.runs .ev{grid-template-columns:64px minmax(0,1fr)}
+h2{font-size:28px;margin:8px 0 14px}
+.empty{padding:30px;text-align:center;color:var(--soft);background:var(--card);border-radius:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.panel{background:var(--card);border-radius:16px;padding:18px}
+label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.btn.alt{background:var(--river)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:wait}
+.note{font-size:14px;color:var(--soft)}
+.msg{font-weight:700;margin-top:10px;min-height:1.5em}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}.checks label{display:flex;gap:6px;align-items:center;font-weight:600;margin:0;min-height:36px}
+.checks input{width:20px;min-height:20px}
+.dchip{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;font-size:14px}.dchip button{font:inherit;font-weight:700;border:0;background:transparent;color:var(--red);cursor:pointer;min-width:32px;min-height:32px;border-radius:999px}
+input[type=date],input[type=time]{cursor:pointer}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center}
+.q{border-bottom:1px solid var(--line);padding:10px 0}
+[hidden]{display:none!important}
+footer{background:var(--river);color:#d8eef1;padding:24px max(5vw,16px);font-size:14px}
+@media(max-width:600px){.filters{position:static}.day{grid-template-columns:1fr;gap:6px}.dd b{display:inline;font-size:30px;margin-right:8px}nav{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.boat{animation:drift 26s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(-140px)}}}
+</style>
+<meta name="description" content="What's on around Northwich: events, clubs and things to do in town and the villages.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="backend.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-theatre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h12v6a6 6 0 0 1-12 0z"/><path d="M6 12c1 1.5 5 1.5 6 0"/><path d="M6.5 7.5h.01M11.5 7.5h.01"/><path d="M15 9h6v5a6 6 0 0 1-8.5 5.4"/><path d="M16 16c1-1 3-1 4 0"/></symbol>
+<symbol id="i-market" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"/><path d="M3 9h18a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0"/><path d="M5 13v7h14v-7"/><path d="M10 20v-4h4v4"/></symbol>
+<symbol id="i-food" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/></symbol>
+<symbol id="i-family" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0"/><path d="M13.5 20a3.6 3.6 0 0 1 7.2 0"/></symbol>
+<symbol id="i-outdoor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7H7z"/><path d="M12 8l6.5 9h-13z"/><path d="M12 17v4"/></symbol>
+<symbol id="i-sport" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M11 21l2-6-3-3 1-5 4 3 3 1"/><path d="M8 11l-2 3"/><path d="M13 15l3 6"/></symbol>
+<symbol id="i-kids" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 7-7 7-7-7z"/><path d="M12 2v14M5 9h14"/><path d="M12 16c-1 2 1 3 0 6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 1h14v-3"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+</defs></svg>
+<header class="top">
+  <a class="logo" href="#whats-on"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M4 19c4-3 8 3 12 0s8 3 12 0v6H4z" fill="#2b8496"/><path d="M9 17V9l7-4 7 4v8" fill="none" stroke="#0f4c5c" stroke-width="2.4"/></svg>Weaverside</a>
+  <nav>
+    <a href="#whats-on" data-v="whats-on">What's on</a>
+    <a href="#clubs" data-v="clubs">Clubs &amp; groups</a>
+    <a href="#add" data-v="add">Add an event</a>
+  </nav>
+</header>
+
+<div class="scene" aria-hidden="true">
+<svg viewBox="0 0 1200 280" preserveAspectRatio="xMaxYMax slice">
+  <path d="M0 170 Q180 120 360 160 T760 140 T1200 150 V280H0z" fill="var(--hill)"/>
+  <path d="M0 190 Q260 160 520 185 T1200 175 V280H0z" fill="var(--hill2)"/>
+  <g transform="translate(640 92)">
+    <g id="h"><path d="M0 98V40L40 8 80 40v58z" fill="var(--wall)"/><path d="M0 40L40 8 80 40" fill="none" stroke="var(--beam)" stroke-width="6"/>
+    <path d="M0 98V40M80 98V40M0 64h80M40 8v90M8 46l24 18M72 46L48 64M8 72l24 18M72 72L48 90" stroke="var(--beam)" stroke-width="4" fill="none"/>
+    <rect x="12" y="74" width="16" height="20" fill="var(--river)"/><rect x="52" y="74" width="16" height="20" fill="var(--river)"/></g>
+    <use href="#h" x="86" y="-14"/><use href="#h" x="172"/>
+  </g>
+  <g fill="none" stroke="var(--beam)" stroke-width="5">
+    <path d="M300 196h300M300 168h300"/><path d="M300 196l30-28 30 28 30-28 30 28 30-28 30 28 30-28 30 28 30-28 30 28"/>
+  </g>
+  <rect x="296" y="160" width="10" height="44" fill="var(--beam)"/><rect x="594" y="160" width="10" height="44" fill="var(--beam)"/>
+  <path d="M0 206 Q300 196 600 206 T1200 204 V280H0z" fill="var(--water)"/>
+  <g stroke="#ffffff55" stroke-width="3" stroke-linecap="round"><path d="M60 230h60M240 248h90M520 236h50M760 254h80M980 236h70"/></g>
+  <g class="boat"><path d="M820 214h230l-16 18H836z" fill="var(--red)"/><rect x="850" y="194" width="150" height="22" rx="3" fill="var(--river)"/>
+  <g fill="#f6d36b"><rect x="864" y="200" width="14" height="9"/><rect x="890" y="200" width="14" height="9"/><rect x="916" y="200" width="14" height="9"/><rect x="942" y="200" width="14" height="9"/></g></g>
+  <g stroke="var(--reed)" stroke-width="4" stroke-linecap="round"><path d="M40 260l-6-48M52 262l4-56M66 262l-2-40M1120 262l-4-50M1134 262l6-44M1146 262l-2-34"/></g>
+</svg>
+<div class="t"><h1>What's on around Northwich</h1><p>Events, clubs and things to do in town and the villages.</p></div>
+</div>
+
+<main>
+<section id="v-whats-on">
+  <div class="filters"><div class="wrap">
+    <div class="row" role="group" aria-label="When">
+      <button class="chip" data-when="weekend" aria-pressed="true">This weekend</button>
+      <button class="chip" data-when="week" aria-pressed="false">Next 7 days</button>
+      <button class="chip" data-when="all" aria-pressed="false">Everything</button>
+      <select id="fArea" aria-label="Area"></select>
+      <input id="fQ" type="search" placeholder="Search events or venues" aria-label="Search">
+    </div>
+    <div class="row" id="fTags" role="group" aria-label="Type" style="margin-top:8px"></div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <p class="note" id="range"></p>
+    <div id="runsWrap"><h2>On for a while</h2><div class="runs" id="runs"></div></div>
+    <div id="list"></div>
+    <p class="note">Listings are gathered from organisers, venues and public notices. Times can change, so check with the organiser before you go.</p>
+  </div></div>
+</section>
+
+<section id="v-clubs" hidden><div class="band"><div class="wrap">
+  <h2>Clubs &amp; groups</h2>
+  <p>Regular weekly things: find something to join, not just something to go to.</p>
+  <div class="row" style="margin-bottom:8px"><select id="cArea" aria-label="Area" style="flex:1 1 200px;width:auto"></select><input id="cQ" type="search" placeholder="Search clubs" aria-label="Search clubs" style="flex:1 1 200px;width:auto"></div>
+  <div class="row" id="cTags" role="group" aria-label="Type" style="margin-bottom:10px"></div>
+  <p class="note" id="cCount"></p>
+  <div class="grid2" id="clubs"></div>
+</div></div></section>
+
+<section id="v-add" hidden><div class="band"><div class="wrap" style="max-width:720px">
+  <h2>Add your event</h2>
+  <p>Running something in or around Northwich? Tell us and we'll add it, usually within a day. It's free.</p>
+  <form id="subForm" class="panel"></form>
+</div></div></section>
+
+<section id="v-admin" hidden><div class="band"><div class="wrap">
+  <h2>Admin</h2>
+  <div class="panel" id="signin" style="margin-bottom:14px">
+    <div id="siOut"><p style="margin-top:0">Sign in with your admin email. We'll send you a link.</p>
+      <form id="siForm" class="row"><input id="siEmail" type="email" required placeholder="you@example.com" aria-label="Email" style="flex:1 1 240px;width:auto"><button class="btn alt">Email me a sign-in link</button></form></div>
+    <div id="siIn" hidden><span id="siWho"></span> <button type="button" class="btn ghost" id="siOff" style="margin-left:8px">Sign out</button></div>
+    <p class="msg" id="siMsg" aria-live="polite"></p>
+  </div>
+  <p class="note" id="adminNote"></p>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Snap &amp; paste importer</h3>
+      <p class="note">Paste a Facebook post or email, or add a photo of a poster. Claude reads it and fills in the form for you to check.</p>
+      <label for="impText">Text</label>
+      <textarea id="impText" rows="6" placeholder="e.g. Barnton Village Hall Christmas Fair, Sat 12th Dec 10am–2pm, free entry, Santa's grotto…"></textarea>
+      <div id="imgWrap" hidden><label for="impImg">Poster photo</label><div class="drop"><input id="impImg" type="file"></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="impGo">Read it</button><button class="btn ghost" id="impStop" hidden>Stop</button></div>
+      <p class="msg" id="impMsg" aria-live="polite"></p>
+    </div>
+    <form class="panel" id="draft"><h3>Draft listing</h3></form>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="panel"><h3>Waiting for approval</h3><div id="queue"></div></div>
+    <div class="panel"><h3>Friday roundup</h3><p class="note">This weekend's listings, ready to post to Facebook or schedule in Metricool.</p>
+      <textarea id="round" rows="10" readonly></textarea><div class="row" style="margin-top:10px"><button class="btn alt" id="copyR">Copy</button><span class="msg" id="copyMsg"></span></div></div>
+  </div>
+  <div class="panel" style="margin-top:14px"><h3>Added by you</h3><div id="mine"></div></div>
+</div></div></section>
+</main>
+<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="#add" style="color:#d8eef1">Add an event</a> · <a href="#admin" style="color:#d8eef1">Admin</a></div></footer>
+
+<script>
+{
+const AREAS=["Northwich town centre","Hartford","Davenham","Weaverham","Barnton","Acton Bridge","Cuddington & Sandiway","Rudheath","Winnington","Anderton","Wincham & Marston","Lostock Gralam","Great Budworth & Comberbach","Pickmere","Lower Peover","Moulton","Whitegate","Crowton","Across the area","Other"];
+const TAGS=["Family","Free","Live music","Theatre","Markets","Food & drink","Indoor","Outdoor"];
+const SRC="https://visitnorthwich.co.uk/whatson/";
+const CS="https://cuddingtonandsandiwayonline.org/directories/clubs-activities";
+const S=(o)=>({link:SRC,price:"",...o});
+const SEED=[
+S({id:"s1",title:"Santa Sleigh Visits",run:["2026-12-01","2026-12-19"],time:"",venue:"Neighbourhoods around Northwich",area:"Northwich town centre",tags:["Family","Outdoor"],desc:"Rotary in Northwich take Santa's sleigh around local streets during the first three weeks of December, raising money for good causes. Routes and dates are announced by Rotary.",link:"https://www.npole.co.uk"}),
+S({id:"s2",title:"A Christmas Carol",run:["2026-12-04","2026-12-31"],time:"",venue:"The Grange Theatre",area:"Hartford",tags:["Family","Theatre","Indoor"],desc:"The Dickens classic on stage at The Grange Theatre, running through December."}),
+S({id:"s3",title:"Northwich Christmas Pantomime",run:["2026-12-06","2026-12-31"],time:"",venue:"Memorial Court",area:"Northwich town centre",tags:["Family","Theatre","Indoor"],desc:"The town's Christmas panto at the Memorial Court, on through the festive season."}),
+S({id:"s4",title:"Northwich Uke Club",dates:["2026-12-03","2026-12-10","2026-12-17","2026-12-24"],time:"19:00",end:"22:00",venue:"The Grape and Bean",area:"Northwich town centre",tags:["Live music"],desc:"A weekly evening of ukulele playing at The Grape and Bean."}),
+S({id:"s5",title:"Moon and the Star",dates:["2026-12-04","2026-12-05","2026-12-06","2026-12-07"],time:"19:30",end:"22:00",venue:"Davenham Players Theatre",area:"Davenham",tags:["Theatre","Indoor"],desc:"An evening production from the Davenham Players at their own theatre."}),
+S({id:"s6",title:"Live music at The Bird & Hat",dates:["2026-12-04","2026-12-11","2026-12-18"],time:"20:30",venue:"The Bird & Hat",area:"Northwich town centre",tags:["Live music"],desc:"Friday-night live music at The Bird & Hat."}),
+S({id:"s7",title:"Glen Merson",dates:["2026-12-06"],time:"20:00",venue:"The Salthouse NW",area:"Northwich town centre",tags:["Live music"],desc:"Live music at The Salthouse NW."}),
+S({id:"s8",title:"Northwich Artisan Market",dates:["2026-12-12","2026-12-13"],time:"10:00",end:"16:00",venue:"Witton Street",area:"Northwich town centre",tags:["Markets","Family","Food & drink","Live music","Outdoor"],desc:"Stalls along Witton Street from local makers, with food, drink and live music."}),
+S({id:"s9",title:"Christmas Bingo",dates:["2026-12-13"],time:"15:00",venue:"The Salthouse NW",area:"Northwich town centre",tags:["Indoor"],desc:"A festive afternoon of bingo at The Salthouse NW."}),
+S({id:"s10",title:"Christmas Story Time with Makaton and craft",dates:["2026-12-19","2026-12-21"],time:"10:30",end:"11:00",extra:"Second session 11:30–12:00",venue:"Northwich Library at Weaver Hall Museum",area:"Northwich town centre",tags:["Family","Indoor"],desc:"A short Christmas story session with Makaton signing and a craft to make."}),
+S({id:"s11",title:"Victoria Lucie",dates:["2026-12-19"],time:"20:00",venue:"The Bullring Bar",area:"Northwich town centre",tags:["Live music"],desc:"Live music at The Bullring Bar."}),
+S({id:"s12",title:"Goosebumps",dates:["2026-12-20"],time:"15:00",venue:"The Salthouse NW",area:"Northwich town centre",tags:["Live music"],desc:"Afternoon live music at The Salthouse NW."}),
+S({id:"s13",title:"Keaton Mars",dates:["2026-12-24"],time:"17:00",venue:"The Salthouse NW",area:"Northwich town centre",tags:["Live music","Indoor"],desc:"Christmas Eve live music at The Salthouse NW."}),
+S({id:"a1",title:"Christmas Wreath Workshop",dates:["2026-12-05"],time:"14:00",end:"16:00",venue:"Anderton Boat Lift",area:"Anderton",tags:["Indoor"],desc:"Make your own Christmas wreath from fresh foliage and festive decorations.",link:"https://canalrivertrust.org.uk/things-to-do/museums-and-attractions/anderton-boat-lift-and-visitor-centre-cheshire/events?page=1"}),
+S({id:"a2",title:"Christmas Crafts: Christmas Houses",dates:["2026-12-06"],time:"09:00",end:"16:00",venue:"Anderton Boat Lift",area:"Anderton",tags:["Family"],desc:"Paint and decorate a little Christmas house to take home.",link:"https://canalrivertrust.org.uk/things-to-do/museums-and-attractions/anderton-boat-lift-and-visitor-centre-cheshire/events?page=1"}),
+S({id:"a3",title:"Christmas Crafts: Paper Craft",dates:["2026-12-12"],time:"09:00",end:"16:00",venue:"Anderton Boat Lift",area:"Anderton",tags:["Family"],desc:"Festive paper crafting, with something to decorate and take home.",link:"https://canalrivertrust.org.uk/things-to-do/museums-and-attractions/anderton-boat-lift-and-visitor-centre-cheshire/events?page=1"}),
+S({id:"a4",title:"Christmas Crafts: Slime",dates:["2026-12-13"],time:"09:00",end:"16:00",venue:"Anderton Boat Lift",area:"Anderton",tags:["Family"],desc:"A gloriously messy festive slime-making session for kids.",link:"https://canalrivertrust.org.uk/things-to-do/museums-and-attractions/anderton-boat-lift-and-visitor-centre-cheshire/events?page=1"}),
+S({id:"a5",title:"Santa Cruise at Anderton Boat Lift",run:["2026-12-19","2026-12-24"],time:"",venue:"Anderton Boat Lift",area:"Anderton",tags:["Family","Outdoor"],desc:"A trip along the River Weaver with Santa and his elves, with Christmas songs and stories. Check times and booking on the Canal & River Trust site.",link:"https://canalrivertrust.org.uk/things-to-do/museums-and-attractions/anderton-boat-lift-and-visitor-centre-cheshire/events?page=1"}),
+S({id:"a6",title:"Breakfast Santa Cruise",run:["2026-12-19","2026-12-24"],time:"",venue:"Anderton Boat Lift",area:"Anderton",tags:["Family","Food & drink"],desc:"Breakfast with Santa, then a cruise with singing, games and a gift for each child.",link:"https://canalrivertrust.org.uk/things-to-do/museums-and-attractions/anderton-boat-lift-and-visitor-centre-cheshire/events?page=1"}),
+S({id:"l1",title:"Spanish Storytelling",dates:["2026-12-18","2027-01-29"],time:"11:45",end:"12:15",venue:"Northwich Library at Weaver Hall Museum",area:"Northwich town centre",tags:["Family","Indoor"],desc:"Stories in Spanish at the library, currently based at Weaver Hall Museum.",link:"https://www.cheshirewestandchester.gov.uk/residents/libraries/events/northwich-library"}),
+S({id:"p1",title:"Sandiway Pantomime: The Wizard of Oz",dates:["2027-01-28"],time:"",venue:"Sandiway (check venue)",area:"Cuddington & Sandiway",tags:["Family","Theatre"],desc:"The village panto group's 2027 show opens on 28 January. Check with the group for later performances and tickets.",link:CS}),
+S({id:"m1",title:"The Mark Knopfler Story",dates:["2027-02-12"],time:"19:30",venue:"Northwich Memorial Court",area:"Northwich town centre",tags:["Live music","Indoor"],desc:"A tribute show celebrating the music of Mark Knopfler and Dire Straits.",link:"https://www.ents24.com/northwich-events/northwich-memorial-court-1/northwich-memorial-court-the-mark-knopfler-story/7540375"}),
+S({id:"m2",title:"Fleetwood Bac",dates:["2027-04-24"],time:"19:00",price:"£28 incl. booking fee",venue:"Northwich Memorial Court",area:"Northwich town centre",tags:["Live music","Indoor"],desc:"Fleetwood Mac tribute band on stage at the Memorial Court.",link:"https://www.ents24.com/northwich-events/northwich-memorial-court-1/fleetwood-bac/7489481"}),
+S({id:"b1",title:"The Magical Woodland",run:["2026-11-20","2026-12-24"],time:"",extra:"Evenings, 4pm to 8pm. Book ahead.",venue:"Blakemere Village",area:"Cuddington & Sandiway",tags:["Family","Outdoor"],desc:"A 15-acre woodland trail of festive lights and characters, celebrating its tenth Christmas this year.",link:"https://blakemerevillage.com/events"}),
+S({id:"b2",title:"Small Street Markets at Blakemere",dates:["2026-12-06"],time:"10:00",end:"16:00",venue:"Blakemere Village",area:"Cuddington & Sandiway",tags:["Markets","Family"],desc:"Independent stalls and local makers, a good chance for Christmas shopping.",link:"https://blakemerevillage.com/events"}),
+S({id:"f1",title:"Marbury Festive Fun Run",dates:["2026-12-13"],time:"",price:"£5",venue:"Marbury Country Park",area:"Great Budworth & Comberbach",tags:["Family","Outdoor"],desc:"A flat 3km festive run or walk round the park's accessible paths, organised by Northwich Running Club. Places are limited.",link:"https://gotrail.run/en/event/marbury-festive-fun-run"}),
+S({id:"m3",title:"Manford's Comedy Club",dates:["2026-12-04"],time:"",venue:"Northwich Memorial Court",area:"Northwich town centre",tags:["Indoor"],desc:"A night of stand-up from the touring comedy club.",link:"https://www.ents24.com/northwich-events/northwich-memorial-court-1"}),
+S({id:"m4",title:"A Celebration of Early Doors with Phil Mealey",dates:["2027-02-04"],time:"",venue:"Northwich Memorial Court",area:"Northwich town centre",tags:["Indoor"],desc:"An evening celebrating the much-loved pub sitcom Early Doors.",link:"https://www.ents24.com/whatson/northwich"}),
+S({id:"m5",title:"Logicaltramp",dates:["2027-04-16"],time:"",venue:"Northwich Memorial Court",area:"Northwich town centre",tags:["Live music","Indoor"],desc:"Supertramp tribute show at the Memorial Court.",link:"https://www.ents24.com/northwich-events/northwich-memorial-court-1"}),
+S({id:"m6",title:"Gary Delaney",dates:["2027-05-28"],time:"",venue:"Northwich Memorial Court",area:"Northwich town centre",tags:["Indoor"],desc:"One-liner king Gary Delaney brings his stand-up tour to Northwich.",link:"https://www.ents24.com/northwich-events/northwich-memorial-court-1"}),
+S({id:"s14",title:"The Barstools",dates:["2026-12-27"],time:"15:00",venue:"The Salthouse NW",area:"Northwich town centre",tags:["Live music"],desc:"Live music at The Salthouse NW."})];
+const TBC="Times to add";
+const CLUBS=[
+{name:"Northwich parkrun",area:"Northwich town centre",when:"Saturdays, 9am",where:"Carey Park (Cumberland car park, Leicester Street)",who:"Everyone: run, jog or walk 5k",tags:["Sport","Outdoor","Free"],link:"https://www.parkrun.org.uk/northwich/"},
+{name:"Northwich Strollers wellbeing walk",area:"Northwich town centre",when:"Wednesdays, 10:30am (about an hour)",where:"Outside the old library, Witton Street",who:"Adults, gentle pace",tags:["Walking","Outdoor"],link:"https://www.ramblers.org.uk/go-walking/wellbeing-walks/northwich-strollers"},
+{name:"5k Your Way (Move Against Cancer)",area:"Northwich town centre",when:"At Northwich parkrun, check dates",where:"Carey Park",who:"Anyone affected by cancer, plus family and friends",tags:["Sport","Outdoor","Support"],link:"https://5kyourway.org/"},
+{name:"Northwich Uke Club",area:"Northwich town centre",when:"Thursdays, 7–10pm",where:"The Grape and Bean",who:"Adults",tags:["Music"],link:"https://visitnorthwich.co.uk/whatson/"},
+{name:"Northwich u3a",area:"Across the area",when:"40+ groups through the week, from walking and French to bridge, tai chi and ukulele",where:"Various venues",who:"u3a members (join first, then pick groups)",tags:["Social","Learning","Walking"],link:"https://u3asites.org.uk/northwich/groups"},
+{name:"Rotary in Northwich",area:"Northwich town centre",when:TBC,where:"Northwich",who:"Adults who want to help run community events",tags:["Social","Volunteering"],link:"https://www.rotary-ribi.org/clubs/homepage.php?ClubID=308"},
+{name:"Northwich Running Club",area:"Northwich town centre",when:TBC,where:"Northwich",who:"Mixed ability runners",tags:["Sport","Outdoor"],link:"https://www.fetcheveryone.com/clubs-view.php?id=3163"},
+{name:"Northwich Centurions Swimming Club",area:"Northwich town centre",when:TBC,where:"Brio Northwich (Memorial Court)",who:"Swimmers, competitive club",tags:["Sport","Kids"],link:"https://www.brioleisure.org/what-we-offer/swimming/swimming-clubs"},
+{name:"Vale Royal Athletic Club",area:"Hartford",when:TBC,where:"Mid Cheshire College track, Hartford (also Winsford)",who:"Under-11s to masters",tags:["Sport","Kids","Outdoor"],link:"https://www.valeroyalathleticclub.co.uk"},
+{name:"Cheshire Gymnastics",area:"Hartford",when:TBC,where:"Mid Cheshire College, Hartford (may now be at Moss Farm, so check)",who:"Gymnasts",tags:["Sport","Kids"],link:"https://www.nhs.uk/services/service-directory/cheshire-gymnastics/N10904532"},
+{name:"Hartford Bowls Club",area:"Hartford",when:TBC,where:"Hartford",who:"All ages",tags:["Sport","Outdoor"],link:"https://cdn-web.redrow.co.uk/news-and-inspiration/news/north-west-north-wales/community-bowls-club-supported-by-redrow"},
+{name:"Northwich Walking Football Club",area:"Winnington",when:TBC,where:"Moss Farm Leisure Centre, Moss Lane",who:"Older and returning players",tags:["Sport"],link:"https://thewfa.co.uk/directory/northwich-walking-football-club"},
+{name:"Rudheath Bowls",area:"Rudheath",when:TBC,where:"287 Middlewich Road, Rudheath",who:"Crown green bowlers, all levels",tags:["Sport","Outdoor"],link:"https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/5078317/contact-information"},
+{name:"Acton Bridge Bowling Club",area:"Acton Bridge",when:TBC,where:"Behind the Village Hall car park, Hill Top Road",who:"New members and visitors welcome. Flat green on an all-weather surface",tags:["Sport","Outdoor"],link:"https://playsport.com/actonbridgebowlingclub_ag_60a7edbf"},
+{name:"Crescent Ramblers",area:"Acton Bridge",when:"Alternate Sundays, 9am",where:"Meets at Acton Bridge Village Hall",who:"Walkers",tags:["Walking","Outdoor"],link:CS},
+{name:"Davenham Ramblers",area:"Davenham",when:"Alternate Sundays (Mar–Nov), plus summer evening walks",where:"Varies",who:"Walkers: 5–10 miles Sundays, 3–5 miles evenings",tags:["Walking","Outdoor"],link:CS},
+{name:"Northwich & Weaver Probus Club",area:"Weaverham",when:"Alternate Tuesdays, 10:15am",where:"Owley Wood Club, Barrymore Road",who:"Retired and semi-retired",tags:["Social"],link:"https://probusonline.org/?p=11180"},
+{name:"Eddisbury and Sandiway Flower Club",area:"Weaverham",when:"2nd Tuesday monthly, 2pm (not Jan or Aug)",where:"Owley Wood Recreation Club, Barrymore Road",who:"Adults",tags:["Social","Learning"],link:"https://nafascheshire.org.uk/flower-clubs/eddisbury-and-sandiway.htm"},
+{name:"Weaverham History Society",area:"Weaverham",when:TBC,where:"Weaverham Primary Academy, Northwich Road",who:"Anyone interested in local history",tags:["Learning"],link:"https://history.weaverham.org.uk/weaverham-history-society/"},
+{name:"St Bede's Church Choir",area:"Weaverham",when:"Thursdays, 7–8:30pm",where:"St Bede's Catholic Church",who:"Singers, new members welcome",tags:["Music"],link:"https://www.stjohnvianney.co.uk/st-bedes-church/"},
+{name:"1st Cuddington & Sandiway Scouts",area:"Cuddington & Sandiway",when:"Beavers Thu & Fri, Cubs Tue, Scouts Mon (evenings)",where:"Scout Hall, Norley Road Playing Fields",who:"Ages 6–14 (places via Mid Cheshire Scouts)",tags:["Kids"],link:"https://www.cheshirescouts.org.uk/about-us/districts/mid-cheshire"},
+{name:"Girlguiding Cuddington & Sandiway",area:"Cuddington & Sandiway",when:"Rainbows & Brownies Tue/Thu, Guides Mon",where:"Village Hall, Norley Road",who:"Girls 5–14 (Rangers 14–25)",tags:["Kids"],link:CS},
+{name:"Cuddington & Sandiway Village Youth Club",area:"Cuddington & Sandiway",when:"Fridays, 7–9pm",where:"Youth & Community Centre, Norley Road",who:"Ages 11–17",tags:["Kids","Social"],link:CS},
+{name:"Cuddington & Sandiway Tennis Club",area:"Cuddington & Sandiway",when:"Junior club Saturdays 9–11am (Mar–Nov); courts bookable online",where:"Norley Road Playing Fields",who:"Juniors and adults",tags:["Sport","Kids","Outdoor"],link:"https://clubspark.lta.org.uk/cuddingtonsandiwaytennisclubcheshire"},
+{name:"Cuddington & Sandiway Football Club",area:"Cuddington & Sandiway",when:TBC,where:"Cuddington",who:"Ages 3 to adult, boys and girls",tags:["Sport","Kids","Outdoor"],link:"https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/5269119/contact-information"},
+{name:"Blue Dragon TaeKwon-Do",area:"Cuddington & Sandiway",when:"Wed 6–7pm (ages 6–12), Fri 6:15–7:45pm (all ages)",where:"Village Hall, Norley Road",who:"Ages 4+, first class free",tags:["Sport","Kids"],link:CS},
+{name:"Sandiway Parent & Toddler Group",area:"Cuddington & Sandiway",when:"Fridays, 10–11:30am (term time)",where:"Sandiway Primary School",who:"Parents and carers with little ones",tags:["Family"],link:CS},
+{name:"Sandiway Library baby & toddler sessions",area:"Cuddington & Sandiway",when:"Rhymetime Tuesdays, 10:30–11am (more sessions on the library page)",where:"Sandiway Library, Mere Lane",who:"Under 5s",tags:["Family","Free"],link:"https://www.cheshirewestandchester.gov.uk/residents/libraries/find-a-library/sandiway-library"},
+{name:"Sandiway Library Lego Club",area:"Cuddington & Sandiway",when:"Saturdays, 10am–12pm",where:"Sandiway Library, Mere Lane",who:"Children",tags:["Kids","Family"],link:"https://www.cheshirewestandchester.gov.uk/residents/libraries/find-a-library/sandiway-library"},
+{name:"TinyTalk toddler signing",area:"Cuddington & Sandiway",when:"Fridays, 9:30–10:30am (term time, booking needed)",where:"Village Hall, Norley Road",who:"Toddlers 18 months–4 years",tags:["Family"],link:"https://bookwhen.com/tinytalknorthwich"},
+{name:"Jamming & Improvised Music Session (JIMS)",area:"Cuddington & Sandiway",when:"2nd & 4th Saturday, 3–5pm (Feb–Nov)",where:"St John's Church Hall",who:"Musicians and singers aged 8+",tags:["Music","Family"],link:CS},
+{name:"Sandiway Miniature Railway",area:"Cuddington & Sandiway",when:"Sundays (check website for opening)",where:"Next to Blakemere Village, upper car park",who:"Families (cash only for rides)",tags:["Family","Outdoor"],link:"https://mcsme.co.uk/"},
+{name:"Sandiway Table Tennis Club",area:"Cuddington & Sandiway",when:"Mondays, 8–10pm (Sept–April)",where:"Village Hall, Norley Road",who:"Adults, mainly doubles",tags:["Sport"],link:CS},
+{name:"Round Tower Bridge Club",area:"Cuddington & Sandiway",when:"Mondays, 12:45–4:30pm",where:"Village Hall, Norley Road",who:"Adults",tags:["Social"],link:CS},
+{name:"Northwich Sewing Bees",area:"Cuddington & Sandiway",when:"1st, 3rd & 5th Tuesday, 12:30–4pm",where:"Village Hall, Norley Road",who:"Adults",tags:["Social","Learning"],link:CS},
+{name:"Vale Royal Writers Group",area:"Cuddington & Sandiway",when:"3rd Monday most months, 7:30pm",where:"Blue Cap Hotel, Sandiway",who:"Writers of all levels",tags:["Learning","Social"],link:CS},
+{name:"Cuddington & Sandiway WI",area:"Cuddington & Sandiway",when:"2nd Thursday monthly, 1:45pm",where:"Village Hall, Norley Road",who:"Women 18+",tags:["Social"],link:CS},
+{name:"Round Tower WI",area:"Cuddington & Sandiway",when:"2nd Wednesday monthly, 7:30pm",where:"The Blue Cap Inn",who:"Women 18+",tags:["Social"],link:CS},
+{name:"Cuddington Bowling Club",area:"Cuddington & Sandiway",when:"Season from late March",where:"The Bowling Green, Norley Road",who:"All ages, crown green",tags:["Sport","Outdoor"],link:"https://cuddingtonandsandiwayonline.org/bowlingclub/about-us"},
+{name:"Mid Cheshire Flower Club",area:"Hartford",when:"4th Wednesday monthly, 7pm (not Aug or Dec)",where:"Hartford",who:"Adults",tags:["Social","Learning"],link:"https://nafascheshire.org.uk/clubs.htm"},
+{name:"Hartford Cricket Club",area:"Hartford",when:TBC,where:"Bradburns Lane, Hartford",who:"Players of all levels",tags:["Sport","Outdoor"],link:"https://hartford.play-cricket.com"},
+{name:"Hartford Tennis Club",area:"Hartford",when:TBC,where:"244 Chester Road, Hartford",who:"Social players, juniors and coaching",tags:["Sport","Kids","Outdoor"],link:"https://www.mytennislife.co.uk/venue/hartford-tennis-club/"},
+{name:"Hartford School of Gymnastics",area:"Anderton",when:TBC,where:"Cosgrove Business Park, Daisy Bank Lane, Anderton",who:"Children and adults, pre-school classes",tags:["Sport","Kids"],link:"https://www.nhs.uk/services/service-directory/hartford-school-of-gymnastics/N10440859"},
+{name:"Northwich Library stories & rhymes",area:"Northwich town centre",when:"Tuesdays, 10:30am and 11:30am",where:"Northwich Library at Weaver Hall Museum, London Road",who:"Under 5s",tags:["Family"],link:"https://www.cheshirewestandchester.gov.uk/residents/libraries/events/northwich-library"},
+{name:"Northwich Library baby bounce",area:"Northwich town centre",when:"Thursdays, 10:30am and 11:30am",where:"Northwich Library at Weaver Hall Museum",who:"Babies 0–12 months",tags:["Family"],link:"https://www.cheshirewestandchester.gov.uk/residents/libraries/events/northwich-library"},
+{name:"Northwich Library LEGO club",area:"Northwich town centre",when:"Wednesdays 2–4pm, Saturdays 9:30am–12:30pm",where:"Northwich Library at Weaver Hall Museum",who:"Children",tags:["Kids","Family"],link:"https://www.cheshirewestandchester.gov.uk/residents/libraries/events/northwich-library"},
+{name:"Northwich Library craft & chat",area:"Northwich town centre",when:"Thursdays, 2–4pm",where:"Northwich Library at Weaver Hall Museum",who:"Adults",tags:["Social","Arts"],link:"https://www.cheshirewestandchester.gov.uk/residents/libraries/events/northwich-library"},
+{name:"Northwich Library creative writing",area:"Northwich town centre",when:"2nd Thursday monthly, 5:30–6:30pm",where:"Northwich Library at Weaver Hall Museum",who:"Beginners and experienced writers",tags:["Learning","Arts"],link:"https://www.cheshirewestandchester.gov.uk/residents/libraries/events/northwich-library"},
+{name:"Book Lovers Reading Group",area:"Northwich town centre",when:"Last Thursday monthly, 11am–12pm",where:"Northwich Library at Weaver Hall Museum",who:"Adults (contact the library to join)",tags:["Social","Learning"],link:"https://www.cheshirewestandchester.gov.uk/residents/libraries/events/northwich-library"},
+{name:"English conversation group",area:"Northwich town centre",when:"Wednesdays, 10:30am–12pm",where:"Northwich Library at Weaver Hall Museum",who:"Anyone practising English",tags:["Learning","Social"],link:"https://www.cheshirewestandchester.gov.uk/residents/libraries/events/northwich-library"},
+{name:"Mid Cheshire Musical Theatre Company",area:"Northwich town centre",when:TBC,where:"Shows at Memorial Court and the Grange Theatre",who:"Adults, plus Mid Cheshire Youth Theatre",tags:["Arts","Music"],link:"https://www.noda.org.uk/societies/mid-cheshire-musical-theatre-company"},
+{name:"Winnington Park RFC",area:"Winnington",when:"Minis & juniors Sunday mornings",where:"Burrows Hill, Hartford",who:"Mini & junior (incl. girls), women's, men's, walking and touch rugby",tags:["Sport","Kids","Outdoor"],link:"https://winningtonparkrfc.rfu.club"},
+{name:"Davenham Players",area:"Davenham",when:"At least three productions a season",where:"Davenham Theatre, 59 Church Street",who:"Amateur actors, crew and audiences",tags:["Arts"],link:"https://www.davenhamplayers.co.uk"},
+{name:"St Wilfrid's Playgroup",area:"Davenham",when:"Wednesdays (check dates)",where:"Hayhurst Room, Church Street",who:"Ages 0–5 with a grown-up",tags:["Family"],link:"https://achurchnearyou.com/church/12666/service-and-events/events/857445"},
+{name:"Barnton Community Café",area:"Barnton",when:"Wednesdays, 11am–1pm",where:"Community room, Barnton Cemetery",who:"Everyone, run by the parish council",tags:["Social","Free"],link:"https://barnton-pc.gov.uk/wp-content/uploads/2026/06/5.1-Draft-JULY-2026-NEWSLETTER-FINAL-DRAFT.pdf"},
+{name:"Barnton Cricket Club",area:"Barnton",when:TBC,where:"Broomsedge, Townfield Lane",who:"Cricket, squash, bowls and social",tags:["Sport","Social"],link:"https://www.barntoncc.co.uk"},
+{name:"Barnton Football Club",area:"Barnton",when:TBC,where:"Townfield Lane",who:"Senior and junior teams",tags:["Sport","Kids","Outdoor"],link:"https://www.barntonfc.org"},
+{name:"Barnton Guides, Brownies & Rainbows",area:"Barnton",when:TBC,where:"Barnton Primary School",who:"Girls",tags:["Kids"],link:"https://barnton-pc.gov.uk/useful-contacts"},
+{name:"Barnton Scout Group",area:"Barnton",when:TBC,where:"Barnton",who:"Young people",tags:["Kids"],link:"https://barntonscoutgroup.btck.co.uk"},
+{name:"Barnton Silver Band",area:"Barnton",when:TBC,where:"Barnton",who:"Brass players",tags:["Music"],link:"https://barnton-pc.gov.uk/useful-contacts"},
+{name:"Razzer's Runners",area:"Barnton",when:TBC,where:"Barnton",who:"Runners and walkers",tags:["Sport","Walking"],link:"https://barnton-pc.gov.uk/useful-contacts"},
+{name:"Great Budworth Bowling Club",area:"Great Budworth & Comberbach",when:"April–September, floodlit for evenings",where:"Smithy Lane, Great Budworth",who:"Teenagers to 80+, modest subs",tags:["Sport","Outdoor"],link:"https://greatbudworth.com/great-budworth-bowling-club/"},
+{name:"Great Budworth Cricket Club",area:"Great Budworth & Comberbach",when:"Matches May–September, nets on Tuesdays in season",where:"The ground at Arley",who:"Cricketers",tags:["Sport","Outdoor"],link:"https://greatbudworth.com/great-budworth-cricket-club/"},
+{name:"Great Budworth Garden Club",area:"Great Budworth & Comberbach",when:"Year-round programme of speakers and visits",where:"Great Budworth",who:"Gardeners",tags:["Social","Learning"],link:"https://greatbudworth.com/?p=233"},
+{name:"Great Budworth & District WI",area:"Great Budworth & Comberbach",when:TBC,where:"Great Budworth",who:"Women 18+",tags:["Social"],link:"https://greatbudworth.com/?p=238"},
+{name:"Pickmere Warm Welcome coffee morning",area:"Pickmere",when:"Wednesdays, 10:30am–12:30pm (check it's still running)",where:"Pickmere Village Hall",who:"Everyone",tags:["Social"],link:"https://pickmereparishcouncil.gov.uk/wp-content/uploads/2024/04/Pickmere-Press-April-2024.pdf"},
+{name:"Pickmere Social Events Group",area:"Pickmere",when:TBC,where:"Pickmere Village Hall",who:"Residents organising village events",tags:["Social","Volunteering"],link:"https://pickmereparishcouncil.gov.uk/community"},
+{name:"Lostock Gralam Community Centre groups",area:"Lostock Gralam",when:"Parents & toddlers, yoga and dance (check times)",where:"Stubbs Lane, Lostock Gralam",who:"All ages",tags:["Family","Sport"],link:"https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/515365"},
+{name:"Wincham Community Centre groups",area:"Wincham & Marston",when:"Regular clubs and groups (check with the centre)",where:"Church Street, Wincham",who:"All ages",tags:["Social"],link:"https://sites.google.com/view/newwinchamcommunitycentre"},
+{name:"Lower Peover WI",area:"Lower Peover",when:"1st Wednesday monthly",where:"Lower Peover Primary School",who:"Women 18+, new members welcome",tags:["Social"],link:"https://lowerpeoverparishcouncil.gov.uk/Contents/ContentItems/4rpbcd2ygj4zdx4jsh8jrwbac6"},
+{name:"Moulton Scouts",area:"Moulton",when:TBC,where:"Moulton",who:"Beavers, Cubs and Scouts",tags:["Kids"],link:"https://moultonpc.org.uk/mpc2_wordpress/"},
+{name:"Moulton Girlguiding",area:"Moulton",when:TBC,where:"Moulton",who:"Rainbows, Brownies, Guides and Rangers",tags:["Kids"],link:"https://moultonpc.org.uk/mpc2_wordpress/"},
+{name:"Moulton WI",area:"Moulton",when:TBC,where:"Moulton",who:"Women 18+",tags:["Social"],link:"https://moultonpc.org.uk/mpc2_wordpress/"},
+{name:"Coffee and Chat, Moulton",area:"Moulton",when:TBC,where:"Moulton",who:"Everyone",tags:["Social"],link:"https://moultonpc.org.uk/mpc2_wordpress/"},
+{name:"Whitegate Amblers",area:"Whitegate",when:"Monthly walk",where:"Meets at The Mews, Church Green",who:"Walkers",tags:["Walking","Outdoor"],link:"https://www.stmaryswhitegate.org/groups"},
+{name:"Crafty Coffee",area:"Whitegate",when:"Wednesdays",where:"The Mews, Church Green, Whitegate",who:"Crafters and anyone fancying a chat",tags:["Social","Arts"],link:"https://www.achurchnearyou.com/church/12680/service-and-events/events/866448/"},
+{name:"First Thursday Cafe",area:"Whitegate",when:"1st Thursday monthly",where:"The Mews, Church Green, Whitegate",who:"Everyone",tags:["Social"],link:"https://achurchnearyou.com/church/12680/service-and-events/events/893469"},
+{name:"Whitegate WI",area:"Whitegate",when:TBC,where:"Whitegate",who:"Women 18+",tags:["Social"],link:"https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/1021683/full-print"},
+{name:"Weaver Valley WI Group Choir",area:"Crowton",when:"Monday evenings",where:"Crowton Village Hall",who:"WI members from across mid Cheshire",tags:["Music"],link:"https://makingmusic.org.uk/node/15078"},
+{name:"Diddi Dance Weaverham",area:"Weaverham",when:"Weekly in term time (check day)",where:"Weaverham Community Centre, Russet Road",who:"Ages 16 months–5 years",tags:["Family","Kids"],link:"https://www.nhs.uk/services/service-directory/diddi-dance-weaverham-northwich/N11022298"},
+{name:"Soccer Stars Academy Weaverham",area:"Weaverham",when:TBC,where:"Weaverham Community Centre, Russet Road",who:"Ages 18 months–10 years",tags:["Sport","Kids"],link:"https://www.classforkids.io/en-GB/classes/Weaverham"},
+{name:"Rhythm Time Hartford",area:"Hartford",when:"Mondays at Hartford Village Hall, Thursdays at St John's Church Centre (term time)",where:"Hartford",who:"Babies from 4 weeks to 4 years",tags:["Family","Music"],link:"https://hoop.co.uk/rhythmtimemusic-warringtonandnorthcheshire/Z27k2DV-rhythm-time-hartford-babies-mon/"},
+{name:"TinyTalk Hartford",area:"Hartford",when:"Tuesdays, 9:30–10:30am (term time)",where:"Hartford Methodist Church Hall, Beach Road",who:"Babies and toddlers",tags:["Family"],link:"https://happity.co.uk/schedules/tinytalk-northwich-hartford-methodist-church-hall-tinytalk-toddler-class"},
+{name:"Diddi Dance baby & tots, Hartford",area:"Hartford",when:"Mondays, 1:45pm (term time)",where:"St John's Church Centre, School Lane",who:"Ages 4–14 months",tags:["Family"],link:"https://beta1.happity.co.uk/venues/baby-groups-hartford-st-john-s-church-centre"},
+{name:"Praise and Play",area:"Northwich town centre",when:"Fridays, 9:30–11am (term time)",where:"St Helen's Church, Church Road",who:"Pre-schoolers with parents or carers",tags:["Family"],link:"https://www.achurchnearyou.com/church/6775/service-and-events/events/805704/"},
+{name:"Brio Active Communities classes",area:"Rudheath",when:"Weekly classes",where:"The Venue, Rudheath",who:"Adults",tags:["Sport"],link:"https://brioleisure.org/active-communities"},
+{name:"Brio Active Communities classes",area:"Winnington",when:"Weekly classes",where:"Winnington Village Community Building",who:"Adults",tags:["Sport"],link:"https://brioleisure.org/active-communities"},
+{name:"Mid-Cheshire Footpath Society",area:"Across the area",when:"Wednesdays and most Sundays",where:"Varies",who:"Walkers",tags:["Walking","Outdoor"],link:CS},
+{name:"Vale Royal Rambling Club",area:"Across the area",when:"Alternate Saturdays",where:"Varies, across Cheshire and beyond",who:"Walkers: 7–10 miles",tags:["Walking","Outdoor"],link:CS}];
+const CTAGS=["Kids","Family","Sport","Walking","Music","Arts","Social","Learning","Outdoor","Free"];
+
+const $=(s)=>document.querySelector(s);
+const esc=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd=(s)=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)};
+const iso=(d)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=new Date();today.setHours(0,0,0,0);
+const fmt=(d,o)=>d.toLocaleDateString("en-GB",o);
+const t12=(t)=>{if(!t)return"";const[h,m]=t.split(":").map(Number);return(h%12||12)+(m?":"+String(m).padStart(2,"0"):"")+(h<12?"am":"pm")};
+const okUrl=(u)=>/^https:\/\//.test(u||"")?u:"";
+
+let photos={},canPhoto=false,assets=null;
+let dbEvents=[],when="weekend",area="",tagSel=new Set(),q="";
+let db=null,sample=null,canAdmin=false;
+
+function win(){
+  if(when==="weekend"){const d=today.getDay();let f=d===6?today:d===0?add(today,-1):add(today,5-d);if(d===5)f=today;const to=add(f,2);return[f<today?today:f,to]}
+  if(when==="week")return[today,add(today,6)];
+  return[today,add(today,366)];
+}
+function all(){return SEED.concat(dbEvents)}
+function match(e){
+  if(area&&e.area!==area)return false;
+  for(const t of tagSel)if(!(e.tags||[]).includes(t))return false;
+  if(q){const h=(e.title+" "+e.venue+" "+e.area+" "+(e.desc||"")).toLowerCase();if(!h.includes(q))return false}
+  return true;
+}
+function gcal(e,day){
+  const d=day.replace(/-/g,"");let dates;
+  if(e.time){const s=d+"T"+e.time.replace(":","")+"00";const en=d+"T"+(e.end||e.time).replace(":","")+"00";dates=s+"/"+en}
+  else{const n=iso(add(pd(day),1)).replace(/-/g,"");dates=d+"/"+n}
+  return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.title)+"&dates="+dates+"&ctz=Europe/London&location="+encodeURIComponent(e.venue+", "+e.area)+"&details="+encodeURIComponent(e.desc||"");
+}
+const CATS=[["Live music","i-music","#c2410c","Music"],["Music","i-music","#c2410c","Music"],["Theatre","i-theatre","#8a2f5f","Theatre"],["Arts","i-theatre","#8a2f5f","Arts"],["Markets","i-market","#a8701a","Market"],["Food & drink","i-food","#c2410c","Food"],["Sport","i-sport","#1f6f80","Sport"],["Walking","i-walk","#4f7a30","Walking"],["Kids","i-kids","#b4541a","Kids"],["Family","i-family","#2b8496","Family"],["Outdoor","i-outdoor","#4f8a3c","Outdoors"],["Learning","i-book","#3d5a80","Learn"],["Social","i-chat","#7a4e3a","Social"]];
+const place=(w,a)=>{const W=String(w||"").toLowerCase(),A=String(a||"").toLowerCase();return !A||W.includes(A)||A.includes(W)?(w||a):w+" · "+a};
+const ico=(id)=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const slug=(x)=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,120);
+const keyE=(e)=>"e-"+slug(e.id);
+const keyC=(c)=>"c-"+slug(c.name+"-"+c.area);
+const phId=(k)=>{const p=photos[k];return p&&/^[A-Za-z0-9_-]{8,64}$/.test(p.a)?p.a:""};
+const num=(v,d)=>{v=Number(v);return isFinite(v)?Math.max(0,Math.min(100,v)):d};
+const phStyle=(k)=>{const p=photos[k]||{};const id=phId(k);if(!id)return"";
+  return`background-image:url('${window.WS.photoUrl(id)}')`};
+function art(tags,k){const c=CATS.find(([t])=>(tags||[]).includes(t))||["","i-star","#0f4c5c","What's on"];const p=phId(k);
+  if(p)return`<div class="art ph" role="img" aria-label="Photo" style="--c:#ccc;--c2:${c[2]};${phStyle(k)}"><span class="badge">${ico(c[1])}${c[3]}</span></div>`;
+  return`<div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div>`}
+const admBtns=(k)=>canPhoto?`<div class="adm"><button type="button" data-photo="${esc(k)}" title="Landscape photos only (wider than tall)">${phId(k)?"Change photo":"Add landscape photo"}</button>${phId(k)?`<button type="button" data-unphoto="${esc(k)}">Remove photo</button>`:""}</div>`:"";
+function card(e,day){
+  const time=e.time?`<span class="time">${esc(t12(e.time))}${e.end?"–"+esc(t12(e.end)):""}</span> · `:"";
+  const runTxt=e.run?`<span class="time">${esc(fmt(pd(e.run[0]),{day:"numeric",month:"short"}))} – ${esc(fmt(pd(e.run[1]),{day:"numeric",month:"short"}))}</span> · `:"";
+  const link=okUrl(e.link);
+  const tp=e.run?`<span class="pill t">${ico("i-clock")}${esc(fmt(pd(e.run[0]),{day:"numeric",month:"short"}))} – ${esc(fmt(pd(e.run[1]),{day:"numeric",month:"short"}))}</span>`:e.time?`<span class="pill t">${ico("i-clock")}${esc(t12(e.time))}${e.end?"–"+esc(t12(e.end)):""}</span>`:"";
+  const pr=e.price?`<span class="pill">${ico("i-tag")}${esc(e.price)}</span>`:"";
+  return`<article class="ev${phId(keyE(e))?" hasph":""}">${art(e.tags,keyE(e))}<div class="bd"><div>${tp}${pr}</div><h3>${esc(e.title)}</h3><div class="ven">${ico("i-pin")}<span>${esc(place(e.venue,e.area))}</span></div>
+  <div class="tags">${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+  <details><summary>Details</summary><p>${esc(e.desc)}</p>${e.extra?`<p>${esc(e.extra)}</p>`:""}
+  <p><a href="${esc(gcal(e,day))}" target="_blank" rel="noopener">Add to Google Calendar</a>${link?` · <a href="${esc(link)}" target="_blank" rel="noopener">More info</a>`:""}</p></details>${admBtns(keyE(e))}</div></article>`;
+}
+function occ(){
+  const[f,t]=win(),fi=iso(f),ti=iso(t),runs=[],days={};
+  for(const e of all()){
+    if(!match(e))continue;
+    if(e.run){if(e.run[0]<=ti&&e.run[1]>=fi)runs.push(e);continue}
+    for(const d of e.dates||[])if(d>=fi&&d<=ti)(days[d]=days[d]||[]).push(e);
+  }
+  for(const k in days)days[k].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+  return{runs,days,f,t};
+}
+function render(){
+  const used=new Set(all().flatMap(e=>e.tags||[]));
+  for(const c of document.querySelectorAll("[data-tag]")){const on=used.has(c.dataset.tag);c.hidden=!on;if(!on&&tagSel.has(c.dataset.tag)){tagSel.delete(c.dataset.tag);c.setAttribute("aria-pressed","false")}}
+  const{runs,days,f,t}=occ();
+  $("#range").textContent=(when==="all"?"Everything from today":fmt(f,{weekday:"short",day:"numeric",month:"short"})+" – "+fmt(t,{weekday:"short",day:"numeric",month:"short"}))+(area?" · "+area:"");
+  $("#runsWrap").hidden=!runs.length;
+  $("#runs").innerHTML=runs.map(e=>card(e,iso(pd(e.run[0])<f?f:pd(e.run[0])))).join("");
+  const keys=Object.keys(days).sort();
+  $("#list").innerHTML=keys.length?keys.map(k=>{const d=pd(k);return`<div class="day"><div class="dd"><b>${d.getDate()}</b><span>${esc(fmt(d,{weekday:"long"}))}<br>${esc(fmt(d,{month:"long"}))}</span></div><div>${days[k].map(e=>card(e,k)).join("")}</div></div>`}).join("")
+   :(runs.length?"":(tagSel.has("Free")?`<div class="empty">No events are confirmed as free yet. Most organisers don't say a price, so we only tag "Free" when the listing says so. Check "More info" on an event, or see free clubs under <a href="#clubs">Clubs &amp; groups</a>.</div>`:`<div class="empty">Nothing matches yet. Try another area or "Everything", or <a href="#add">add an event</a>.</div>`));
+  renderRound();
+}
+let cTag=new Set();
+function renderClubs(){
+  const a=$("#cArea").value,cq=$("#cQ").value.trim().toLowerCase();
+  const list=CLUBS.filter(c=>(!a||c.area===a)&&[...cTag].every(t=>c.tags.includes(t))&&(!cq||(c.name+" "+c.where+" "+c.who+" "+c.when).toLowerCase().includes(cq)));
+  $("#cCount").textContent=list.length+" of "+CLUBS.length+" clubs and groups. Details gathered December 2026, so check with the club before you go.";
+  $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${esc(place(c.where,c.area))}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}${admBtns(keyC(c))}</div></article>`}).join("")
+   +`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>Run a club?</h3><p>Get it listed free and keep your own page up to date.</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="#add">Add your club</a></article>`;
+}
+function renderRound(){
+  const saved=when;when="weekend";const{runs,days,f,t}=occ();when=saved;
+  let s=`What's on around Northwich this weekend (${fmt(f,{weekday:"short",day:"numeric",month:"short"})} – ${fmt(t,{weekday:"short",day:"numeric",month:"short"})})\n`;
+  for(const k of Object.keys(days).sort()){s+=`\n${fmt(pd(k),{weekday:"long",day:"numeric",month:"short"})}\n`;for(const e of days[k])s+=`• ${e.time?t12(e.time)+" ":""}${e.title} – ${e.venue}, ${e.area}\n`}
+  if(runs.length){s+="\nOn all weekend\n";for(const e of runs)s+=`• ${e.title} – ${e.venue}\n`}
+  s+="\nFull details and more: weaverside.co.uk";
+  $("#round").value=s;
+}
+const fields=(p)=>`
+<label for="${p}title">Event name</label><input id="${p}title" required>
+<label for="${p}dpick">Date(s)</label><div class="row"><input id="${p}dpick" type="date" style="flex:1 1 200px;width:auto"><button type="button" class="btn alt" id="${p}dadd">Add another date</button></div><p class="note" style="margin:4px 0 0">One date? Just pick it. For repeats, press "Add another date" after each one.</p><div class="tags" id="${p}dlist"></div>
+<div class="grid2"><div><label for="${p}time">Start time</label><input id="${p}time" type="time"></div><div><label for="${p}end">End time</label><input id="${p}end" type="time"></div></div>
+<label for="${p}runEnd">Runs until (for multi-day runs, optional)</label><input id="${p}runEnd" type="date">
+<label for="${p}venue">Venue</label><input id="${p}venue" required>
+<label for="${p}area">Area</label><select id="${p}area">${AREAS.map(a=>`<option>${esc(a)}</option>`).join("")}</select>
+<label>Type</label><div class="checks">${TAGS.map(t=>`<label><input type="checkbox" name="${p}tag" value="${esc(t)}">${esc(t)}</label>`).join("")}</div>
+<label for="${p}price">Price</label><input id="${p}price" placeholder="Free, £5, Pay on the door…">
+<label for="${p}desc">Short description</label><textarea id="${p}desc" rows="3"></textarea>
+${p==="s_"?`<p class="note" style="margin:12px 0 0">Got a photo? We can add one to your listing if it's landscape (wider than tall) and you have the right to share it.</p>`:""}<label for="${p}link">Link (optional)</label><input id="${p}link" type="url" placeholder="https://">${p==="d_"?`<div class="phrow" hidden><label for="d_photo">Photo (optional, landscape only)</label><input id="d_photo" type="file" accept="image/jpeg,image/png,image/webp"></div>`:""}`;
+const dState={s_:[],d_:[]};
+function drawDates(p){
+  const el=$("#"+p+"dlist");
+  el.innerHTML=(dState[p].length?`<span class="note" style="align-self:center">Dates added:</span>`:"")+dState[p].map(d=>`<span class="tag dchip">${esc(fmt(pd(d),{weekday:"short",day:"numeric",month:"short",year:"numeric"}))}<button type="button" data-rm="${esc(d)}" aria-label="Remove ${esc(d)}">×</button></span>`).join("");
+  for(const b of el.querySelectorAll("[data-rm]"))b.onclick=()=>{dState[p]=dState[p].filter(x=>x!==b.dataset.rm);drawDates(p)};
+}
+function wireDates(p){
+  const i=$("#"+p+"dpick");
+  $("#"+p+"dadd").onclick=()=>{const v=i.value;if(!v){i.focus();try{i.showPicker()}catch{}return}if(!dState[p].includes(v)){dState[p].push(v);dState[p].sort();drawDates(p)}i.value=""};
+}
+function clearForm(p,form){form.reset();dState[p]=[];drawDates(p)}
+function readForm(p){
+  const g=(k)=>$("#"+p+k).value.trim();
+  const pick=$("#"+p+"dpick").value;
+  const dates=[...new Set(dState[p].concat(pick?[pick]:[]))].sort();
+  const e={title:g("title"),time:g("time"),end:g("end"),venue:g("venue"),area:$("#"+p+"area").value,price:g("price"),desc:g("desc"),link:okUrl(g("link")),
+    tags:[...document.querySelectorAll(`input[name=${p}tag]:checked`)].map(i=>i.value)};
+  const re=g("runEnd");
+  if(re&&dates[0])e.run=[dates[0],re];else e.dates=dates;
+  if(!e.title||!dates.length||!e.venue)return null;
+  return e;
+}
+function fillForm(p,d){
+  const s=(k,v)=>{$("#"+p+k).value=v||""};
+  s("title",d.title);dState[p]=[...new Set((Array.isArray(d.dates)?d.dates:[]).map(String).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();drawDates(p);s("time",d.time);s("end",d.end_time||d.end);s("runEnd",d.run_end);
+  s("venue",d.venue);s("price",d.price);s("desc",d.description||d.desc);s("link",okUrl(d.link));
+  $("#"+p+"area").value=AREAS.includes(d.area)?d.area:"Other";
+  for(const i of document.querySelectorAll(`input[name=${p}tag]`))i.checked=(d.tags||[]).includes(i.value);
+}
+
+// Views
+function route(){
+  const v=(location.hash||"#whats-on").slice(1);const ok=["whats-on","clubs","add","admin"].includes(v)?v:"whats-on";
+  for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!=="v-"+ok;
+  for(const a of document.querySelectorAll("nav a"))a.toggleAttribute("aria-current",a.dataset.v===ok),a.dataset.v===ok&&a.setAttribute("aria-current","page");
+  $(".scene").hidden=ok==="admin";
+}
+addEventListener("hashchange",route);
+
+// Filters
+$("#fArea").innerHTML=`<option value="">All areas</option>`+AREAS.slice(0,-1).map(a=>`<option>${esc(a)}</option>`).join("");
+$("#cArea").innerHTML=$("#fArea").innerHTML;
+$("#fTags").innerHTML=TAGS.map(t=>`<button class="chip" data-tag="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("");
+for(const b of document.querySelectorAll("[data-when]"))b.onclick=()=>{when=b.dataset.when;for(const x of document.querySelectorAll("[data-when]"))x.setAttribute("aria-pressed",x===b);render()};
+for(const b of document.querySelectorAll("[data-tag]"))b.onclick=()=>{const t=b.dataset.tag;tagSel.has(t)?tagSel.delete(t):tagSel.add(t);b.setAttribute("aria-pressed",tagSel.has(t));render()};
+$("#fArea").onchange=(e)=>{area=e.target.value;render()};
+$("#fQ").oninput=(e)=>{q=e.target.value.trim().toLowerCase();render()};
+$("#cArea").onchange=renderClubs;$("#cQ").oninput=renderClubs;
+$("#cTags").innerHTML=CTAGS.map(t=>`<button class="chip" data-ctag="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("");
+for(const b of document.querySelectorAll("[data-ctag]"))b.onclick=()=>{const t=b.dataset.ctag;cTag.has(t)?cTag.delete(t):cTag.add(t);b.setAttribute("aria-pressed",cTag.has(t));renderClubs()};
+
+// Forms
+$("#subForm").innerHTML=fields("s_")+`<label for="s_who">Your name or group (not shown on the listing)</label><input id="s_who" required><input id="s_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px"><div class="row" style="margin-top:16px"><button class="btn">Send for approval</button></div><p class="msg" id="subMsg" aria-live="polite"></p>`;
+$("#draft").innerHTML=`<h3>Draft listing</h3><p class="note" id="draftNote">Fill in by hand, or use the importer.</p>`+fields("d_")+`<div class="row" style="margin-top:16px"><button class="btn">Publish</button><button type="button" class="btn ghost" id="dClear">Clear</button></div><p class="msg" id="dMsg" aria-live="polite"></p>`;
+wireDates("s_");wireDates("d_");
+for(const i of document.querySelectorAll('input[type=date],input[type=time]'))i.addEventListener("click",()=>{try{i.showPicker()}catch{}});
+$("#dClear").onclick=()=>{clearForm("d_",$("#draft"));$("#draftNote").textContent="Fill in by hand, or use the importer."};
+
+$("#subForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#subMsg");const e=readForm("s_");
+  if(!e){m.textContent="Please add a name, at least one date and a venue.";return}
+  if($("#s_hp").value){m.textContent="Thanks! It's been sent for approval.";return}
+  if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
+  try{await db.collection("pending").add({...e,who:$("#s_who").value.trim(),sent:new Date().toISOString()});clearForm("s_",$("#subForm"));m.textContent="Thanks! It's been sent for approval."}
+  catch(err){m.textContent="Couldn't send that. Please try again in a moment."}};
+
+$("#draft").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#dMsg");const e=readForm("d_");
+  if(!e){m.textContent="Needs a name, at least one date and a venue.";return}
+  if(!db||!canAdmin){m.textContent="Only the site owner can publish.";return}
+  try{const ref=await db.collection("events").add({...e,added:new Date().toISOString()});
+    const f=$("#d_photo")&&$("#d_photo").files[0];
+    if(f&&assets){m.textContent="Uploading photo…";try{await savePhoto("e-"+slug(ref.id),f)}catch(er){m.textContent=er&&er.code==="portrait"?"Published without the photo: it was portrait. Add a landscape one from the card.":"Published, but the photo didn't upload. Use Add photo on the card.";clearForm("d_",$("#draft"));return}}
+    clearForm("d_",$("#draft"));m.textContent="Published. It's on the What's on page now."}
+  catch(err){m.textContent="Couldn't save that. Try again in a moment."}};
+
+$("#copyR").onclick=async()=>{try{await navigator.clipboard.writeText($("#round").value);$("#copyMsg").textContent="Copied"}catch{$("#round").select();$("#copyMsg").textContent="Selected, press Ctrl+C"}};
+
+// Importer
+let ctl=null;
+$("#impStop").onclick=()=>ctl?.abort();
+$("#impGo").onclick=async()=>{
+  const m=$("#impMsg"),txt=$("#impText").value.trim(),file=$("#impImg").files[0];
+  if(!sample){m.textContent="The importer isn't available in this view.";return}
+  if(!txt&&!file){m.textContent="Paste some text or add a photo first.";return}
+  ctl=new AbortController();$("#impGo").disabled=true;$("#impStop").hidden=false;m.textContent="Reading…";
+  const prompt=`You turn a local event notice (pasted text and/or a poster photo) into a listing for Weaverside, a what's-on site for Northwich, Cheshire, UK.
+Today is ${fmt(today,{weekday:"long",day:"numeric",month:"long",year:"numeric"})} (${iso(today)}). Work out relative dates like "this Saturday" from today.
+Reply with only one JSON object:
+{"title":"","dates":["YYYY-MM-DD"],"run_end":"YYYY-MM-DD if it is one multi-day run (e.g. a panto season) else empty","time":"HH:MM 24h or empty","end_time":"HH:MM or empty","venue":"","area":"one of ${AREAS.join(" | ")}","tags":["any of ${TAGS.join(" | ")}"],"price":"e.g. Free or £5, empty if not stated","description":"1–2 friendly sentences written fresh in your own words, never copying the notice","link":"https URL if one is given, else empty","notes":"anything unclear the editor should check"}
+List every date it happens on in "dates" (for weekly events, list the dates mentioned). Never invent details: leave a field empty if the notice doesn't say.
+${txt?"\nNotice text:\n"+txt.slice(0,8000):"\n(No text, read the poster image.)"}`;
+  try{
+    const d=await sample.json(prompt,{signal:ctl.signal,...(file?{images:[file]}:{})});
+    if(!d||typeof d!=="object"||!d.title)throw{code:"invalid_json"};
+    fillForm("d_",d);
+    $("#draftNote").textContent=d.notes?"Check: "+String(d.notes):"Draft filled in. Check it, then publish.";
+    m.textContent="Done. Check the draft on the right.";
+  }catch(e){
+    const c=e&&e.code;
+    m.textContent=c==="cancelled"?"Stopped.":c==="not_granted"||c==="sampling_disabled"?"Claude isn't allowed for this page, so fill the draft by hand.":c==="rate_limited"?"Too many requests just now. Try again in a minute.":c==="image_rejected"?"That photo couldn't be read. Try a JPEG or PNG.":"Couldn't read that one. Try again, or paste a bit more text.";
+  }finally{$("#impGo").disabled=false;$("#impStop").hidden=true}
+};
+
+function renderQueue(list){
+  const el=$("#queue");
+  if(!list.length){el.innerHTML=`<p class="note">Nothing waiting.</p>`;return}
+  el.innerHTML=list.map(x=>{const e=x.data();return`<div class="q"><b>${esc(e.title)}</b><div class="meta">${esc((e.dates||e.run||[]).join(", "))} · ${esc(e.venue)} · ${esc(e.area)}</div><div class="note">From ${esc(e.who)}</div>
+  <div class="row" style="margin-top:6px"><button class="btn alt" data-ok="${esc(x.id)}">Approve</button><button class="btn ghost" data-edit="${esc(x.id)}">Edit first</button><button class="btn ghost" data-no="${esc(x.id)}">Reject</button></div></div>`}).join("");
+  for(const b of el.querySelectorAll("[data-ok]"))b.onclick=async()=>{b.disabled=true;const x=list.find(d=>d.id===b.dataset.ok);const{who,sent,...e}=x.data();try{await db.collection("events").add({...e,added:new Date().toISOString()});await db.doc("pending/"+x.id).delete()}catch{b.disabled=false}};
+  for(const b of el.querySelectorAll("[data-no]"))b.onclick=async()=>{b.disabled=true;try{await db.doc("pending/"+b.dataset.no).delete()}catch{b.disabled=false}};
+  for(const b of el.querySelectorAll("[data-edit]"))b.onclick=async()=>{const x=list.find(d=>d.id===b.dataset.edit);const e=x.data();fillForm("d_",{...e,run_end:e.run?e.run[1]:"",dates:e.dates||(e.run?[e.run[0]]:[])});$("#draftNote").textContent="Editing a submission. Publish, then reject the original.";$("#draft").scrollIntoView({behavior:"smooth"})};
+}
+function renderMine(){
+  const el=$("#mine");
+  if(!dbEvents.length){el.innerHTML=`<p class="note">Nothing yet. Anything you publish or approve shows here.</p>`;return}
+  el.innerHTML=dbEvents.map(e=>`<div class="q row" style="justify-content:space-between"><span><b>${esc(e.title)}</b> <span class="meta">${esc((e.dates||e.run||[]).join(", "))}</span></span>${canAdmin?`<button class="btn ghost" data-del="${esc(e.id)}">Remove</button>`:""}</div>`).join("");
+  for(const b of el.querySelectorAll("[data-del]"))b.onclick=async()=>{b.disabled=true;try{await db.doc("events/"+b.dataset.del).delete()}catch{b.disabled=false}};
+}
+
+async function shrink(file){
+  try{const bm=await createImageBitmap(file);const sc=Math.min(1,1400/Math.max(bm.width,bm.height));
+    const c=document.createElement("canvas");c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
+    c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));return b||file}catch{return file}
+}
+async function isLandscape(file){try{const bm=await createImageBitmap(file);return bm.width>bm.height*1.1}catch{return true}}
+async function savePhoto(k,file){
+  if(!(await isLandscape(file)))throw{code:"portrait"};
+  const blob=await shrink(file);
+  const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});
+  const old=phId(k);
+  await db.doc("photos/"+k).set({asset:up.id,fx:50,fy:50,fit:"cover",updated:new Date().toISOString()});
+  if(old&&old!==up.id){try{await assets.delete(old)}catch{}}
+}
+const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";picker.hidden=true;document.body.append(picker);
+let pickKey="",pickBtn=null;
+document.addEventListener("click",async(ev)=>{
+  const a=ev.target.closest("[data-photo]"),r=ev.target.closest("[data-unphoto]");
+  if(a){pickKey=a.dataset.photo;pickBtn=a;picker.value="";picker.click()}
+  if(r){r.disabled=true;r.textContent="Removing…";const k=r.dataset.unphoto,old=phId(k);
+    try{await db.doc("photos/"+k).delete();if(old){try{await assets.delete(old)}catch{}}}catch{r.disabled=false;r.textContent="Couldn't remove, try again"}}
+});
+picker.onchange=async()=>{const f=picker.files[0];if(!f||!pickKey)return;const b=pickBtn;
+  if(b){b.disabled=true;b.textContent="Uploading…"}
+  try{await savePhoto(pickKey,f)}catch(e){if(b){b.disabled=false;b.textContent=e&&e.code==="portrait"?"That's portrait. Landscape only, please":e&&e.code==="too_large"?"Too big, try a smaller photo":"Upload failed, try again"}}
+};
+route();render();renderClubs();renderMine();renderQueue([]);
+$("#adminNote").textContent="Connecting…";
+{const A=window.WS;
+  A.session().then(s=>{if(s){$("#siOut").hidden=true;$("#siIn").hidden=false;$("#siWho").textContent="Signed in as "+(s.user.email||"")}});
+  $("#siForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#siMsg");m.textContent="Sending…";
+    try{await A.signIn($("#siEmail").value.trim());m.textContent="Check your email for the sign-in link."}catch(e){m.textContent="Couldn't send the link: "+(e&&e.message||"try again")}};
+  $("#siOff").onclick=async()=>{await A.signOut();location.reload()};
+}
+
+(async()=>{
+  try{sample=await claude.use("sample")}catch{sample=null}
+  if(sample){try{const l=await sample.limits();if(l&&l.images){$("#imgWrap").hidden=false;$("#impImg").accept=l.images.mediaTypes.join(",")}}catch{}}
+  else $("#impGo").disabled=true;
+  try{db=await claude.use("db")}catch{db=null}
+  let user=null;try{user=await claude.use("user")}catch{}
+  try{canAdmin=!!(user&&(await user.canEdit()))}catch{canAdmin=false}
+  if(!db){$("#adminNote").textContent="Can't reach the database right now, so only the built-in listings show.";return}
+  $("#adminNote").textContent=canAdmin?"You're an admin: publish, approve and remove listings here.":"Only admins can publish or approve listings.";
+  for(const el of document.querySelectorAll("#v-admin .grid2,#v-admin .panel:not(#signin)"))el.hidden=!canAdmin;
+  const timer=setTimeout(()=>{$("#adminNote").textContent+=" (Still connecting to saved listings…)"},10000);
+  try{assets=await claude.use("assets")}catch{assets=null}
+  canPhoto=!!(assets&&canAdmin);
+  if(canPhoto){const r=document.querySelector(".phrow");if(r)r.hidden=false}
+  db.collection("photos").onSnapshot(s=>{const m={};for(const d of s.docs){const v=d.data();if(v&&typeof v.asset==="string")m[d.id]={a:v.asset,fx:v.fx,fy:v.fy,fit:v.fit}}photos=m;render();renderClubs()},()=>{});
+  if(canPhoto){render();renderClubs()}
+  db.collection("events").onSnapshot(s=>{clearTimeout(timer);dbEvents=s.docs.map(d=>{const e=d.data();return{...e,id:d.id,tags:Array.isArray(e.tags)?e.tags:[],dates:Array.isArray(e.dates)?e.dates:undefined,run:Array.isArray(e.run)?e.run:undefined}});render();renderMine()},()=>clearTimeout(timer));
+  if(canAdmin)db.collection("pending").onSnapshot(s=>renderQueue(s.docs),()=>{});
+})();
+}
+</script>
+</body>
+</html>
