@@ -6,7 +6,7 @@ create table if not exists public.ws_admins (
   email text primary key
 );
 alter table public.ws_admins enable row level security;  -- nobody can read or change this from the website
-insert into public.ws_admins (email) values ('mrworsley10@gmail.com') on conflict do nothing;
+insert into public.ws_admins (email) values ('littlelighthousedigital@gmail.com') on conflict do nothing;
 
 create or replace function public.ws_is_admin() returns boolean
 language sql stable security definer set search_path = public as $$

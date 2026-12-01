@@ -14,14 +14,14 @@ The built-in events and clubs live in `index.html` (search for `const SEED` and 
 
 ### 1. Supabase database
 1. Open the **Spoonbook** project at supabase.com.
-2. The admin email in [`supabase/schema.sql`](supabase/schema.sql) is already set to mrworsley10@gmail.com.
+2. The admin email in [`supabase/schema.sql`](supabase/schema.sql) is already set to littlelighthousedigital@gmail.com.
 3. Go to **SQL Editor → New query**, paste it all in and press **Run**. It should say *Success. No rows returned*. (Safe to run again.)
 
 To add another admin later, run: `insert into ws_admins (email) values ('their@email.com');`
 
 ### 2. Supabase sign-in
 1. **Authentication → URL Configuration:** leave the **Site URL** as Spoonbook's. Only **add** `https://weaverside.co.uk/` under **Redirect URLs**, and save.
-2. Your admin email needs an account in this project. If you already use Spoonbook with it, you're done. If not: **Authentication → Users → Add user → Send invitation**. (The sign-in box only sends links to people who already have an account, so strangers can't sign up.)
+2. Your admin email (littlelighthousedigital@gmail.com) needs an account in this project: **Authentication → Users → Add user → Send invitation**, then accept the invite from that inbox. (The sign-in box only sends links to people who already have an account, so strangers can't sign up.)
 3. The sign-in email will look like a Spoonbook email, because the two sites share sign-in. That's expected.
 
 ### 3. Connect the site to Supabase
