@@ -55,7 +55,7 @@ It can take from a few minutes to a few hours to start working.
 ---
 
 ## Day to day
-- **Admin:** go to `weaverside.co.uk/#admin` (also linked in the footer) and sign in with your email and password.
+- **Admin:** go to `weaverside.co.uk/#admin` and sign in with your email and password.
 - **Add events:** paste a post or add a poster photo in the importer, check the draft, Publish. Or fill the form by hand.
 - **Approve submissions:** they appear under *Waiting for approval*.
 - **Photos:** *Add landscape photo* on any card while signed in. Portrait photos are refused.
