@@ -116,7 +116,7 @@ const head = (title, desc, url, ld) => `<!DOCTYPE html>
 </style>
 </head><body>
 ${icons}`;
-const countsText = (n, c) => `${n} upcoming event${n === 1 ? '' : 's'} · ${c} club${c === 1 ? '' : 's'}`;
+const countsText = (n, c) => `${n ? `${n} upcoming event${n === 1 ? '' : 's'}` : 'No events listed yet, add one'} · ${c ? `${c} club${c === 1 ? '' : 's'}` : 'no clubs listed yet'}`;
 const eventsIn = (name) => EVENTS.filter((e) => e.area === name && upcoming(e));
 const clubsIn = (name) => CLUBS.filter((c) => c.area === name);
 
@@ -162,7 +162,7 @@ ${FOOTER}
 function villagesIndex() {
   const url = `${SITE}/villages/`;
   const names = AREAS.filter(hasPage);
-  const title = "Villages around Northwich – what's on near you | Weaverside";
+  const title = "Northwich and its villages – what's on near you | Weaverside";
   const desc = `Events, clubs and groups in Northwich and ${names.length - 1} nearby villages, from Anderton and Barnton to Davenham, Weaverham and Delamere.`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Villages', item: url }] }];
   const items = names.map((n) => `<li><a href="/${slug(n)}/"><b>${esc(n)}</b><span>${esc(countsText(eventsIn(n).length, clubsIn(n).length))}</span><p>${esc(villages[n].intro[0].split(/(?<=\.)\s/)[0])}</p></a></li>`);
@@ -171,8 +171,8 @@ ${header(true)}
 <main>
 <div class="vh"><div class="wrap">
   <p class="crumb"><a href="/">Weaverside</a> › Villages</p>
-  <h1>Villages around Northwich</h1>
-  <p>Pick a village to see what's coming up there, plus the clubs and groups that meet locally. Each page updates every night.</p>
+  <h1>Northwich and its villages</h1>
+  <p>The town centre first, then the villages around it. Pick a place to see what's coming up there, plus the clubs and groups that meet locally. Each page updates every night. Quiet ones are waiting for their first listings: if you know of something, <a href="/#add">add it free</a>.</p>
 </div></div>
 <section class="band"><div class="wrap">
   <ul class="vl">
