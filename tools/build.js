@@ -4,7 +4,7 @@
 // village from tools/villages.json. Nothing here needs editing when events or clubs change.
 // --remote also pulls published events and card photos from Supabase (used by the nightly
 // GitHub Action). If Supabase can't be reached it carries on with the built-in data.
-// Also writes /villages/ (the list of village pages) and sitemap.xml.
+// Also writes /villages/ (the list of village pages), /christmas/ and sitemap.xml.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -47,6 +47,10 @@ const art = (tags, k) => {
   return `<div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div>`;
 };
 const hasPage = (a) => !!villages[a];
+const placeH = (w, a) => { const W = String(w || '').trim(); if (!hasPage(a)) return esc(place(w, a)); const l = `<a href="/${slug(a)}/">${esc(a)}</a>`; return !W || W.toLowerCase() === String(a).toLowerCase() ? l : esc(W) + ' · ' + l; };
+// Christmas page: festive events from mid November to Twelfth Night
+const FESTIVE = /christmas|xmas|santa|festive|panto|carol|nativity|christingle|crib service|advent|wreath|grotto|reindeer|yule|bauble|sleigh|light trail|lights switch|winter wonderland/i;
+const isFestive = (e) => FESTIVE.test([e.title, e.desc, e.extra].join(' '));
 const claimUrl = (c) => 'mailto:littlelighthousedigital@gmail.com?subject=' + encodeURIComponent('Claim listing: ' + c.name) + '&body=' + encodeURIComponent('Hi, I help run ' + c.name + ' (' + c.area + ') and would like to keep its Weaverside listing up to date.\n\nMy role in the club:\nChanges needed (times, venue, contact, photo):\n\nWe would / would not like help with a website for the club.\n');
 
 const now = new Date(); now.setHours(0, 0, 0, 0);
@@ -60,10 +64,10 @@ function whenText(e) {
   const days = ds.map((d) => fmt(d, { weekday: 'short', day: 'numeric', month: 'short' }));
   return days.length > 3 ? days.slice(0, 3).join(', ') + ` and ${days.length - 3} more` : days.join(', ');
 }
-function eventCard(e) {
+function eventCard(e, linkArea) {
   const link = okUrl(e.link);
   const time = e.time ? ` · ${esc(t12(e.time))}${e.end ? '–' + esc(t12(e.end)) : ''}` : '';
-  return `<article class="ev${photoUrl(PHOTOS[keyE(e)]) ? ' hasph' : ''}">${art(e.tags, keyE(e))}<div class="bd"><div><span class="pill t">${ico('i-clock')}${esc(whenText(e))}${time}</span>${e.price ? `<span class="pill">${ico('i-tag')}${esc(e.price)}</span>` : ''}</div><h3>${esc(e.title)}</h3><div class="ven">${ico('i-pin')}<span>${esc(place(e.venue, e.area))}</span></div>
+  return `<article class="ev${photoUrl(PHOTOS[keyE(e)]) ? ' hasph' : ''}">${art(e.tags, keyE(e))}<div class="bd"><div><span class="pill t">${ico('i-clock')}${esc(whenText(e))}${time}</span>${e.price ? `<span class="pill">${ico('i-tag')}${esc(e.price)}</span>` : ''}</div><h3>${esc(e.title)}</h3><div class="ven">${ico('i-pin')}<span>${linkArea ? placeH(e.venue, e.area) : esc(place(e.venue, e.area))}</span></div>
 <p style="margin:8px 0">${esc(e.desc)}</p>${e.extra ? `<p style="margin:0 0 8px">${esc(e.extra)}</p>` : ''}
 <div class="tags">${(e.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>${link ? `<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">More info</a></p>` : ''}</div></article>`;
 }
@@ -85,7 +89,7 @@ const header = (cur) => `<header class="top">
   ${LOGO}
   <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add">Add an event</a></nav>
 </header>`;
-const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/#add" style="color:#d8eef1">Add an event</a><br><small>Website by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
+const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a><br><small>Website by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
 const EXTRA_CSS = `
 .vh{background:linear-gradient(var(--sky1),var(--bg));padding:clamp(24px,4vw,48px) max(5vw,16px) 8px}
 .vh h1{margin:0 0 10px}.vh p{max-width:70ch;font-size:17px;line-height:1.6;margin:0 0 10px}
@@ -97,7 +101,8 @@ const EXTRA_CSS = `
 .vl a{display:block;height:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);color:inherit;text-decoration:none}
 .vl a:hover{border-color:currentColor}.vl b{display:block;font-size:18px;margin-bottom:4px}.vl span{font-size:14px;color:var(--soft)}
 .vl p{margin:6px 0 0;font-size:15px;line-height:1.5}
-.nearby{margin-top:18px;font-size:15px;line-height:1.8}`;
+.nearby{margin-top:18px;font-size:15px;line-height:1.8}
+.mh{margin:22px 0 10px;font-size:19px}.mh:first-child{margin-top:0}`;
 const head = (title, desc, url, ld) => `<!DOCTYPE html>
 <html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -139,7 +144,7 @@ ${header(false)}
 <section class="band"><div class="wrap">
   <h2>Coming up in ${esc(name)}</h2>
   ${events.length ? `<div class="grid">${events.map(eventCard).join('\n')}</div>` : `<p class="empty">Nothing listed in ${esc(name)} right now. Know of something? <a href="/#add">Add an event</a>.</p>`}
-  <p style="margin-top:14px"><a href="/#whats-on">See everything on around Northwich</a> · <a href="/#add">Add a ${esc(name)} event</a></p>
+  <p style="margin-top:14px"><a href="/#whats-on">See everything on around Northwich</a> · ${events.some(isFestive) ? '<a href="/christmas/">All Christmas events</a> · ' : ''}<a href="/#add">Add a ${esc(name)} event</a></p>
 </div></section>
 <section class="band"><div class="wrap">
   <h2>Clubs in ${esc(name)}</h2>
@@ -180,8 +185,53 @@ ${FOOTER}
 `;
 }
 
+function christmasPage() {
+  const url = `${SITE}/christmas/`;
+  const yr = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+  const from = `${yr}-11-15`, to = `${yr + 1}-01-06`;
+  const start = (e) => (e.run ? (e.run[0] > todayIso ? e.run[0] : todayIso) : (e.dates || []).find((d) => d >= todayIso)) || '';
+  const inSeason = (e) => (e.run ? e.run[0] <= to && e.run[1] >= todayIso : (e.dates || []).some((d) => d >= todayIso && d >= from && d <= to));
+  const all = EVENTS.filter((e) => upcoming(e) && inSeason(e) && isFestive(e) && hasPage(e.area))
+    .sort((a, b) => start(a).localeCompare(start(b)) || (a.time || '99').localeCompare(b.time || '99'));
+  const runs = all.filter((e) => e.run), dated = all.filter((e) => !e.run);
+  const places = [...new Set(all.map((e) => e.area))].sort((a, b) => AREAS.indexOf(a) - AREAS.indexOf(b));
+  const title = `Christmas events around Northwich ${yr} | Weaverside`;
+  const desc = all.length
+    ? `${all.length} Christmas events in Northwich and nearby villages: Santa visits, light trails, pantos, carol services, markets and festive workshops.`
+    : 'Christmas events in Northwich and nearby villages: Santa visits, light trails, pantos, carol services and markets.';
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Christmas events', item: url }] },
+    ...all.flatMap((e) => eventLd(e, url)),
+  ];
+  const byMonth = {};
+  for (const e of dated) { const k = start(e).slice(0, 7); (byMonth[k] = byMonth[k] || []).push(e); }
+  const months = Object.keys(byMonth).sort().map((k) => `<h3 class="mh">${esc(fmt(k + '-01', { month: 'long', year: 'numeric' }))}</h3>\n  <div class="grid">${byMonth[k].map((e) => eventCard(e, true)).join('\n')}</div>`);
+  return `${head(title, desc, url, ld)}
+${header(false)}
+<main>
+<div class="vh"><div class="wrap">
+  <p class="crumb"><a href="/">Weaverside</a> › Christmas events</p>
+  <h1>Christmas events around Northwich</h1>
+  <p>Santa visits, light trails, pantos, carol services, markets and festive workshops in Northwich and the villages around it, gathered in one place and updated every night.</p>
+  ${places.length ? `<p class="nearby"><b>Jump to a village:</b> ${places.map((p) => `<a href="/${slug(p)}/">${esc(p)}</a>`).join(' · ')}</p>` : ''}
+</div></div>
+${runs.length ? `<section class="band"><div class="wrap">
+  <h2>On through the season</h2>
+  <div class="grid">${runs.map((e) => eventCard(e, true)).join('\n')}</div>
+</div></section>` : ''}
+<section class="band"><div class="wrap">
+  <h2>Dates for your diary</h2>
+  ${months.length ? months.join('\n  ') : `<p class="empty">Nothing festive is listed yet. Know of something? <a href="/#add">Add an event</a>.</p>`}
+  <p style="margin-top:14px"><a href="/#whats-on">See everything on around Northwich</a> · <a href="/villages/">Browse by village</a> · <a href="/#add">Add a Christmas event</a></p>
+</div></section>
+</main>
+${FOOTER}
+</body></html>
+`;
+}
+
 function sitemap() {
-  const urls = [SITE + '/', SITE + '/villages/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
+  const urls = [SITE + '/', SITE + '/villages/', SITE + '/christmas/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u, i) => `  <url><loc>${u}</loc><changefreq>daily</changefreq></url>`).join('\n')}
@@ -231,6 +281,8 @@ async function pullRemote() {
   if (missing.length) console.warn('No page yet (add an intro to villages.json):', missing.join(', '));
   fs.mkdirSync(path.join(ROOT, 'villages'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'villages', 'index.html'), villagesIndex());
+  fs.mkdirSync(path.join(ROOT, 'christmas'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'christmas', 'index.html'), christmasPage());
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap());
-  console.log('built /villages/ and sitemap.xml');
+  console.log('built /villages/, /christmas/ and sitemap.xml');
 })().catch((err) => { console.error(err); process.exit(1); });
