@@ -60,6 +60,7 @@ select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .when{display:flex;gap:6px;align-items:flex-start;font-weight:700;color:var(--red);font-size:15px;margin:4px 0 6px}.when svg{width:15px;height:15px;flex:none;margin-top:3px}.when.tbc{color:var(--soft)}
 .pill.t{color:var(--red);border-color:transparent;background:color-mix(in srgb,var(--red) 12%,transparent)}
 .ven{display:flex;gap:6px;align-items:flex-start;color:var(--soft);font-weight:600;font-size:15px;margin-top:2px}
+.ven a{color:inherit}
 .ven svg{width:16px;height:16px;flex:none;margin-top:3px}
 .club .art{min-height:100%}
 .claim{margin:6px 0 0;font-size:14px}.claim a{color:var(--soft)}
@@ -148,6 +149,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
   <nav>
     <a href="#whats-on" data-v="whats-on">What's on</a>
     <a href="#clubs" data-v="clubs">Clubs &amp; groups</a>
+    <a href="/villages/">Villages</a>
     <a href="#add" data-v="add">Add an event</a>
   </nav>
 </header>
@@ -244,6 +246,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 <script>
 {
 const AREAS=["Northwich town centre","Hartford","Davenham","Weaverham","Barnton","Acton Bridge","Cuddington & Sandiway","Rudheath","Winnington","Anderton","Wincham & Marston","Lostock Gralam","Great Budworth & Comberbach","Pickmere","Lower Peover","Moulton","Whitegate","Crowton","Delamere","Arley","Across the area","Other"];
+const NOPAGE=["Across the area","Other"];
 const TAGS=["Family","Free","Live music","Theatre","Markets","Food & drink","Indoor","Outdoor"];
 const CS="https://cuddingtonandsandiwayonline.org/directories/clubs-activities";
 const S=(o)=>({link:"",price:"",...o});
@@ -413,6 +416,7 @@ function gcal(e,day){
 }
 const CATS=[["Live music","i-music","#c2410c","Music"],["Music","i-music","#c2410c","Music"],["Theatre","i-theatre","#8a2f5f","Theatre"],["Arts","i-theatre","#8a2f5f","Arts"],["Markets","i-market","#a8701a","Market"],["Food & drink","i-food","#c2410c","Food"],["Sport","i-sport","#1f6f80","Sport"],["Walking","i-walk","#4f7a30","Walking"],["Kids","i-kids","#b4541a","Kids"],["Family","i-family","#2b8496","Family"],["Outdoor","i-outdoor","#4f8a3c","Outdoors"],["Learning","i-book","#3d5a80","Learn"],["Social","i-chat","#7a4e3a","Social"]];
 const place=(w,a)=>{const W=String(w||"").toLowerCase(),A=String(a||"").toLowerCase();return !A||W.includes(A)||A.includes(W)?(w||a):w+" · "+a};
+const placeH=(w,a)=>{const W=String(w||"").trim();if(!a||NOPAGE.includes(a)||!AREAS.includes(a))return esc(place(w,a));const l=`<a href="/${slug(a)}/">${esc(a)}</a>`;return !W||W.toLowerCase()===String(a).toLowerCase()?l:esc(W)+" · "+l};
 const ico=(id)=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const slug=(x)=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,120);
 const keyE=(e)=>"e-"+slug(e.id);
@@ -431,7 +435,7 @@ function card(e,day){
   const link=okUrl(e.link);
   const tp=e.run?`<span class="pill t">${ico("i-clock")}${esc(fmt(pd(e.run[0]),{day:"numeric",month:"short"}))} – ${esc(fmt(pd(e.run[1]),{day:"numeric",month:"short"}))}</span>`:e.time?`<span class="pill t">${ico("i-clock")}${esc(t12(e.time))}${e.end?"–"+esc(t12(e.end)):""}</span>`:"";
   const pr=e.price?`<span class="pill">${ico("i-tag")}${esc(e.price)}</span>`:"";
-  return`<article class="ev${phId(keyE(e))?" hasph":""}">${art(e.tags,keyE(e))}<div class="bd"><div>${tp}${pr}</div><h3>${esc(e.title)}</h3><div class="ven">${ico("i-pin")}<span>${esc(place(e.venue,e.area))}</span></div>
+  return`<article class="ev${phId(keyE(e))?" hasph":""}">${art(e.tags,keyE(e))}<div class="bd"><div>${tp}${pr}</div><h3>${esc(e.title)}</h3><div class="ven">${ico("i-pin")}<span>${placeH(e.venue,e.area)}</span></div>
   <div class="tags">${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
   <details><summary>Details</summary><p>${esc(e.desc)}</p>${e.extra?`<p>${esc(e.extra)}</p>`:""}
   <p><a href="${esc(gcal(e,day))}" target="_blank" rel="noopener">Add to Google Calendar</a>${link?` · <a href="${esc(link)}" target="_blank" rel="noopener">More info</a>`:""}</p></details>${admBtns(keyE(e))}</div></article>`;
@@ -478,7 +482,7 @@ function renderClubs(){
   const a=$("#cArea").value,cq=$("#cQ").value.trim().toLowerCase();
   const list=CLUBS.filter(c=>(!a||c.area===a)&&[...cTag].every(t=>c.tags.includes(t))&&(!cq||(c.name+" "+c.where+" "+c.who+" "+c.when).toLowerCase().includes(cq)));
   $("#cCount").textContent=list.length+" of "+CLUBS.length+" clubs and groups. Details gathered December 2026, so check with the club before you go.";
-  $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${esc(place(c.where,c.area))}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}<p class="claim"><a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a></p>${admBtns(keyC(c))}</div></article>`}).join("")
+  $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${placeH(c.where,c.area)}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}<p class="claim"><a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a></p>${admBtns(keyC(c))}</div></article>`}).join("")
    +`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>Run a club?</h3><p>Get it listed free and keep your own page up to date.</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="#add">Add your club</a></article>`;
 }
 function renderRound(){
