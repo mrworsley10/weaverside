@@ -14,9 +14,10 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function public.ws_is_admin() to anon, authenticated;
 
--- 2. Documents: events you publish, photos on cards, and submissions waiting for approval.
+-- 2. Documents: events you publish, photos on cards, club edits/additions/hides, and submissions waiting for approval.
+-- (Existing projects: the 'clubs' collection was added 2 Dec 2026 by dropping and re-adding ws_docs_collection_check and the read policy.)
 create table if not exists public.ws_docs (
-  collection text not null check (collection in ('events', 'photos', 'pending')),
+  collection text not null check (collection in ('events', 'photos', 'pending', 'clubs')),
   id text not null check (id ~ '^[A-Za-z0-9_.:@+~-]{1,200}$'),
   data jsonb not null default '{}'::jsonb check (pg_column_size(data) < 20000),
   created_at timestamptz not null default now(),
@@ -27,7 +28,7 @@ alter table public.ws_docs enable row level security;
 
 drop policy if exists "ws public read" on public.ws_docs;
 create policy "ws public read" on public.ws_docs for select
-  using (collection in ('events', 'photos') or public.ws_is_admin());
+  using (collection in ('events', 'photos', 'clubs') or public.ws_is_admin());
 
 drop policy if exists "ws anyone submits" on public.ws_docs;
 create policy "ws anyone submits" on public.ws_docs for insert

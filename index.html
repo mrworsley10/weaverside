@@ -229,11 +229,12 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <label for="k_where">Where</label><input id="k_where" placeholder="Venue and street">
     <label for="k_who">Who it's for</label><input id="k_who" placeholder="e.g. Beginners welcome, ages 8 to 14, £3 a session">
     <label for="k_link">Website or page</label><input id="k_link" type="url" placeholder="https://">
+    <label>Type</label><div class="checks" id="k_tags"></div>
     <label for="k_note">Anything else? (optional)</label><textarea id="k_note" rows="3" placeholder="e.g. We've moved, we're closed in August, we'd like a photo on the listing"></textarea>
     <div class="grid2"><div><label for="k_role">Your name and role</label><input id="k_role" name="name" autocomplete="name" required placeholder="e.g. Sam, club secretary"></div><div><label for="k_email">Your email</label><input id="k_email" name="email" type="email" autocomplete="email" required></div></div>
-    <p class="note" style="margin:6px 0 0">Your name and email aren't shown on the site. We only use them if we need to check something about the listing.</p>
+    <p class="note" id="k_priv" style="margin:6px 0 0">Your name and email aren't shown on the site. We only use them if we need to check something about the listing.</p>
     <input id="k_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-    <div class="row" style="margin-top:16px"><button class="btn">Send update</button></div><p class="msg" id="clubMsg" aria-live="polite"></p>
+    <div class="row" style="margin-top:16px"><button class="btn" id="clubSend">Send update</button></div><p class="msg" id="clubMsg" aria-live="polite"></p>
   </form>
 </div></div></section>
 
@@ -260,7 +261,8 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
   </div>
   <div class="grid2" style="margin-top:14px">
     <div class="panel"><h3>Waiting for approval</h3><div id="queue"></div></div>
-    <div class="panel" style="margin-top:14px"><h3>Club updates</h3><p class="note">Clubs are part of the site's built-in list, so press "Copy details" and paste it into a Claude session to update the site, then press Done.</p><div id="cqueue"></div></div>
+    <div class="panel" style="margin-top:14px"><h3>Club updates</h3><p class="note">Approve puts the change live straight away. "Edit first" opens it in the club form so you can tidy it before saving.</p><div id="cqueue"></div></div>
+    <div class="panel" style="margin-top:14px"><h3>Club changes</h3><p class="note">Clubs you've edited, added or hidden. Undo puts a built-in club back as it was.</p><div id="cchanges"></div></div>
     <div class="panel"><h3>Friday roundup</h3><p class="note">This weekend's listings, ready to post to Facebook or schedule in Metricool.</p>
       <textarea id="round" rows="10" readonly></textarea><div class="row" style="margin-top:10px"><button class="btn alt" id="copyR">Copy</button><span class="msg" id="copyMsg"></span></div></div>
   </div>
@@ -509,7 +511,7 @@ const CLUBS=[
 {name:"Kingsley Young Singers",area:"Kingsley & Crowton",when:"Mondays, 4:30–5:30pm",where:"Hurst Church, Kingsley",who:"Young people aged 8–18 who love to sing",tags:["Music","Kids"],link:"https://kingsleyvillage.co.uk/article/8/"},
 {name:"Kingsley Bookworms",area:"Kingsley & Crowton",when:"Once a month, 7:30pm (check the village calendar for the next date)",where:"The Red Bull, Kingsley",who:"Everyone welcome: a friendly book club",tags:["Social"],link:"https://kingsleyvillage.co.uk/article/8/"},
 {name:"Kingsley Coffee Club",area:"Kingsley & Crowton",when:"Every other Friday, 10am",where:"Kingsley (venue on the village calendar)",who:"Everyone: a friendly morning catch-up",tags:["Social"],link:"https://kingsleyvillage.co.uk/article/8/"}];
-const CTAGS=["Kids","Family","Sport","Walking","Music","Arts","Social","Learning","Outdoor","Free"];
+const CTAGS=["Kids","Family","Sport","Walking","Music","Arts","Social","Learning","Outdoor","Support","Volunteering","Free"];
 
 const $=(s)=>document.querySelector(s);
 const esc=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -606,13 +608,29 @@ function render(){
   renderRound();
 }
 let cTag=new Set();
+// Clubs = built-in CLUBS plus changes saved in the database (collection "clubs"):
+// a doc with base=<built-in name> edits or hides that club; a doc with no base is a new club.
+let dbClubs=[],lastPending=null;
+function confirmHide(b){if(b.dataset.sure)return true;b.dataset.sure="1";b.textContent="Press again to hide";setTimeout(()=>{delete b.dataset.sure;b.textContent="Hide club"},4000);return false}
+const CF=["name","area","when","where","who","link","tags"];
+function mergeClubs(base,docs){
+  const out=base.map(c=>({...c,_base:c.name}));const at=new Map(out.map((c,i)=>[c.name,i]));
+  for(const d of docs){const v={};for(const k of CF)if(d[k]!==undefined)v[k]=d[k];if(v.when==="")v.when=TBC;if(!Array.isArray(v.tags))delete v.tags;
+    if(d.base&&at.has(d.base)){const i=at.get(d.base);out[i]=d.hidden?null:{...out[i],...v,_id:d.id}}
+    else if(!d.base&&!d.hidden&&v.name&&AREAS.includes(v.area))out.push({when:TBC,where:"",who:"",link:"",tags:["Social"],...v,_base:"",_id:d.id})}
+  return out.filter(Boolean)}
+const clubsAll=()=>mergeClubs(CLUBS,dbClubs);
+const clubDocId=(c,name)=>c&&c._id?c._id:"c-"+slug(c&&c._base?c._base:name+"-"+Date.now().toString(36));
 const claimUrl=(c)=>"#club:"+encodeURIComponent(c.name);
 function renderClubs(){
   const a=$("#cArea").value,cq=$("#cQ").value.trim().toLowerCase();
-  const list=CLUBS.filter(c=>(!a||c.area===a)&&[...cTag].every(t=>c.tags.includes(t))&&(!cq||(c.name+" "+c.where+" "+c.who+" "+c.when).toLowerCase().includes(cq)));
-  $("#cCount").textContent=list.length+" of "+CLUBS.length+" clubs. Details gathered December 2026, so check with the club before you go.";
-  $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${placeH(c.where,c.area)}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}<p class="claim"><a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a></p>${admBtns(keyC(c))}</div></article>`}).join("")
+  const ALL=clubsAll();const list=ALL.filter(c=>(!a||c.area===a)&&[...cTag].every(t=>c.tags.includes(t))&&(!cq||(c.name+" "+c.where+" "+c.who+" "+c.when).toLowerCase().includes(cq)));
+  $("#cCount").textContent=list.length+" of "+ALL.length+" clubs. Details gathered December 2026, so check with the club before you go.";
+  $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${placeH(c.where,c.area)}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}<p class="claim"><a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a></p>${canAdmin?`<div class="adm"><button type="button" data-cedit="${esc(c.name)}">Edit club</button><button type="button" data-chide="${esc(c.name)}">Hide club</button></div>`:""}${admBtns(keyC(c))}</div></article>`}).join("")
    +`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>Run a club?</h3><p>Get it listed free and keep your own page up to date.</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="#club">Add your club</a></article>`;
+  for(const b of document.querySelectorAll("[data-cedit]"))b.onclick=()=>{location.hash="#club:"+encodeURIComponent(b.dataset.cedit)};
+  for(const b of document.querySelectorAll("[data-chide]"))b.onclick=async()=>{const c=clubsAll().find(x=>x.name===b.dataset.chide);if(!c||!db||!canAdmin)return;if(!confirmHide(b))return;
+    b.disabled=true;try{if(c._base)await db.doc("clubs/"+clubDocId(c,c.name)).set({base:c._base,hidden:true,updated:new Date().toISOString()});else await db.doc("clubs/"+c._id).delete()}catch{b.disabled=false}};
 }
 function renderRound(){
   const saved=when;when="weekend";const{runs,days,f,t}=occ();when=saved;
@@ -731,17 +749,26 @@ const ALERT="https://formsubmit.co/ajax/11178c0a15efdc0717535425d2691d0b";
 function alertOwner(subject,obj){try{const body={_subject:subject,_template:"table",_captcha:"false"};for(const[k,v]of Object.entries(obj))if(v!=null&&v!==""&&!k.startsWith("_"))body[k]=Array.isArray(v)?v.join(", "):String(v);body["Check it"]="https://weaverside.co.uk/#admin";
   fetch(ALERT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)}).catch(()=>{})}catch{}}
 let clubOrig="";
+async function saveClub(c,d){const v={name:d.name,area:d.area,when:d.when||"",where:d.where||"",who:d.who||"",link:d.link||"",tags:d.tags&&d.tags.length?d.tags:(c?c.tags:["Social"]),base:c?c._base:"",updated:new Date().toISOString()};
+  await db.doc("clubs/"+clubDocId(c,d.name)).set(v)}
 function openClub(name){
-  const c=CLUBS.find(x=>x.name===name);clubOrig=c?c.name:"";
+  const c=clubsAll().find(x=>x.name===name);clubOrig=c?c.name:"";
   const f=$("#clubForm");if(f.dataset.for===clubOrig&&clubOrig)return;f.reset();f.dataset.for=clubOrig;$("#clubMsg").textContent="";
   $("#clubH").textContent=c?"Update "+c.name:"Add your club";
   $("#clubP").textContent=c?"Help run this club? Check the details below, change anything that's wrong or missing, and send it to us. We'll update the listing, usually within a day.":"Run a club, group or class in or around Northwich? Tell us about it and we'll list it free, usually within a day.";
   if(c){$("#k_name").value=c.name;$("#k_area").value=c.area;$("#k_when").value=c.when===TBC?"":c.when;$("#k_where").value=c.where;$("#k_who").value=c.who;$("#k_link").value=c.link||""}
+  for(const i of document.querySelectorAll("input[name=k_tag]"))i.checked=!!(c&&c.tags.includes(i.value));
+  const adm=!!(canAdmin&&db);for(const id of ["k_role","k_email"]){$("#"+id).required=!adm;$("#"+id).closest(".grid2").hidden=adm}$("#k_priv").hidden=adm;
+  $("#clubSend").textContent=adm?"Save to site":"Send update";if(adm)$("#clubP").textContent="You're signed in as admin, so this saves straight to the site.";
   scrollTo(0,0);
 }
 $("#k_area").innerHTML=AREAS.map(a=>`<option>${esc(a)}</option>`).join("");
+$("#k_tags").innerHTML=CTAGS.map(t=>`<label><input type="checkbox" name="k_tag" value="${esc(t)}">${esc(t)}</label>`).join("");
+const kTags=()=>[...document.querySelectorAll("input[name=k_tag]:checked")].map(i=>i.value);
 $("#clubForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#clubMsg");const g=k=>$("#k_"+k).value.trim();
-  const d={kind:"club",club:clubOrig,name:g("name"),area:$("#k_area").value,when:g("when"),where:g("where"),who:g("who"),link:okUrl(g("link")),note:g("note"),who_by:g("role"),email:g("email"),sent:new Date().toISOString()};
+  const d={kind:"club",club:clubOrig,name:g("name"),area:$("#k_area").value,when:g("when"),where:g("where"),who:g("who"),link:okUrl(g("link")),tags:kTags(),note:g("note"),who_by:g("role"),email:g("email"),sent:new Date().toISOString()};
+  if(canAdmin&&db){if(!d.name){m.textContent="Needs a name.";return}const c=clubsAll().find(x=>x.name===clubOrig);
+    try{await saveClub(c,d);const pid=$("#clubForm").dataset.pending;if(pid){delete $("#clubForm").dataset.pending;try{await db.doc("pending/"+pid).delete()}catch{}}m.textContent="Saved. It's live on the site now (village pages update overnight).";$("#clubForm").dataset.for=""}catch(err){m.textContent="Couldn't save: "+(err&&err.message||"try again")}return}
   if(!d.name||!d.who_by||!d.email){m.textContent="Please add the club's name, your name and your email.";return}
   if($("#k_hp").value){m.textContent="Thanks! We'll update the listing soon.";return}
   if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
@@ -794,15 +821,25 @@ ${txt?"\nNotice text:\n"+txt.slice(0,8000):"\n(No text, read the poster image.)"
 function renderClubQueue(list){
   const el=$("#cqueue");if(!el)return;
   if(!list.length){el.innerHTML=`<p class="note">Nothing waiting.</p>`;return}
-  const F=[["name","Name"],["area","Area"],["when","When"],["where","Where"],["who","Who it's for"],["link","Link"]];
-  const T={};
-  el.innerHTML=list.map(x=>{const d=x.data();const c=CLUBS.find(y=>y.name===d.club);
-    const rows=F.map(([k,l])=>{const old=c?(k==="when"&&c.when===TBC?"":(c[k]||"")):"";const nw=d[k]||"";const ch=c&&old!==nw;return(!c&&!nw)?"":`<div class="meta"${ch?' style="color:var(--ink);font-weight:600"':""}>${esc(l)}: ${esc(nw||"(blank)")}${ch?` <span class="note">(was: ${esc(old||"blank")})</span>`:""}</div>`}).join("");
-    const txt=(c?"Update club listing \""+c.name+"\"":"Add new club")+"\n"+F.map(([k,l])=>l+": "+(d[k]||"")).join("\n")+(d.note?"\nNote: "+d.note:"")+"\nFrom: "+d.who_by+" <"+d.email+">";T[x.id]=txt;
-    return`<div class="q"><b>${c?"Update: "+esc(c.name):"New club: "+esc(d.name)}</b>${rows}${d.note?`<div class="meta">Note: ${esc(d.note)}</div>`:""}<div class="note">From ${esc(d.who_by)} · <a href="mailto:${esc(d.email)}">${esc(d.email)}</a></div>
-    <div class="row" style="margin-top:6px"><button class="btn alt" data-ccopy="${esc(x.id)}">Copy details</button><button class="btn ghost" data-cdone="${esc(x.id)}">Done</button></div></div>`}).join("");
-  for(const b of el.querySelectorAll("[data-ccopy]"))b.onclick=async()=>{const t=T[b.dataset.ccopy];try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch{b.textContent="Couldn't copy"}};
+  const F=[["name","Name"],["area","Area"],["when","When"],["where","Where"],["who","Who it's for"],["link","Link"],["tags","Type"]];
+  const sv=(o,k)=>k==="tags"?(o.tags||[]).join(", "):k==="when"&&o.when===TBC?"":(o[k]||"");
+  el.innerHTML=list.map(x=>{const d=x.data();const c=clubsAll().find(y=>y.name===d.club);
+    const rows=F.map(([k,l])=>{const old=c?sv(c,k):"";const nw=sv(d,k);if(k==="tags"&&!nw)return"";const ch=c&&old!==nw;return(!c&&!nw)?"":`<div class="meta"${ch?' style="color:var(--ink);font-weight:600"':""}>${esc(l)}: ${esc(nw||"(blank)")}${ch?` <span class="note">(was: ${esc(old||"blank")})</span>`:""}</div>`}).join("");
+    return`<div class="q"><b>${c?"Update: "+esc(c.name):(d.club?"Update to a club that's no longer listed: ":"New club: ")+esc(d.name)}</b>${rows}${d.note?`<div class="meta">Note: ${esc(d.note)}</div>`:""}<div class="note">From ${esc(d.who_by)} · <a href="mailto:${esc(d.email)}">${esc(d.email)}</a></div>
+    <div class="row" style="margin-top:6px"><button class="btn alt" data-capp="${esc(x.id)}">Approve</button><button class="btn ghost" data-cedq="${esc(x.id)}">Edit first</button><button class="btn ghost" data-cdone="${esc(x.id)}">Reject</button></div></div>`}).join("");
+  const get=id=>list.find(x=>x.id===id).data();
+  for(const b of el.querySelectorAll("[data-capp]"))b.onclick=async()=>{b.disabled=true;const d=get(b.dataset.capp);const c=clubsAll().find(y=>y.name===d.club);
+    try{await saveClub(c,d);await db.doc("pending/"+b.dataset.capp).delete()}catch(err){b.disabled=false;b.textContent="Couldn't save, try again"}};
+  for(const b of el.querySelectorAll("[data-cedq]"))b.onclick=async()=>{const d=get(b.dataset.cedq);const id=b.dataset.cedq;
+    location.hash="#club:"+encodeURIComponent(d.club||"");setTimeout(()=>{$("#k_name").value=d.name||"";$("#k_area").value=d.area;$("#k_when").value=d.when||"";$("#k_where").value=d.where||"";$("#k_who").value=d.who||"";$("#k_link").value=d.link||"";
+      if(d.tags&&d.tags.length)for(const i of document.querySelectorAll("input[name=k_tag]"))i.checked=d.tags.includes(i.value);$("#clubMsg").textContent="Editing a submission: Save to site will also clear it from the queue.";$("#clubForm").dataset.pending=id},50)};
   for(const b of el.querySelectorAll("[data-cdone]"))b.onclick=async()=>{b.disabled=true;try{await db.doc("pending/"+b.dataset.cdone).delete()}catch{b.disabled=false}};
+}
+function renderClubChanges(){
+  const el=$("#cchanges");if(!el)return;
+  if(!dbClubs.length){el.innerHTML=`<p class="note">No changes yet. Clubs you edit, add, approve or hide show here.</p>`;return}
+  el.innerHTML=dbClubs.map(d=>{const what=d.hidden?"Hidden":d.base?"Edited":"Added";return`<div class="q row" style="justify-content:space-between"><span><b>${esc(d.name||d.base)}</b> <span class="meta">${what}${d.base&&d.name&&d.name!==d.base?" (was "+esc(d.base)+")":""}</span></span><button class="btn ghost" data-cundo="${esc(d.id)}">${d.base?"Undo":"Remove"}</button></div>`}).join("");
+  for(const b of el.querySelectorAll("[data-cundo]"))b.onclick=async()=>{b.disabled=true;try{await db.doc("clubs/"+b.dataset.cundo).delete()}catch{b.disabled=false}};
 }
 function renderQueue(all_){
   renderClubQueue(all_.filter(x=>x.data().kind==="club"));
@@ -867,6 +904,7 @@ $("#adminNote").textContent="Connecting…";
   let user=null;try{user=await claude.use("user")}catch{}
   try{canAdmin=!!(user&&(await user.canEdit()))}catch{canAdmin=false}
   if(!db){$("#adminNote").textContent="Can't reach the database right now, so only the built-in listings show.";return}
+  if(canAdmin)renderClubs();
   $("#adminNote").textContent=canAdmin?"You're an admin: publish, approve and remove listings here.":"Only admins can publish or approve listings.";
   for(const el of document.querySelectorAll("#v-admin .grid2,#v-admin .panel:not(#signin)"))el.hidden=!canAdmin;
   const timer=setTimeout(()=>{$("#adminNote").textContent+=" (Still connecting to saved listings…)"},10000);
@@ -876,7 +914,8 @@ $("#adminNote").textContent="Connecting…";
   db.collection("photos").onSnapshot(s=>{const m={};for(const d of s.docs){const v=d.data();if(v&&typeof v.asset==="string")m[d.id]={a:v.asset,fx:v.fx,fy:v.fy,fit:v.fit}}photos=m;render();renderClubs()},()=>{});
   if(canPhoto){render();renderClubs()}
   db.collection("events").onSnapshot(s=>{clearTimeout(timer);dbEvents=s.docs.map(d=>{const e=d.data();return{...e,id:d.id,tags:Array.isArray(e.tags)?e.tags:[],dates:Array.isArray(e.dates)?e.dates:undefined,run:Array.isArray(e.run)?e.run:undefined}});render();renderMine()},()=>clearTimeout(timer));
-  if(canAdmin)db.collection("pending").onSnapshot(s=>renderQueue(s.docs),()=>{});
+  db.collection("clubs").onSnapshot(s=>{dbClubs=s.docs.map(d=>({...d.data(),id:d.id}));renderClubs();renderClubChanges();if(lastPending)renderQueue(lastPending)},()=>{});
+  if(canAdmin)db.collection("pending").onSnapshot(s=>{lastPending=s.docs;renderQueue(s.docs)},()=>{});
 })();
 }
 </script>

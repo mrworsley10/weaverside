@@ -18,7 +18,8 @@ const dataStart = src.indexOf('const AREAS=');
 const dataEnd = src.indexOf('const $=');
 const ctx = {};
 vm.runInNewContext(src.slice(dataStart, dataEnd) + ';this.AREAS=AREAS;this.SEED=SEED;this.CLUBS=CLUBS;this.TBC=TBC;this.NOPAGE=NOPAGE;', ctx);
-const { AREAS, SEED, CLUBS, TBC, NOPAGE } = ctx;
+const { AREAS, SEED, TBC, NOPAGE } = ctx;
+let CLUBS = ctx.CLUBS.slice(); // + edits, new and hidden clubs from Supabase with --remote
 const cfg = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8'), { window: cfg });
 const SB = cfg.WEAVERSIDE_CONFIG;
 let EVENTS = SEED.slice(); // + published events from Supabase with --remote
@@ -296,6 +297,19 @@ ${urls.map((u, i) => `  <url><loc>${u}</loc><changefreq>daily</changefreq></url>
 }
 
 // ---- published events + photos from Supabase (public, read-only) ----
+// Same rules as mergeClubs in index.html: base=<built-in name> edits or hides it; no base = new club.
+function mergeClubs(base, docs) {
+  const F = ['name', 'area', 'when', 'where', 'who', 'link', 'tags'];
+  const out = base.map((c) => ({ ...c })); const at = new Map(out.map((c, i) => [c.name, i]));
+  for (const d of docs) {
+    const v = {}; for (const k of F) if (d[k] !== undefined) v[k] = d[k];
+    if (v.when === '') v.when = TBC; if (!Array.isArray(v.tags)) delete v.tags;
+    if (d.base && at.has(d.base)) { const i = at.get(d.base); out[i] = d.hidden ? null : { ...out[i], ...v }; }
+    else if (!d.base && !d.hidden && typeof v.name === 'string' && v.name && AREAS.includes(v.area)) out.push({ when: TBC, where: '', who: '', link: '', tags: ['Social'], ...v });
+  }
+  return out.filter(Boolean);
+}
+
 async function pullRemote() {
   const get = async (col) => {
     const u = `${SB.supabaseUrl}/rest/v1/ws_docs?collection=eq.${col}&select=id,data&apikey=${encodeURIComponent(SB.supabaseAnonKey)}`;
@@ -304,6 +318,9 @@ async function pullRemote() {
     return r.json();
   };
   const [ev, ph] = await Promise.all([get('events'), get('photos')]);
+  let cl = [];
+  try { cl = await get('clubs'); } catch (err) { console.warn('No club changes from Supabase:', err.message); }
+  CLUBS = mergeClubs(ctx.CLUBS, cl.map(({ id, data }) => ({ ...data, id })));
   const isDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
   const remote = ev.map(({ id, data: e }) => ({
     link: '', price: '', ...e, id,
