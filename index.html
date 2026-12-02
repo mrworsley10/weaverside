@@ -724,6 +724,10 @@ for(const k of ["title","venue","time","dpick","runEnd","area"]){const i=$("#s_"
 for(const i of document.querySelectorAll('input[type=date],input[type=time]'))i.addEventListener("click",()=>{try{i.showPicker()}catch{}});
 $("#dClear").onclick=()=>{clearForm("d_",$("#draft"));$("#draftNote").textContent="Fill in by hand, or use the importer."};
 
+// Email alert to the owner for each submission (FormSubmit; the first one sends an activation email)
+const ALERT="https://formsubmit.co/ajax/littlelighthousedigital@gmail.com";
+function alertOwner(subject,obj){try{const body={_subject:subject,_template:"table",_captcha:"false"};for(const[k,v]of Object.entries(obj))if(v!=null&&v!==""&&!k.startsWith("_"))body[k]=Array.isArray(v)?v.join(", "):String(v);body["Check it"]="https://weaverside.co.uk/#admin";
+  fetch(ALERT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)}).catch(()=>{})}catch{}}
 let clubOrig="";
 function openClub(name){
   const c=CLUBS.find(x=>x.name===name);clubOrig=c?c.name:"";
@@ -739,13 +743,13 @@ $("#clubForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#clubMsg");co
   if(!d.name||!d.who_by||!d.email){m.textContent="Please add the club's name, your name and your email.";return}
   if($("#k_hp").value){m.textContent="Thanks! We'll update the listing soon.";return}
   if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
-  try{await db.collection("pending").add(d);$("#clubForm").reset();$("#clubForm").dataset.for="";m.textContent=clubOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your club soon."}
+  try{await db.collection("pending").add(d);alertOwner((clubOrig?"Club update: ":"New club: ")+d.name,{Type:clubOrig?"Update to an existing club":"New club",Club:d.name,Area:d.area,When:d.when,Where:d.where,"Who it's for":d.who,Link:d.link,Note:d.note,From:d.who_by,Email:d.email});$("#clubForm").reset();$("#clubForm").dataset.for="";m.textContent=clubOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your club soon."}
   catch(err){m.textContent="Couldn't send that. Please try again in a moment."}};
 $("#subForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#subMsg");const e=readForm("s_");
   if(!e){m.textContent="Please add a name, at least one date and a venue.";return}
   if($("#s_hp").value){m.textContent="Thanks! It's been sent for approval.";return}
   if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
-  try{await db.collection("pending").add({...e,who:$("#s_who").value.trim(),sent:new Date().toISOString()});clearForm("s_",$("#subForm"));m.textContent="Thanks! It's been sent for approval."}
+  try{await db.collection("pending").add({...e,who:$("#s_who").value.trim(),sent:new Date().toISOString()});alertOwner("New event: "+e.title,{Event:e.title,Dates:e.dates||(e.run||[]).join(" to "),Time:[e.time,e.end].filter(Boolean).join(" to "),Venue:e.venue,Area:e.area,Price:e.price,Description:e.desc,Link:e.link,From:$("#s_who").value.trim()});clearForm("s_",$("#subForm"));m.textContent="Thanks! It's been sent for approval."}
   catch(err){m.textContent="Couldn't send that. Please try again in a moment."}};
 
 $("#draft").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#dMsg");const e=readForm("d_");
