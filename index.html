@@ -101,6 +101,7 @@ label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 .checks input{width:20px;min-height:20px}
 .dchip{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;font-size:14px}.dchip button{font:inherit;font-weight:700;border:0;background:transparent;color:var(--red);cursor:pointer;min-width:32px;min-height:32px;border-radius:999px}
 input[type=date],input[type=time]{cursor:pointer}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill,select:-webkit-autofill{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);box-shadow:0 0 0 1000px var(--bg) inset;transition:background-color 99999s}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center}
 .q{border-bottom:1px solid var(--line);padding:10px 0}
 [hidden]{display:none!important}
@@ -229,7 +230,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <label for="k_who">Who it's for</label><input id="k_who" placeholder="e.g. Beginners welcome, ages 8 to 14, £3 a session">
     <label for="k_link">Website or page</label><input id="k_link" type="url" placeholder="https://">
     <label for="k_note">Anything else? (optional)</label><textarea id="k_note" rows="3" placeholder="e.g. We've moved, we're closed in August, we'd like a photo on the listing"></textarea>
-    <div class="grid2"><div><label for="k_role">Your name and role</label><input id="k_role" required placeholder="e.g. Sam, club secretary"></div><div><label for="k_email">Your email</label><input id="k_email" type="email" required></div></div>
+    <div class="grid2"><div><label for="k_role">Your name and role</label><input id="k_role" name="name" autocomplete="name" required placeholder="e.g. Sam, club secretary"></div><div><label for="k_email">Your email</label><input id="k_email" name="email" type="email" autocomplete="email" required></div></div>
     <p class="note" style="margin:6px 0 0">Your name and email aren't shown on the site. We only use them if we need to check something about the listing.</p>
     <input id="k_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <div class="row" style="margin-top:16px"><button class="btn">Send update</button></div><p class="msg" id="clubMsg" aria-live="polite"></p>
@@ -621,10 +622,11 @@ function renderRound(){
   s+="\nFull details and more: weaverside.co.uk";
   $("#round").value=s;
 }
+const TIMEOPTS=`<option value="">Not sure / not set</option>`+Array.from({length:72},(_,i)=>{const m=360+i*15;const h=Math.floor(m/60)%24,mm=m%60;const v=String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0");return`<option value="${v}">${(h%12||12)+(mm?":"+String(mm).padStart(2,"0"):"")+(h<12?"am":"pm")}</option>`}).join("");
 const fields=(p)=>`
 <label for="${p}title">Event name</label><input id="${p}title" required>
 <label for="${p}dpick">Date(s)</label><div class="row"><input id="${p}dpick" type="date" style="flex:1 1 200px;width:auto"><button type="button" class="btn alt" id="${p}dadd">Add another date</button></div><p class="note" style="margin:4px 0 0">One date? Just pick it. For repeats, press "Add another date" after each one.</p><div class="tags" id="${p}dlist"></div>${p==="s_"?`<div id="s_dupes" aria-live="polite"></div>`:""}
-<div class="grid2"><div><label for="${p}time">Start time</label><input id="${p}time" type="time"></div><div><label for="${p}end">End time</label><input id="${p}end" type="time"></div></div>
+<div class="grid2"><div><label for="${p}time">Start time</label><select id="${p}time">${TIMEOPTS}</select></div><div><label for="${p}end">End time</label><select id="${p}end">${TIMEOPTS}</select></div></div>
 <label for="${p}runEnd">Runs until (for multi-day runs, optional)</label><input id="${p}runEnd" type="date">
 <label for="${p}venue">Venue</label><input id="${p}venue" required>
 <label for="${p}area">Area</label><select id="${p}area">${AREAS.map(a=>`<option>${esc(a)}</option>`).join("")}</select>
@@ -687,7 +689,7 @@ function readForm(p){
   return e;
 }
 function fillForm(p,d){
-  const s=(k,v)=>{$("#"+p+k).value=v||""};
+  const s=(k,v)=>{const el=$("#"+p+k);if(el.tagName==="SELECT"&&v&&![...el.options].some(o=>o.value===v)){const o=document.createElement("option");o.value=o.textContent=v;el.add(o)}el.value=v||""};
   s("title",d.title);dState[p]=[...new Set((Array.isArray(d.dates)?d.dates:[]).map(String).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();drawDates(p);s("time",d.time);s("end",d.end_time||d.end);s("runEnd",d.run_end);
   s("venue",d.venue);s("price",d.price);s("desc",d.description||d.desc);s("link",okUrl(d.link));
   $("#"+p+"area").value=AREAS.includes(d.area)?d.area:"Other";
@@ -717,7 +719,7 @@ $("#cTags").innerHTML=CTAGS.map(t=>`<button class="chip" data-ctag="${esc(t)}" a
 for(const b of document.querySelectorAll("[data-ctag]"))b.onclick=()=>{const t=b.dataset.ctag;cTag.has(t)?cTag.delete(t):cTag.add(t);b.setAttribute("aria-pressed",cTag.has(t));renderClubs()};
 
 // Forms
-$("#subForm").innerHTML=fields("s_")+`<label for="s_who">Your name or group (not shown on the listing)</label><input id="s_who" required><input id="s_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px"><div class="row" style="margin-top:16px"><button class="btn">Send for approval</button></div><p class="msg" id="subMsg" aria-live="polite"></p>`;
+$("#subForm").innerHTML=fields("s_")+`<label for="s_who">Your name or group (not shown on the listing)</label><input id="s_who" name="name" autocomplete="name" required><input id="s_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px"><div class="row" style="margin-top:16px"><button class="btn">Send for approval</button></div><p class="msg" id="subMsg" aria-live="polite"></p>`;
 $("#draft").innerHTML=`<h3>Draft listing</h3><p class="note" id="draftNote">Fill in by hand, or use the importer.</p>`+fields("d_")+`<div class="row" style="margin-top:16px"><button class="btn">Publish</button><button type="button" class="btn ghost" id="dClear">Clear</button></div><p class="msg" id="dMsg" aria-live="polite"></p>`;
 wireDates("s_");wireDates("d_");
 for(const k of ["title","venue","time","dpick","runEnd","area"]){const i=$("#s_"+k);if(i){i.addEventListener("change",subDupes);if(k==="title"||k==="venue")i.addEventListener("input",subDupes)}}
