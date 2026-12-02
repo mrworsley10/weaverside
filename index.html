@@ -619,7 +619,8 @@ function mergeClubs(base,docs){
     if(d.base&&at.has(d.base)){const i=at.get(d.base);out[i]=d.hidden?null:{...out[i],...v,_id:d.id}}
     else if(!d.base&&!d.hidden&&v.name&&AREAS.includes(v.area))out.push({when:TBC,where:"",who:"",link:"",tags:["Social"],...v,_base:"",_id:d.id})}
   return out.filter(Boolean)}
-const clubsAll=()=>mergeClubs(CLUBS,dbClubs);
+const clubOrder=(a,b)=>{const ia=AREAS.indexOf(a.area),ib=AREAS.indexOf(b.area);return((ia<0?99:ia)-(ib<0?99:ib))||((a.when===TBC)-(b.when===TBC))||a.name.localeCompare(b.name,"en",{sensitivity:"base"})};
+const clubsAll=()=>mergeClubs(CLUBS,dbClubs).sort(clubOrder);
 const clubDocId=(c,name)=>c&&c._id?c._id:"c-"+slug(c&&c._base?c._base:name+"-"+Date.now().toString(36));
 const claimUrl=(c)=>"#club:"+encodeURIComponent(c.name);
 function renderClubs(){

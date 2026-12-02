@@ -119,7 +119,8 @@ const head = (title, desc, url, ld) => `<!DOCTYPE html>
 ${icons}`;
 const countsText = (n, c) => `${n ? `${n} upcoming event${n === 1 ? '' : 's'}` : 'No events listed yet, add one'} · ${c ? `${c} club${c === 1 ? '' : 's'}` : 'no clubs listed yet'}`;
 const eventsIn = (name) => EVENTS.filter((e) => e.area === name && upcoming(e));
-const clubsIn = (name) => CLUBS.filter((c) => c.area === name);
+const clubsIn = (name) => CLUBS.filter((c) => c.area === name)
+  .sort((a, b) => ((a.when === TBC) - (b.when === TBC)) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 
 function villagePage(name) {
   const v = villages[name];
