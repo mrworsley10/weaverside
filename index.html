@@ -200,7 +200,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <p class="note" id="range"></p>
     <div id="runsWrap"><h2>On for a while</h2><div class="runs" id="runs"></div></div>
     <div id="list"></div>
-    <p class="note">Listings are gathered from organisers, venues and public notices. Times can change, so check with the organiser before you go. Spotted a mistake? <a href="mailto:littlelighthousedigital@gmail.com?subject=Weaverside%3A%20correction">Let us know</a>.</p>
+    <p class="note">Listings are gathered from organisers, venues and public notices. Times can change, so check with the organiser before you go. Spotted a mistake? <a href="#contact:correction">Let us know</a>.</p>
   </div></div>
 </section>
 
@@ -238,6 +238,18 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
   </form>
 </div></div></section>
 
+<section id="v-contact" hidden><div class="band"><div class="wrap" style="max-width:720px">
+  <h2 id="ctH">Get in touch</h2>
+  <p id="ctP">Questions, ideas or something we should know about? Send us a message and we'll get back to you.</p>
+  <form id="ctForm" class="panel">
+    <label for="m_name">Your name</label><input id="m_name" name="name" autocomplete="name" required>
+    <label for="m_email">Your email</label><input id="m_email" name="email" type="email" autocomplete="email" required>
+    <label for="m_msg">Message</label><textarea id="m_msg" rows="6" required></textarea>
+    <input id="m_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+    <div class="row" style="margin-top:16px"><button class="btn">Send message</button></div><p class="msg" id="ctMsg" aria-live="polite"></p>
+  </form>
+</div></div></section>
+
 <section id="v-admin" hidden><div class="band"><div class="wrap">
   <h2>Admin</h2>
   <div class="panel" id="signin" style="margin-bottom:14px">
@@ -269,7 +281,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
   <div class="panel" style="margin-top:14px"><h3>Added by you</h3><div id="mine"></div></div>
 </div></div></section>
 </main>
-<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="#add" style="color:#d8eef1">Add an event</a> · <a href="mailto:littlelighthousedigital@gmail.com?subject=Weaverside" style="color:#d8eef1">Get in touch</a><br><small>Website by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>
+<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="#add" style="color:#d8eef1">Add an event</a> · <a href="#contact" style="color:#d8eef1">Get in touch</a><br><small>Website by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>
 
 <script>
 {
@@ -717,8 +729,9 @@ function fillForm(p,d){
 
 // Views
 function route(){
-  const h=(location.hash||"#whats-on").slice(1);const v=h.split(":")[0];const ok=["whats-on","clubs","add","club","admin"].includes(v)?v:"whats-on";
+  const h=(location.hash||"#whats-on").slice(1);const v=h.split(":")[0];const ok=["whats-on","clubs","add","club","contact","admin"].includes(v)?v:"whats-on";
   if(ok==="club")openClub(decodeURIComponent(h.slice(5)));
+  if(ok==="contact")openContact(decodeURIComponent(h.slice(8)));
   for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!=="v-"+ok;
   const nv=ok==="club"?"clubs":ok;for(const a of document.querySelectorAll("nav a"))a.toggleAttribute("aria-current",a.dataset.v===nv),a.dataset.v===nv&&a.setAttribute("aria-current","page");
   $(".scene").hidden=ok==="admin";
@@ -749,16 +762,28 @@ $("#dClear").onclick=()=>{clearForm("d_",$("#draft"));$("#draftNote").textConten
 const ALERT="https://formsubmit.co/ajax/11178c0a15efdc0717535425d2691d0b";
 function alertOwner(subject,obj){try{const body={_subject:subject,_template:"table",_captcha:"false"};for(const[k,v]of Object.entries(obj))if(v!=null&&v!==""&&!k.startsWith("_"))body[k]=Array.isArray(v)?v.join(", "):String(v);body["Check it"]="https://weaverside.co.uk/#admin";
   fetch(ALERT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)}).catch(()=>{})}catch{}}
+function openContact(kind){const fix=kind==="correction";$("#ctH").textContent=fix?"Spotted a mistake?":"Get in touch";
+  $("#ctP").textContent=fix?"Thanks for helping keep Weaverside accurate. Tell us which listing it is and what's wrong (a changed time, a cancelled event, a wrong venue) and we'll fix it.":"Questions, ideas or something we should know about? Send us a message and we'll get back to you.";
+  $("#ctForm").dataset.kind=fix?"correction":"message";$("#ctMsg").textContent="";scrollTo(0,0)}
+$("#ctForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#ctMsg");const g=k=>$("#m_"+k).value.trim();
+  if(!g("name")||!g("email")||!g("msg")){m.textContent="Please fill in your name, email and message.";return}
+  if($("#m_hp").value){m.textContent="Thanks! We'll be in touch.";return}
+  const fix=$("#ctForm").dataset.kind==="correction";
+  try{const r=await fetch(ALERT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:(fix?"Correction: ":"Message: ")+g("msg").slice(0,60),_template:"table",_captcha:"false",_replyto:g("email"),Type:fix?"Spotted a mistake":"Get in touch",Name:g("name"),Email:g("email"),Message:g("msg"),Page:document.referrer||location.href})});
+    if(!r.ok)throw 0;$("#ctForm").reset();m.textContent="Thanks! Your message has been sent. We'll get back to you soon."}
+  catch{m.textContent="Couldn't send that. Please try again in a moment."}};
 let clubOrig="";
 async function saveClub(c,d){const v={name:d.name,area:d.area,when:d.when||"",where:d.where||"",who:d.who||"",link:d.link||"",tags:d.tags&&d.tags.length?d.tags:(c?c.tags:["Social"]),base:c?c._base:"",updated:new Date().toISOString()};
   await db.doc("clubs/"+clubDocId(c,d.name)).set(v)}
 function openClub(name){
+  const preArea=name.startsWith("area=")?name.slice(5):"";if(preArea)name="";
   const c=clubsAll().find(x=>x.name===name);clubOrig=c?c.name:"";
   const f=$("#clubForm");if(f.dataset.for===clubOrig&&clubOrig)return;f.reset();f.dataset.for=clubOrig;$("#clubMsg").textContent="";
   $("#clubH").textContent=c?"Update "+c.name:"Add your club";
   $("#clubP").textContent=c?"Help run this club? Check the details below, change anything that's wrong or missing, and send it to us. We'll update the listing, usually within a day.":"Run a club, group or class in or around Northwich? Tell us about it and we'll list it free, usually within a day.";
   if(c){$("#k_name").value=c.name;$("#k_area").value=c.area;$("#k_when").value=c.when===TBC?"":c.when;$("#k_where").value=c.where;$("#k_who").value=c.who;$("#k_link").value=c.link||""}
   for(const i of document.querySelectorAll("input[name=k_tag]"))i.checked=!!(c&&c.tags.includes(i.value));
+  if(!c&&AREAS.includes(preArea))$("#k_area").value=preArea;
   const adm=!!(canAdmin&&db);for(const id of ["k_role","k_email"]){$("#"+id).required=!adm;$("#"+id).closest(".grid2").hidden=adm}$("#k_priv").hidden=adm;
   $("#clubSend").textContent=adm?"Save to site":"Send update";if(adm)$("#clubP").textContent="You're signed in as admin, so this saves straight to the site.";
   scrollTo(0,0);
