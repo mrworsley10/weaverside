@@ -83,7 +83,7 @@ const upcoming = (e) => (e.run ? e.run[1] >= todayIso : (e.dates || []).some((d)
 const LOGO = `<a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M4 19c4-3 8 3 12 0s8 3 12 0v6H4z" fill="#2b8496"/><path d="M9 17V9l7-4 7 4v8" fill="none" stroke="#0f4c5c" stroke-width="2.4"/></svg>Weaverside</a>`;
 const header = (cur) => `<header class="top">
   ${LOGO}
-  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs<span class="lg"> &amp; groups</span></a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add">Add an event</a></nav>
+  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add">Add an event</a></nav>
 </header>`;
 const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/#add" style="color:#d8eef1">Add an event</a><br><small>Website by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
 const EXTRA_CSS = `
@@ -111,7 +111,7 @@ const head = (title, desc, url, ld) => `<!DOCTYPE html>
 </style>
 </head><body>
 ${icons}`;
-const countsText = (n, c) => `${n} upcoming event${n === 1 ? '' : 's'} · ${c} club${c === 1 ? '' : 's'} and group${c === 1 ? '' : 's'}`;
+const countsText = (n, c) => `${n} upcoming event${n === 1 ? '' : 's'} · ${c} club${c === 1 ? '' : 's'}`;
 const eventsIn = (name) => EVENTS.filter((e) => e.area === name && upcoming(e));
 const clubsIn = (name) => CLUBS.filter((c) => c.area === name);
 
@@ -142,7 +142,7 @@ ${header(false)}
   <p style="margin-top:14px"><a href="/#whats-on">See everything on around Northwich</a> · <a href="/#add">Add a ${esc(name)} event</a></p>
 </div></section>
 <section class="band"><div class="wrap">
-  <h2>Clubs and groups in ${esc(name)}</h2>
+  <h2>Clubs in ${esc(name)}</h2>
   ${clubs.length ? `<div class="grid">${clubs.map(clubCard).join('\n')}</div>` : `<p class="empty">No clubs listed yet.</p>`}
   <p style="margin-top:14px">Run a club in ${esc(name)}? <a href="mailto:littlelighthousedigital@gmail.com?subject=${encodeURIComponent('New club for Weaverside: ' + name)}">Get it listed free</a>.</p>
   <p class="nearby"><b>Other villages:</b> ${others.map((n) => `<a href="/${slug(n)}/">${esc(n)}</a>`).join(' · ')}</p>
