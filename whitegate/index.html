@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What&#39;s on in Whitegate – events, clubs and groups | Weaverside</title>
+<meta name="description" content="Events, clubs and things to do in Whitegate, near Northwich: 0 upcoming events and 4 local clubs and groups.">
+<link rel="canonical" href="https://weaverside.co.uk/whitegate/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Weaverside"><meta property="og:title" content="What&#39;s on in Whitegate – events, clubs and groups"><meta property="og:description" content="Events, clubs and things to do in Whitegate, near Northwich: 0 upcoming events and 4 local clubs and groups."><meta property="og:url" content="https://weaverside.co.uk/whitegate/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Weaverside","item":"https://weaverside.co.uk/"},{"@type":"ListItem","position":2,"name":"Villages","item":"https://weaverside.co.uk/villages/"},{"@type":"ListItem","position":3,"name":"Whitegate","item":"https://weaverside.co.uk/whitegate/"}]}]</script>
+<style>
+/* VOICE: warm, neighbourly, practical — a town noticeboard that actually tells you what to do on Saturday.
+   IDEA: the River Weaver at Northwich — swing bridge, black-and-white timber buildings, a narrowboat.
+   PICTURE: a layered riverside scene band; below it the listing itself is the working picture.
+   COLOUR and TYPE: deep river teal dominant, reed green support, narrowboat red accent; Rubik + Nunito Sans.
+   LAYOUT: header, scene band with title, sticky filters, day-grouped list with big hanging dates. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1d23);--ink:light-dark(#10262d,#e6f0f1);--soft:light-dark(#4c6670,#9fb6bc);
+--river:#0f4c5c;--river2:light-dark(#1f6f80,#2b8496);--reed:light-dark(#4f8a3c,#7cb867);--red:#d9432a;
+--card:light-dark(#f3f8f8,#11292f);--line:light-dark(#d7e5e7,#21424a);--sky1:light-dark(#bfe1e6,#0d2b3a);--sky2:light-dark(#eef7f6,#16384a);
+--hill:light-dark(#9cc5a0,#1d4a3b);--hill2:light-dark(#7fb38b,#173d31);--wall:light-dark(#fbfaf5,#d9dccf);--beam:#1c2428;--water:light-dark(#2d7f8f,#14505c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:Rubik,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+a{color:var(--river2)}
+.top{background:var(--river);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(5vw,16px)}
+.logo{font-size:24px;font-weight:700;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo svg{width:30px;height:30px}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+nav a{color:#d8eef1;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:700;font-size:15px}
+nav a[aria-current=page]{background:#ffffff22;color:#fff}
+.scene{position:relative;height:clamp(190px,26vw,280px);background:linear-gradient(var(--sky1),var(--sky2))}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .t{position:absolute;left:max(5vw,16px);top:clamp(16px,3vw,34px);max-width:min(560px,80vw)}
+.scene h1{font-size:clamp(30px,4.4vw,50px);color:var(--river)}
+:root[data-theme=dark] .scene h1{color:#e6f0f1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .scene h1{color:#e6f0f1}}
+.scene p{margin:8px 0 0;font-weight:600;color:var(--ink);display:inline-block;background:color-mix(in srgb,var(--sky2) 85%,transparent);padding:2px 10px;border-radius:8px;position:relative;z-index:1}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--river);border-color:var(--river);color:#fff}
+.chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.filters select,.filters input{width:auto;flex:1 1 180px}
+.day{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.dd{font-family:Rubik,sans-serif;color:var(--river2)}
+.dd b{display:block;font-size:44px;line-height:1}
+.dd span{font-weight:700;font-size:15px}
+.ev{background:var(--card);border-radius:16px;margin-bottom:12px;display:grid;grid-template-columns:76px minmax(0,1fr);overflow:hidden;border:1px solid var(--line);transition:transform .15s,box-shadow .15s}
+.ev:hover{transform:translateY(-2px);box-shadow:0 8px 22px -12px #0f4c5c66}
+.art{background:var(--c,#0f4c5c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 4px;position:relative;overflow:hidden}
+.art::after{content:"";position:absolute;inset:auto -20px -26px auto;width:70px;height:70px;border-radius:50%;background:#ffffff1f}
+.art svg{width:34px;height:34px;color:#fff;position:relative;z-index:1}
+.art small{color:#fff;font:700 11px/1.1 Rubik,sans-serif;text-align:center;position:relative;z-index:1;opacity:.92}
+.bd{padding:14px 16px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap;margin:0 6px 6px 0}
+.pill svg{width:14px;height:14px;flex:none}
+.when{display:flex;gap:6px;align-items:flex-start;font-weight:700;color:var(--red);font-size:15px;margin:4px 0 6px}.when svg{width:15px;height:15px;flex:none;margin-top:3px}.when.tbc{color:var(--soft)}
+.pill.t{color:var(--red);border-color:transparent;background:color-mix(in srgb,var(--red) 12%,transparent)}
+.ven{display:flex;gap:6px;align-items:flex-start;color:var(--soft);font-weight:600;font-size:15px;margin-top:2px}
+.ven a{color:inherit}
+.ven svg{width:16px;height:16px;flex:none;margin-top:3px}
+.club .art{min-height:100%}
+.claim{margin:6px 0 0;font-size:14px}.claim a{color:var(--soft)}
+.ev.hasph{grid-template-columns:260px minmax(0,1fr)}
+.art.ph{background:var(--c) center/cover no-repeat;justify-content:flex-end;align-items:flex-start;padding:8px;align-self:start;aspect-ratio:3/2;margin:12px 0 12px 12px;border-radius:10px}
+.art.ph::after{display:none}
+.art.ph .badge{display:inline-flex;align-items:center;gap:4px;background:var(--c2);color:#fff;border-radius:999px;padding:3px 8px 3px 5px;font:700 11px Rubik,sans-serif}
+.art.ph .badge svg{width:15px;height:15px}
+.adm{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.adm button{font:inherit;font-size:13px;font-weight:700;min-height:34px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.adm button:disabled{opacity:.6;cursor:wait}
+
+.runs .ev.hasph{grid-template-columns:minmax(0,1fr)}
+.runs .ev.hasph .art.ph{margin:0;border-radius:0;aspect-ratio:16/9}
+@media(max-width:600px){.ev.hasph{grid-template-columns:minmax(0,1fr)}.ev.hasph .art.ph{margin:0;border-radius:0;aspect-ratio:16/9}}
+@media(prefers-reduced-motion:reduce){.ev,.ev:hover{transition:none;transform:none}}
+.ev h3{font-size:20px;margin-bottom:4px}
+.meta{color:var(--soft);font-weight:600;font-size:15px}
+.time{white-space:nowrap;color:var(--red);font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+details summary{cursor:pointer;font-weight:700;color:var(--river2);margin-top:8px;min-height:32px}
+details p{margin:6px 0}
+.runs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.runs .ev{grid-template-columns:64px minmax(0,1fr)}
+h2{font-size:28px;margin:8px 0 14px}
+.empty{padding:30px;text-align:center;color:var(--soft);background:var(--card);border-radius:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.panel{background:var(--card);border-radius:16px;padding:18px}
+label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.btn.alt{background:var(--river)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:wait}
+.note{font-size:14px;color:var(--soft)}
+.msg{font-weight:700;margin-top:10px;min-height:1.5em}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}.checks label{display:flex;gap:6px;align-items:center;font-weight:600;margin:0;min-height:36px}
+.checks input{width:20px;min-height:20px}
+.dchip{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;font-size:14px}.dchip button{font:inherit;font-weight:700;border:0;background:transparent;color:var(--red);cursor:pointer;min-width:32px;min-height:32px;border-radius:999px}
+input[type=date],input[type=time]{cursor:pointer}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center}
+.q{border-bottom:1px solid var(--line);padding:10px 0}
+[hidden]{display:none!important}
+footer{background:var(--river);color:#d8eef1;padding:24px max(5vw,16px);font-size:14px}
+@media(max-width:600px){.filters{position:static}.day{grid-template-columns:1fr;gap:6px}.dd b{display:inline;font-size:30px;margin-right:8px}nav{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.boat{animation:drift 26s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(-140px)}}}
+@media(max-width:600px){
+.top{padding:8px 16px;gap:2px 12px}.logo{font-size:21px}.logo svg{width:26px;height:26px}
+nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar-width:none}nav a{padding:7px 10px;font-size:14px;white-space:nowrap}
+.scene{height:auto;display:flex;flex-direction:column}
+.scene .t{position:static;order:-1;max-width:none;padding:18px 16px 0}
+.scene h1{font-size:clamp(26px,8vw,32px)}
+.scene p{background:none;padding:0;font-size:15px}
+.scene svg{position:static;display:block;width:100%;height:110px}
+.filters{padding:10px 16px}
+.chip{min-height:40px;padding:6px 12px;font-size:14px}
+#fArea{flex:1 1 100%}#fQ{flex:1 1 100%}
+#fTags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}#fTags .chip{flex:none}
+}
+
+.vh{background:linear-gradient(var(--sky1),var(--bg));padding:clamp(24px,4vw,48px) max(5vw,16px) 8px}
+.vh h1{margin:0 0 10px}.vh p{max-width:70ch;font-size:17px;line-height:1.6;margin:0 0 10px}
+.crumb{font-size:14px;margin:0 0 10px}.crumb a{color:inherit}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.grid .pill{white-space:normal;max-width:100%}
+.empty{padding:16px;border:2px dashed var(--line);border-radius:14px}
+.vl{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));list-style:none;padding:0;margin:0}
+.vl a{display:block;height:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);color:inherit;text-decoration:none}
+.vl a:hover{border-color:currentColor}.vl b{display:block;font-size:18px;margin-bottom:4px}.vl span{font-size:14px;color:var(--soft)}
+.vl p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.nearby{margin-top:18px;font-size:15px;line-height:1.8}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-theatre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h12v6a6 6 0 0 1-12 0z"/><path d="M6 12c1 1.5 5 1.5 6 0"/><path d="M6.5 7.5h.01M11.5 7.5h.01"/><path d="M15 9h6v5a6 6 0 0 1-8.5 5.4"/><path d="M16 16c1-1 3-1 4 0"/></symbol>
+<symbol id="i-market" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"/><path d="M3 9h18a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0"/><path d="M5 13v7h14v-7"/><path d="M10 20v-4h4v4"/></symbol>
+<symbol id="i-food" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/></symbol>
+<symbol id="i-family" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0"/><path d="M13.5 20a3.6 3.6 0 0 1 7.2 0"/></symbol>
+<symbol id="i-outdoor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7H7z"/><path d="M12 8l6.5 9h-13z"/><path d="M12 17v4"/></symbol>
+<symbol id="i-sport" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M11 21l2-6-3-3 1-5 4 3 3 1"/><path d="M8 11l-2 3"/><path d="M13 15l3 6"/></symbol>
+<symbol id="i-kids" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 7-7 7-7-7z"/><path d="M12 2v14M5 9h14"/><path d="M12 16c-1 2 1 3 0 6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 1h14v-3"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+</defs></svg>
+<header class="top">
+  <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M4 19c4-3 8 3 12 0s8 3 12 0v6H4z" fill="#2b8496"/><path d="M9 17V9l7-4 7 4v8" fill="none" stroke="#0f4c5c" stroke-width="2.4"/></svg>Weaverside</a>
+  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs &amp; groups</a><a href="/villages/">Villages</a><a href="/#add">Add an event</a></nav>
+</header>
+<main>
+<div class="vh"><div class="wrap">
+  <p class="crumb"><a href="/">Weaverside</a> › <a href="/villages/">Villages</a> › Whitegate</p>
+  <h1>What's on in Whitegate</h1>
+  <p>Whitegate is a village in the countryside south-west of Northwich. It gives its name to the Whitegate Way, a former railway line that is now a walking, cycling and riding trail.</p>
+  <p>Below is everything we know of that&#39;s coming up in Whitegate, plus the clubs and groups that meet there. Something missing? Add it free and we&#39;ll get it listed.</p>
+</div></div>
+<section class="band"><div class="wrap">
+  <h2>Coming up in Whitegate</h2>
+  <p class="empty">Nothing listed in Whitegate right now. Know of something? <a href="/#add">Add an event</a>.</p>
+  <p style="margin-top:14px"><a href="/#whats-on">See everything on around Northwich</a> · <a href="/#add">Add a Whitegate event</a></p>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>Clubs and groups in Whitegate</h2>
+  <div class="grid"><article class="ev club"><div class="art" style="--c:#4f7a30"><svg aria-hidden="true"><use href="#i-walk"/></svg><small>Walking</small></div><div class="bd"><h3>Whitegate Amblers</h3><div class="when"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Monthly walk</span></div><div class="ven"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Meets at The Mews, Church Green · Whitegate</span></div><p style="margin:6px 0">Walkers</p><div class="tags"><span class="tag">Walking</span><span class="tag">Outdoor</span></div><p style="margin:8px 0 0"><a href="https://www.stmaryswhitegate.org/groups" target="_blank" rel="noopener">Find out more</a></p><p class="claim"><a href="mailto:littlelighthousedigital@gmail.com?subject=Claim%20listing%3A%20Whitegate%20Amblers&amp;body=Hi%2C%20I%20help%20run%20Whitegate%20Amblers%20(Whitegate)%20and%20would%20like%20to%20keep%20its%20Weaverside%20listing%20up%20to%20date.%0A%0AMy%20role%20in%20the%20club%3A%0AChanges%20needed%20(times%2C%20venue%2C%20contact%2C%20photo)%3A%0A%0AWe%20would%20%2F%20would%20not%20like%20help%20with%20a%20website%20for%20the%20club.%0A">Run this club? Claim this listing</a></p></div></article>
+<article class="ev club"><div class="art" style="--c:#8a2f5f"><svg aria-hidden="true"><use href="#i-theatre"/></svg><small>Arts</small></div><div class="bd"><h3>Crafty Coffee</h3><div class="when"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Wednesdays</span></div><div class="ven"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>The Mews, Church Green, Whitegate</span></div><p style="margin:6px 0">Crafters and anyone fancying a chat</p><div class="tags"><span class="tag">Social</span><span class="tag">Arts</span></div><p style="margin:8px 0 0"><a href="https://www.achurchnearyou.com/church/12680/service-and-events/events/866448/" target="_blank" rel="noopener">Find out more</a></p><p class="claim"><a href="mailto:littlelighthousedigital@gmail.com?subject=Claim%20listing%3A%20Crafty%20Coffee&amp;body=Hi%2C%20I%20help%20run%20Crafty%20Coffee%20(Whitegate)%20and%20would%20like%20to%20keep%20its%20Weaverside%20listing%20up%20to%20date.%0A%0AMy%20role%20in%20the%20club%3A%0AChanges%20needed%20(times%2C%20venue%2C%20contact%2C%20photo)%3A%0A%0AWe%20would%20%2F%20would%20not%20like%20help%20with%20a%20website%20for%20the%20club.%0A">Run this club? Claim this listing</a></p></div></article>
+<article class="ev club"><div class="art" style="--c:#7a4e3a"><svg aria-hidden="true"><use href="#i-chat"/></svg><small>Social</small></div><div class="bd"><h3>First Thursday Cafe</h3><div class="when"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>1st Thursday monthly</span></div><div class="ven"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>The Mews, Church Green, Whitegate</span></div><p style="margin:6px 0">Everyone</p><div class="tags"><span class="tag">Social</span></div><p style="margin:8px 0 0"><a href="https://achurchnearyou.com/church/12680/service-and-events/events/893469" target="_blank" rel="noopener">Find out more</a></p><p class="claim"><a href="mailto:littlelighthousedigital@gmail.com?subject=Claim%20listing%3A%20First%20Thursday%20Cafe&amp;body=Hi%2C%20I%20help%20run%20First%20Thursday%20Cafe%20(Whitegate)%20and%20would%20like%20to%20keep%20its%20Weaverside%20listing%20up%20to%20date.%0A%0AMy%20role%20in%20the%20club%3A%0AChanges%20needed%20(times%2C%20venue%2C%20contact%2C%20photo)%3A%0A%0AWe%20would%20%2F%20would%20not%20like%20help%20with%20a%20website%20for%20the%20club.%0A">Run this club? Claim this listing</a></p></div></article>
+<article class="ev club"><div class="art" style="--c:#7a4e3a"><svg aria-hidden="true"><use href="#i-chat"/></svg><small>Social</small></div><div class="bd"><h3>Whitegate WI</h3><div class="when tbc"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Times to add</span></div><div class="ven"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Whitegate</span></div><p style="margin:6px 0">Women 18+</p><div class="tags"><span class="tag">Social</span></div><p style="margin:8px 0 0"><a href="https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/1021683/full-print" target="_blank" rel="noopener">Find out more</a></p><p class="claim"><a href="mailto:littlelighthousedigital@gmail.com?subject=Claim%20listing%3A%20Whitegate%20WI&amp;body=Hi%2C%20I%20help%20run%20Whitegate%20WI%20(Whitegate)%20and%20would%20like%20to%20keep%20its%20Weaverside%20listing%20up%20to%20date.%0A%0AMy%20role%20in%20the%20club%3A%0AChanges%20needed%20(times%2C%20venue%2C%20contact%2C%20photo)%3A%0A%0AWe%20would%20%2F%20would%20not%20like%20help%20with%20a%20website%20for%20the%20club.%0A">Run this club? Claim this listing</a></p></div></article></div>
+  <p style="margin-top:14px">Run a club in Whitegate? <a href="mailto:littlelighthousedigital@gmail.com?subject=New%20club%20for%20Weaverside%3A%20Whitegate">Get it listed free</a>.</p>
+  <p class="nearby"><b>Other villages:</b> <a href="/davenham/">Davenham</a> · <a href="/northwich-town-centre/">Northwich town centre</a> · <a href="/hartford/">Hartford</a> · <a href="/weaverham/">Weaverham</a> · <a href="/barnton/">Barnton</a> · <a href="/acton-bridge/">Acton Bridge</a> · <a href="/cuddington-sandiway/">Cuddington &amp; Sandiway</a> · <a href="/rudheath/">Rudheath</a> · <a href="/winnington/">Winnington</a> · <a href="/anderton/">Anderton</a> · <a href="/wincham-marston/">Wincham &amp; Marston</a> · <a href="/lostock-gralam/">Lostock Gralam</a> · <a href="/great-budworth-comberbach/">Great Budworth &amp; Comberbach</a> · <a href="/pickmere/">Pickmere</a> · <a href="/lower-peover/">Lower Peover</a> · <a href="/moulton/">Moulton</a> · <a href="/crowton/">Crowton</a> · <a href="/delamere/">Delamere</a> · <a href="/arley/">Arley</a></p>
+</div></section>
+</main>
+<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/#add" style="color:#d8eef1">Add an event</a><br><small>Website by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>
+</body></html>
