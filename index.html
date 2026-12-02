@@ -218,6 +218,24 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
   <form id="subForm" class="panel"></form>
 </div></div></section>
 
+<section id="v-club" hidden><div class="band"><div class="wrap" style="max-width:720px">
+  <h2 id="clubH">Update your club's listing</h2>
+  <p id="clubP">Help run a club or group in or around Northwich? Check the details below, change anything that's wrong or missing, and send it to us. We'll update the listing, usually within a day. It's free.</p>
+  <form id="clubForm" class="panel">
+    <label for="k_name">Club or group name</label><input id="k_name" required>
+    <label for="k_area">Area</label><select id="k_area"></select>
+    <label for="k_when">When it meets</label><input id="k_when" placeholder="e.g. Tuesdays 7pm to 9pm, term time">
+    <label for="k_where">Where</label><input id="k_where" placeholder="Venue and street">
+    <label for="k_who">Who it's for</label><input id="k_who" placeholder="e.g. Beginners welcome, ages 8 to 14, £3 a session">
+    <label for="k_link">Website or page</label><input id="k_link" type="url" placeholder="https://">
+    <label for="k_note">Anything else? (optional)</label><textarea id="k_note" rows="3" placeholder="e.g. We've moved, we're closed in August, we'd like a photo on the listing"></textarea>
+    <div class="grid2"><div><label for="k_role">Your name and role</label><input id="k_role" required placeholder="e.g. Sam, club secretary"></div><div><label for="k_email">Your email</label><input id="k_email" type="email" required></div></div>
+    <p class="note" style="margin:6px 0 0">Your name and email aren't shown on the site. We only use them if we need to check something about the listing.</p>
+    <input id="k_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+    <div class="row" style="margin-top:16px"><button class="btn">Send update</button></div><p class="msg" id="clubMsg" aria-live="polite"></p>
+  </form>
+</div></div></section>
+
 <section id="v-admin" hidden><div class="band"><div class="wrap">
   <h2>Admin</h2>
   <div class="panel" id="signin" style="margin-bottom:14px">
@@ -241,6 +259,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
   </div>
   <div class="grid2" style="margin-top:14px">
     <div class="panel"><h3>Waiting for approval</h3><div id="queue"></div></div>
+    <div class="panel" style="margin-top:14px"><h3>Club updates</h3><p class="note">Clubs are part of the site's built-in list, so apply these in a Claude session (paste "Copy details", or say "add the club updates from the admin queue"), then press Done.</p><div id="cqueue"></div></div>
     <div class="panel"><h3>Friday roundup</h3><p class="note">This weekend's listings, ready to post to Facebook or schedule in Metricool.</p>
       <textarea id="round" rows="10" readonly></textarea><div class="row" style="margin-top:10px"><button class="btn alt" id="copyR">Copy</button><span class="msg" id="copyMsg"></span></div></div>
   </div>
@@ -582,17 +601,17 @@ function render(){
   $("#runs").innerHTML=runs.map(e=>card(e,iso(pd(e.run[0])<f?f:pd(e.run[0])))).join("");
   const keys=Object.keys(days).sort();
   $("#list").innerHTML=keys.length?keys.map(k=>{const d=pd(k);return`<div class="day"><div class="dd"><b>${d.getDate()}</b><span>${esc(fmt(d,{weekday:"long"}))}<br>${esc(fmt(d,{month:"long"}))}</span></div><div>${days[k].map(e=>card(e,k)).join("")}</div></div>`}).join("")
-   :(runs.length?"":(tagSel.has("Free")?`<div class="empty">No events are confirmed as free yet. Most organisers don't say a price, so we only tag "Free" when the listing says so. Check "More info" on an event, or see free clubs under <a href="#clubs">Clubs &amp; groups</a>.</div>`:`<div class="empty">Nothing matches yet. Try another area or "Everything", or <a href="#add">add an event</a>.</div>`));
+   :(runs.length?"":(tagSel.has("Free")?`<div class="empty">No events are confirmed as free yet. Most organisers don't say a price, so we only tag "Free" when the listing says so. Check "More info" on an event, or see free clubs under <a href="#clubs">Clubs</a>.</div>`:`<div class="empty">Nothing matches yet. Try another area or "Everything", or <a href="#add">add an event</a>.</div>`));
   renderRound();
 }
 let cTag=new Set();
-const claimUrl=(c)=>"mailto:littlelighthousedigital@gmail.com?subject="+encodeURIComponent("Claim listing: "+c.name)+"&body="+encodeURIComponent("Hi, I help run "+c.name+" ("+c.area+") and would like to keep its Weaverside listing up to date.\n\nMy role in the club:\nChanges needed (times, venue, contact, photo):\n\nWe would / would not like help with a website for the club.\n");
+const claimUrl=(c)=>"#club:"+encodeURIComponent(c.name);
 function renderClubs(){
   const a=$("#cArea").value,cq=$("#cQ").value.trim().toLowerCase();
   const list=CLUBS.filter(c=>(!a||c.area===a)&&[...cTag].every(t=>c.tags.includes(t))&&(!cq||(c.name+" "+c.where+" "+c.who+" "+c.when).toLowerCase().includes(cq)));
   $("#cCount").textContent=list.length+" of "+CLUBS.length+" clubs. Details gathered December 2026, so check with the club before you go.";
   $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${placeH(c.where,c.area)}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}<p class="claim"><a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a></p>${admBtns(keyC(c))}</div></article>`}).join("")
-   +`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>Run a club?</h3><p>Get it listed free and keep your own page up to date.</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="#add">Add your club</a></article>`;
+   +`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>Run a club?</h3><p>Get it listed free and keep your own page up to date.</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="#club">Add your club</a></article>`;
 }
 function renderRound(){
   const saved=when;when="weekend";const{runs,days,f,t}=occ();when=saved;
@@ -677,9 +696,10 @@ function fillForm(p,d){
 
 // Views
 function route(){
-  const v=(location.hash||"#whats-on").slice(1);const ok=["whats-on","clubs","add","admin"].includes(v)?v:"whats-on";
+  const h=(location.hash||"#whats-on").slice(1);const v=h.split(":")[0];const ok=["whats-on","clubs","add","club","admin"].includes(v)?v:"whats-on";
+  if(ok==="club")openClub(decodeURIComponent(h.slice(5)));
   for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!=="v-"+ok;
-  for(const a of document.querySelectorAll("nav a"))a.toggleAttribute("aria-current",a.dataset.v===ok),a.dataset.v===ok&&a.setAttribute("aria-current","page");
+  const nv=ok==="club"?"clubs":ok;for(const a of document.querySelectorAll("nav a"))a.toggleAttribute("aria-current",a.dataset.v===nv),a.dataset.v===nv&&a.setAttribute("aria-current","page");
   $(".scene").hidden=ok==="admin";
 }
 addEventListener("hashchange",route);
@@ -704,6 +724,23 @@ for(const k of ["title","venue","time","dpick","runEnd","area"]){const i=$("#s_"
 for(const i of document.querySelectorAll('input[type=date],input[type=time]'))i.addEventListener("click",()=>{try{i.showPicker()}catch{}});
 $("#dClear").onclick=()=>{clearForm("d_",$("#draft"));$("#draftNote").textContent="Fill in by hand, or use the importer."};
 
+let clubOrig="";
+function openClub(name){
+  const c=CLUBS.find(x=>x.name===name);clubOrig=c?c.name:"";
+  const f=$("#clubForm");if(f.dataset.for===clubOrig&&clubOrig)return;f.reset();f.dataset.for=clubOrig;$("#clubMsg").textContent="";
+  $("#clubH").textContent=c?"Update "+c.name:"Add your club";
+  $("#clubP").textContent=c?"Help run this club? Check the details below, change anything that's wrong or missing, and send it to us. We'll update the listing, usually within a day.":"Run a club, group or class in or around Northwich? Tell us about it and we'll list it free, usually within a day.";
+  if(c){$("#k_name").value=c.name;$("#k_area").value=c.area;$("#k_when").value=c.when===TBC?"":c.when;$("#k_where").value=c.where;$("#k_who").value=c.who;$("#k_link").value=c.link||""}
+  scrollTo(0,0);
+}
+$("#k_area").innerHTML=AREAS.map(a=>`<option>${esc(a)}</option>`).join("");
+$("#clubForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#clubMsg");const g=k=>$("#k_"+k).value.trim();
+  const d={kind:"club",club:clubOrig,name:g("name"),area:$("#k_area").value,when:g("when"),where:g("where"),who:g("who"),link:okUrl(g("link")),note:g("note"),who_by:g("role"),email:g("email"),sent:new Date().toISOString()};
+  if(!d.name||!d.who_by||!d.email){m.textContent="Please add the club's name, your name and your email.";return}
+  if($("#k_hp").value){m.textContent="Thanks! We'll update the listing soon.";return}
+  if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
+  try{await db.collection("pending").add(d);$("#clubForm").reset();$("#clubForm").dataset.for="";m.textContent=clubOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your club soon."}
+  catch(err){m.textContent="Couldn't send that. Please try again in a moment."}};
 $("#subForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#subMsg");const e=readForm("s_");
   if(!e){m.textContent="Please add a name, at least one date and a venue.";return}
   if($("#s_hp").value){m.textContent="Thanks! It's been sent for approval.";return}
@@ -748,7 +785,22 @@ ${txt?"\nNotice text:\n"+txt.slice(0,8000):"\n(No text, read the poster image.)"
   }finally{$("#impGo").disabled=false;$("#impStop").hidden=true}
 };
 
-function renderQueue(list){
+function renderClubQueue(list){
+  const el=$("#cqueue");if(!el)return;
+  if(!list.length){el.innerHTML=`<p class="note">Nothing waiting.</p>`;return}
+  const F=[["name","Name"],["area","Area"],["when","When"],["where","Where"],["who","Who it's for"],["link","Link"]];
+  const T={};
+  el.innerHTML=list.map(x=>{const d=x.data();const c=CLUBS.find(y=>y.name===d.club);
+    const rows=F.map(([k,l])=>{const old=c?(k==="when"&&c.when===TBC?"":(c[k]||"")):"";const nw=d[k]||"";const ch=c&&old!==nw;return(!c&&!nw)?"":`<div class="meta"${ch?' style="color:var(--ink);font-weight:600"':""}>${esc(l)}: ${esc(nw||"(blank)")}${ch?` <span class="note">(was: ${esc(old||"blank")})</span>`:""}</div>`}).join("");
+    const txt=(c?"Update club listing \""+c.name+"\"":"Add new club")+"\n"+F.map(([k,l])=>l+": "+(d[k]||"")).join("\n")+(d.note?"\nNote: "+d.note:"")+"\nFrom: "+d.who_by+" <"+d.email+">";T[x.id]=txt;
+    return`<div class="q"><b>${c?"Update: "+esc(c.name):"New club: "+esc(d.name)}</b>${rows}${d.note?`<div class="meta">Note: ${esc(d.note)}</div>`:""}<div class="note">From ${esc(d.who_by)} · <a href="mailto:${esc(d.email)}">${esc(d.email)}</a></div>
+    <div class="row" style="margin-top:6px"><button class="btn alt" data-ccopy="${esc(x.id)}">Copy details</button><button class="btn ghost" data-cdone="${esc(x.id)}">Done</button></div></div>`}).join("");
+  for(const b of el.querySelectorAll("[data-ccopy]"))b.onclick=async()=>{const t=T[b.dataset.ccopy];try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch{b.textContent="Couldn't copy"}};
+  for(const b of el.querySelectorAll("[data-cdone]"))b.onclick=async()=>{b.disabled=true;try{await db.doc("pending/"+b.dataset.cdone).delete()}catch{b.disabled=false}};
+}
+function renderQueue(all_){
+  renderClubQueue(all_.filter(x=>x.data().kind==="club"));
+  const list=all_.filter(x=>x.data().kind!=="club");
   const el=$("#queue");
   if(!list.length){el.innerHTML=`<p class="note">Nothing waiting.</p>`;return}
   const pend=list.map(x=>({...x.data(),_id:x.id}));

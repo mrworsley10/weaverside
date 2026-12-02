@@ -51,7 +51,7 @@ const placeH = (w, a) => { const W = String(w || '').trim(); if (!hasPage(a)) re
 // Christmas page: festive events from mid November to Twelfth Night
 const FESTIVE = /christmas|xmas|santa|festive|panto|carol|nativity|christingle|crib service|advent|wreath|grotto|reindeer|yule|bauble|sleigh|light trail|lights switch|winter wonderland/i;
 const isFestive = (e) => FESTIVE.test([e.title, e.desc, e.extra].join(' '));
-const claimUrl = (c) => 'mailto:littlelighthousedigital@gmail.com?subject=' + encodeURIComponent('Claim listing: ' + c.name) + '&body=' + encodeURIComponent('Hi, I help run ' + c.name + ' (' + c.area + ') and would like to keep its Weaverside listing up to date.\n\nMy role in the club:\nChanges needed (times, venue, contact, photo):\n\nWe would / would not like help with a website for the club.\n');
+const claimUrl = (c) => '/#club:' + encodeURIComponent(c.name);
 
 const now = new Date(); now.setHours(0, 0, 0, 0);
 const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
