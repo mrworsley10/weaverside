@@ -109,7 +109,8 @@ footer{background:var(--river);color:#d8eef1;padding:24px max(5vw,16px);font-siz
 @media(prefers-reduced-motion:no-preference){.boat{animation:drift 26s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(-140px)}}}
 @media(max-width:600px){
 .top{padding:8px 16px;gap:2px 12px}.logo{font-size:21px}.logo svg{width:26px;height:26px}
-nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar-width:none}nav a{padding:7px 10px;font-size:14px;white-space:nowrap}
+nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar-width:none}nav a{flex:none;padding:7px 9px;font-size:14px;white-space:nowrap}
+@media(max-width:440px){nav .lg{display:none}nav{margin:0 -8px}nav a{padding:7px 8px}}
 .scene{height:auto;display:flex;flex-direction:column}
 .scene .t{position:static;order:-1;max-width:none;padding:18px 16px 0}
 .scene h1{font-size:clamp(26px,8vw,32px)}
@@ -153,7 +154,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 </defs></svg>
 <header class="top">
   <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M4 19c4-3 8 3 12 0s8 3 12 0v6H4z" fill="#2b8496"/><path d="M9 17V9l7-4 7 4v8" fill="none" stroke="#0f4c5c" stroke-width="2.4"/></svg>Weaverside</a>
-  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs &amp; groups</a><a href="/villages/" aria-current="page">Villages</a><a href="/#add">Add an event</a></nav>
+  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs<span class="lg"> &amp; groups</span></a><a href="/villages/" aria-current="page">Villages</a><a href="/#add">Add an event</a></nav>
 </header>
 <main>
 <div class="vh"><div class="wrap">
