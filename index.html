@@ -121,6 +121,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 #fArea{flex:1 1 100%}#fQ{flex:1 1 100%}
 #fTags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}#fTags .chip{flex:none}
 }
+.dupe{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fff4d6;border:1px solid #f0d58a;font-size:.92em}
 </style>
 <meta name="description" content="What's on around Northwich: events, clubs and things to do in town and the villages.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -256,7 +257,7 @@ const TAGS=["Family","Free","Live music","Theatre","Markets","Food & drink","Ind
 const CS="https://cuddingtonandsandiwayonline.org/directories/clubs-activities";
 const S=(o)=>({link:"",price:"",...o});
 const SEED=[
-S({id:"s1",title:"Santa Sleigh Visits",run:["2026-12-01","2026-12-19"],time:"",venue:"Neighbourhoods around Northwich",area:"Northwich town centre",tags:["Family","Outdoor"],desc:"Rotary in Northwich take Santa's sleigh around local streets during the first three weeks of December, raising money for good causes. Routes and dates are announced by Rotary.",link:"https://www.npole.co.uk"}),
+S({id:"s1",title:"Santa Sleigh Visits",dates:["2026-12-02","2026-12-03","2026-12-04","2026-12-06","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-17","2026-12-18","2026-12-20","2026-12-22","2026-12-23"],time:"17:45",end:"20:00",venue:"Streets around Northwich",area:"Northwich town centre",tags:["Family","Outdoor"],desc:"Rotary in Northwich take Santa's sleigh around local estates in the evenings, raising money for good causes. Routes include Weaverham, Rudheath, Castle, Davenham, Moulton, Barnton, Hartford, Leftwich, Kingsmead, Wincham, Winnington and Lostock. Saturday and Sunday tours start at 4pm.",extra:"Routes can change; the day's route is posted on Facebook at @santainnorthwich.",link:"https://www.rotaryinnorthwich.org.uk/events-beta/christmas-extravaganza-2026/"}),
 S({id:"s2",title:"A Christmas Carol",run:["2026-12-04","2026-12-31"],time:"",venue:"The Grange Theatre",area:"Hartford",tags:["Family","Theatre","Indoor"],desc:"The theatre's own professional family show: Scrooge's story retold with comedy, pop songs, dance and aerial acts. Shows most weekends and every day from 22 to 31 December, usually two a day.",extra:"Preview night Fri 4 Dec at 7pm with all tickets £10. Relaxed performance Sun 13 Dec at 3pm.",link:"https://www.thegrangetheatre.com/a-christmas-carol"}),
 S({id:"s3",title:"Northwich Christmas Pantomime",run:["2026-12-06","2026-12-31"],time:"",venue:"Memorial Court",area:"Northwich town centre",tags:["Family","Theatre","Indoor"],desc:"The town's Christmas panto at the Memorial Court, on through the festive season.",link:"https://www.brioleisure.org"}),
 S({id:"s4",title:"Northwich Uke Club",dates:["2026-12-03","2026-12-10","2026-12-17","2026-12-24"],time:"19:00",end:"22:00",venue:"The Grape and Bean",area:"Northwich town centre",tags:["Live music"],desc:"A weekly evening of ukulele playing at The Grape and Bean."}),
@@ -344,7 +345,6 @@ S({id:"y3",title:"Witton Albion v Mossley",dates:["2027-02-13"],time:"15:00",ven
 S({id:"y4",title:"Witton Albion v Atherton Collieries",dates:["2027-02-27"],time:"15:00",venue:"Wincham Park, Chapel Street",area:"Wincham & Marston",tags:["Sport","Outdoor","Family"],desc:"Northern Premier League West football at Wincham Park.",link:"https://www.footballwebpages.co.uk/northern-premier-league-west-division/fixtures-results/february"}),
 S({id:"z1",title:"Festive Lunch with Carols",dates:["2026-12-10"],time:"12:00",price:"£30",venue:"The Great Hall, Vale Royal Abbey",area:"Whitegate",tags:["Food & drink","Live music","Indoor"],desc:"A two-course festive lunch in the Abbey's Great Hall, with carols from St Mary's Church Choir. Arrive from noon; lunch is served at 12:30.",extra:"Enquiries and booking: enquiries@vra.co.uk or 01606 301291.",link:"https://www.vra.co.uk/events/festive-lunch-with-carols/"}),
 S({id:"t1",title:"Rotary Santa's Grotto at Barons Quay",dates:["2026-12-05","2026-12-12","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23"],time:"11:00",end:"15:00",venue:"Barons Quay, opposite Wildwood",area:"Northwich town centre",tags:["Family","Indoor"],desc:"Rotary in Northwich's grotto, run by volunteers with every penny going to charities and good causes. Booking is recommended; pre-booked families are seen first.",extra:"Price depends on how many children are in the booking.",link:"https://www.rotaryinnorthwich.org.uk/events-beta/christmas-extravaganza-2026/"}),
-S({id:"t2",title:"Rotary Santa Sleigh tours",dates:["2026-12-02","2026-12-03","2026-12-04","2026-12-06","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-17","2026-12-18","2026-12-20","2026-12-22","2026-12-23"],time:"17:45",end:"20:00",venue:"Streets around Northwich",area:"Across the area",tags:["Family","Outdoor"],desc:"Santa's sleigh tours the estates of Northwich in the evenings, including Weaverham, Rudheath, Castle, Davenham, Moulton, Barnton, Hartford, Leftwich, Kingsmead, Wincham, Winnington and Lostock. Sunday and Saturday tours start at 4pm.",extra:"Routes can change; the day's route is posted on Facebook at @santainnorthwich.",link:"https://www.rotaryinnorthwich.org.uk/events-beta/christmas-extravaganza-2026/"}),
 S({id:"t3",title:"Northwich Market Christmas late nights",dates:["2026-12-03","2026-12-10","2026-12-17"],time:"",venue:"Northwich Market, Barons Quay",area:"Northwich town centre",tags:["Markets","Food & drink","Indoor"],desc:"The new market at Barons Quay stays open until 9pm on Thursdays in the run-up to Christmas, with nineteen stalls of food, drink, gifts and more. The 3 December late night is a Twilight Market, and 10 December is Christmas Jumper Day.",extra:"Open until 9pm.",link:"https://northwich.market/whats-on/"}),
 S({id:"t4",title:"Friday Night DJ at Northwich Market",dates:["2026-12-04","2026-12-18"],time:"",venue:"Northwich Market, Barons Quay",area:"Northwich town centre",tags:["Live music","Food & drink","Indoor"],desc:"DJ Frase plays the market on Friday evening, when the food and drink stalls stay open until 10pm.",extra:"The market is open until 10pm on Fridays.",link:"https://northwich.market/whats-on/"}),
 S({id:"t5",title:"The Grinch and a Naughty Elf at Northwich Market",dates:["2026-12-13"],time:"",venue:"Northwich Market, Barons Quay",area:"Northwich town centre",tags:["Family","Indoor"],desc:"A festive Sunday visit from the Grinch and a mischievous elf at the new market. The market is open 10am to 5pm on Sundays.",link:"https://northwich.market/whats-on/"})];
@@ -604,7 +604,7 @@ function renderRound(){
 }
 const fields=(p)=>`
 <label for="${p}title">Event name</label><input id="${p}title" required>
-<label for="${p}dpick">Date(s)</label><div class="row"><input id="${p}dpick" type="date" style="flex:1 1 200px;width:auto"><button type="button" class="btn alt" id="${p}dadd">Add another date</button></div><p class="note" style="margin:4px 0 0">One date? Just pick it. For repeats, press "Add another date" after each one.</p><div class="tags" id="${p}dlist"></div>
+<label for="${p}dpick">Date(s)</label><div class="row"><input id="${p}dpick" type="date" style="flex:1 1 200px;width:auto"><button type="button" class="btn alt" id="${p}dadd">Add another date</button></div><p class="note" style="margin:4px 0 0">One date? Just pick it. For repeats, press "Add another date" after each one.</p><div class="tags" id="${p}dlist"></div>${p==="s_"?`<div id="s_dupes" aria-live="polite"></div>`:""}
 <div class="grid2"><div><label for="${p}time">Start time</label><input id="${p}time" type="time"></div><div><label for="${p}end">End time</label><input id="${p}end" type="time"></div></div>
 <label for="${p}runEnd">Runs until (for multi-day runs, optional)</label><input id="${p}runEnd" type="date">
 <label for="${p}venue">Venue</label><input id="${p}venue" required>
@@ -614,10 +614,42 @@ const fields=(p)=>`
 <label for="${p}desc">Short description</label><textarea id="${p}desc" rows="3"></textarea>
 ${p==="s_"?`<p class="note" style="margin:12px 0 0">Got a photo? We can add one to your listing if it's landscape (wider than tall) and you have the right to share it.</p>`:""}<label for="${p}link">Link (optional)</label><input id="${p}link" type="url" placeholder="https://">${p==="d_"?`<div class="phrow" hidden><label for="d_photo">Photo (optional, landscape only)</label><input id="d_photo" type="file" accept="image/jpeg,image/png,image/webp"></div>`:""}`;
 const dState={s_:[],d_:[]};
+// Duplicate detection: same day, same area (or area-wide), similar title or venue
+const DSTOP=new Set("the and for with from your our northwich christmas festive xmas event events night day evening morning afternoon carol carols lessons nine service services church market markets workshop magical festival breakfast lunch party fair class session family kids".split(" "));
+const dWords=s=>new Set(String(s||"").toLowerCase().replace(/&/g," and ").replace(/['’]s\b/g,"").replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(w=>w.length>2&&!DSTOP.has(w)));
+const dOver=(a,b)=>{const A=dWords(a),B=dWords(b);let n=0;for(const w of A)if(B.has(w))n++;return{n,r:A.size&&B.size?n/Math.min(A.size,B.size):0}};
+const dSpan=e=>Array.isArray(e.run)&&e.run[0]?[e.run[0],e.run[1]||e.run[0]]:null;
+const dHits=(e,d)=>{const r=dSpan(e);return r?d>=r[0]&&d<=r[1]:(e.dates||[]).includes(d)};
+const shareDay=(a,b)=>{const ra=dSpan(a),rb=dSpan(b);if(ra&&rb)return ra[0]<=rb[1]&&rb[0]<=ra[1];if(ra)return(b.dates||[]).some(d=>dHits(a,d));return(a.dates||[]).some(d=>dHits(b,d))};
+const WIDE=["Across the area","Other",""];
+function dupeScore(a,b){
+  if(!shareDay(a,b))return 0;
+  if(a.time&&b.time&&a.time!==b.time)return 0;
+  const t=dOver(a.title,b.title),v=dOver(a.venue,b.venue);
+  if(a.area!==b.area&&!WIDE.includes(a.area||"")&&!WIDE.includes(b.area||""))return t.n>=2&&t.r>=.67?.7:0;
+  if(t.n>=2&&t.r>=.5)return .9;
+  if(t.n>=1&&t.r>=.5&&v.r>=.5)return .8;
+  if(v.r>=.67&&a.time&&a.time===b.time)return .6;
+  return 0}
+const likeDupes=(e,pool)=>pool.filter(x=>x!==e&&dupeScore(e,x)>0).sort((x,y)=>dupeScore(e,y)-dupeScore(e,x));
+const dLabel=x=>`${esc(x.title)} (${esc(dSpan(x)?fmt(pd(x.run[0]),{day:"numeric",month:"short"})+" to "+fmt(pd(x.run[1]||x.run[0]),{day:"numeric",month:"short"}):(x.dates||[]).slice(0,3).map(d=>fmt(pd(d),{day:"numeric",month:"short"})).join(", ")+((x.dates||[]).length>3?"…":""))}, ${esc(x.venue)})`;
+function subDupes(){
+  const el=$("#s_dupes");if(!el)return;
+  const g=k=>($("#s_"+k)||{}).value||"";
+  const pick=g("dpick");const dates=[...new Set(dState.s_.concat(pick?[pick]:[]))].sort();
+  if(!dates.length){el.innerHTML="";return}
+  const re=g("runEnd");const e={title:g("title"),venue:g("venue"),time:g("time"),area:g("area")};
+  if(re&&dates[0])e.run=[dates[0],re];else e.dates=dates;
+  const pool=all();const like=e.title||e.venue?likeDupes(e,pool).slice(0,3):[];
+  if(like.length){el.innerHTML=`<p class="dupe"><b>Is it already listed?</b> We've got ${like.map(dLabel).join("; ")}. If that's your event, there's no need to send it again (or send it with any extra details and we'll update the listing).</p>`;return}
+  const same=pool.filter(x=>x.area===e.area&&shareDay(e,x)).slice(0,5);
+  el.innerHTML=same.length?`<p class="note">Already listed in ${esc(e.area)} that day: ${same.map(dLabel).join("; ")}.</p>`:"";
+}
 function drawDates(p){
   const el=$("#"+p+"dlist");
   el.innerHTML=(dState[p].length?`<span class="note" style="align-self:center">Dates added:</span>`:"")+dState[p].map(d=>`<span class="tag dchip">${esc(fmt(pd(d),{weekday:"short",day:"numeric",month:"short",year:"numeric"}))}<button type="button" data-rm="${esc(d)}" aria-label="Remove ${esc(d)}">×</button></span>`).join("");
   for(const b of el.querySelectorAll("[data-rm]"))b.onclick=()=>{dState[p]=dState[p].filter(x=>x!==b.dataset.rm);drawDates(p)};
+  if(p==="s_")subDupes();
 }
 function wireDates(p){
   const i=$("#"+p+"dpick");
@@ -668,6 +700,7 @@ for(const b of document.querySelectorAll("[data-ctag]"))b.onclick=()=>{const t=b
 $("#subForm").innerHTML=fields("s_")+`<label for="s_who">Your name or group (not shown on the listing)</label><input id="s_who" required><input id="s_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px"><div class="row" style="margin-top:16px"><button class="btn">Send for approval</button></div><p class="msg" id="subMsg" aria-live="polite"></p>`;
 $("#draft").innerHTML=`<h3>Draft listing</h3><p class="note" id="draftNote">Fill in by hand, or use the importer.</p>`+fields("d_")+`<div class="row" style="margin-top:16px"><button class="btn">Publish</button><button type="button" class="btn ghost" id="dClear">Clear</button></div><p class="msg" id="dMsg" aria-live="polite"></p>`;
 wireDates("s_");wireDates("d_");
+for(const k of ["title","venue","time","dpick","runEnd","area"]){const i=$("#s_"+k);if(i){i.addEventListener("change",subDupes);if(k==="title"||k==="venue")i.addEventListener("input",subDupes)}}
 for(const i of document.querySelectorAll('input[type=date],input[type=time]'))i.addEventListener("click",()=>{try{i.showPicker()}catch{}});
 $("#dClear").onclick=()=>{clearForm("d_",$("#draft"));$("#draftNote").textContent="Fill in by hand, or use the importer."};
 
@@ -718,7 +751,8 @@ ${txt?"\nNotice text:\n"+txt.slice(0,8000):"\n(No text, read the poster image.)"
 function renderQueue(list){
   const el=$("#queue");
   if(!list.length){el.innerHTML=`<p class="note">Nothing waiting.</p>`;return}
-  el.innerHTML=list.map(x=>{const e=x.data();return`<div class="q"><b>${esc(e.title)}</b><div class="meta">${esc((e.dates||e.run||[]).join(", "))} · ${esc(e.venue)} · ${esc(e.area)}</div><div class="note">From ${esc(e.who)}</div>
+  const pend=list.map(x=>({...x.data(),_id:x.id}));
+  el.innerHTML=list.map((x,i)=>{const e=x.data();const like=likeDupes(pend[i],all().concat(pend.filter((_,k)=>k!==i))).slice(0,3);return`<div class="q"><b>${esc(e.title)}</b><div class="meta">${esc((e.dates||e.run||[]).join(", "))} · ${esc(e.venue)} · ${esc(e.area)}</div><div class="note">From ${esc(e.who)}</div>${like.length?`<p class="dupe"><b>Possible duplicate of:</b> ${like.map(y=>dLabel(y)+(y._id?" (also waiting)":"")).join("; ")}</p>`:""}
   <div class="row" style="margin-top:6px"><button class="btn alt" data-ok="${esc(x.id)}">Approve</button><button class="btn ghost" data-edit="${esc(x.id)}">Edit first</button><button class="btn ghost" data-no="${esc(x.id)}">Reject</button></div></div>`}).join("");
   for(const b of el.querySelectorAll("[data-ok]"))b.onclick=async()=>{b.disabled=true;const x=list.find(d=>d.id===b.dataset.ok);const{who,sent,...e}=x.data();try{await db.collection("events").add({...e,added:new Date().toISOString()});await db.doc("pending/"+x.id).delete()}catch{b.disabled=false}};
   for(const b of el.querySelectorAll("[data-no]"))b.onclick=async()=>{b.disabled=true;try{await db.doc("pending/"+b.dataset.no).delete()}catch{b.disabled=false}};
