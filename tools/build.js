@@ -89,7 +89,7 @@ const header = (cur) => `<header class="top">
   ${LOGO}
   <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add">Add an event</a></nav>
 </header>`;
-const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a><br><small>Website by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
+const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a><br><small>Website by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
 const EXTRA_CSS = `
 .vh{background:linear-gradient(var(--sky1),var(--bg));padding:clamp(24px,4vw,48px) max(5vw,16px) 8px}
 .vh h1{margin:0 0 10px}.vh p{max-width:70ch;font-size:17px;line-height:1.6;margin:0 0 10px}
@@ -140,6 +140,7 @@ ${header(false)}
   <p class="crumb"><a href="/">Weaverside</a> › <a href="/villages/">Villages</a> › ${esc(name)}</p>
   <h1>What's on in ${esc(name)}</h1>
   ${v.intro.map((p) => `<p>${esc(p)}</p>`).join('\n  ')}
+  ${name === 'Northwich town centre' ? '<p class="xmas wk"><a href="/northwich-this-weekend/">What\'s on in town this weekend</a></p>' : ''}
 </div></div>
 <section class="band"><div class="wrap">
   <h2>Coming up in ${esc(name)}</h2>
@@ -230,8 +231,62 @@ ${FOOTER}
 `;
 }
 
+// "This weekend in Northwich": town-centre events from the coming Friday to Sunday (or the rest of this weekend).
+function weekendPage() {
+  const TOWN = 'Northwich town centre';
+  const url = `${SITE}/northwich-this-weekend/`;
+  const isoOf = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const dow = now.getDay();
+  const from = dow === 5 || dow === 6 || dow === 0 ? new Date(now) : addDays(now, 5 - dow);
+  const to = dow === 0 ? new Date(now) : addDays(from, (7 - from.getDay()) % 7);
+  const days = []; for (let d = new Date(from); d <= to; d = addDays(d, 1)) days.push(isoOf(d));
+  const fi = days[0], ti = days[days.length - 1];
+  const town = EVENTS.filter((e) => e.area === TOWN);
+  const runs = town.filter((e) => e.run && e.run[0] <= ti && e.run[1] >= fi);
+  const byDay = days.map((d) => [d, town.filter((e) => !e.run && (e.dates || []).includes(d)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))]);
+  const count = runs.length + new Set(byDay.flatMap(([, l]) => l)).size;
+  const range = `${fmt(fi, { weekday: 'long', day: 'numeric', month: 'long' })}${fi === ti ? '' : ' – ' + fmt(ti, { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  const title = "What's on in Northwich this weekend | Weaverside";
+  const desc = count
+    ? `${count} things to do in Northwich town centre this weekend (${range}): markets, live music, shows, family activities and more.`
+    : `Things to do in Northwich town centre this weekend (${range}): markets, live music, shows and family activities.`;
+  const dayEvents = byDay.flatMap(([d, l]) => l.map((e) => ({ ...e, dates: [d] })));
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Northwich this weekend', item: url }] },
+    ...runs.flatMap((e) => eventLd(e, url)), ...dayEvents.flatMap((e) => eventLd(e, url)),
+  ];
+  // show each event's time for that day only
+  const dayCard = (e, d) => eventCard({ ...e, dates: [d] });
+  const sections = byDay.filter(([, l]) => l.length).map(([d, l]) => `<h3 class="mh">${esc(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }))}</h3>\n  <div class="grid">${l.map((e) => dayCard(e, d)).join('\n')}</div>`);
+  const market = byDay.some(([, l]) => l.some((e) => /artisan market/i.test(e.title)));
+  return `${head(title, desc, url, ld)}
+${header(false)}
+<main>
+<div class="vh"><div class="wrap">
+  <p class="crumb"><a href="/">Weaverside</a> › <a href="/northwich-town-centre/">Northwich town centre</a> › This weekend</p>
+  <h1>What's on in Northwich this weekend</h1>
+  <p><b>${esc(range)}.</b> Everything we know of that's happening in Northwich town centre this weekend, in one place, so you can plan a trip into town and make a day of it. This page updates every night.</p>
+  ${market ? '<p>It\'s <b>Artisan Market</b> weekend, so Witton Street and Barons Quay will be full of stalls. A good day to come in.</p>' : ''}
+</div></div>
+${runs.length ? `<section class="band"><div class="wrap">
+  <h2>On all weekend</h2>
+  <div class="grid">${runs.map((e) => eventCard(e)).join('\n')}</div>
+</div></section>` : ''}
+<section class="band"><div class="wrap">
+  <h2>Day by day</h2>
+  ${sections.length ? sections.join('\n  ') : `<p class="empty">Nothing dated is listed in town for this weekend yet. Know of something? <a href="/#add">Add an event</a>.</p>`}
+  <p class="nearby"><b>Getting here:</b> Northwich station (Mid-Cheshire line between Chester and Manchester) is within walking distance of the town centre, and there are pay-and-display car parks around Barons Quay and Witton Street.</p>
+  <p style="margin-top:14px"><a href="/northwich-town-centre/">Everything coming up in Northwich town centre</a> · <a href="/#whats-on">Events in the villages too</a> · <a href="/#add">Add a Northwich event</a></p>
+</div></section>
+</main>
+${FOOTER}
+</body></html>
+`;
+}
+
 function sitemap() {
-  const urls = [SITE + '/', SITE + '/villages/', SITE + '/christmas/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
+  const urls = [SITE + '/', SITE + '/northwich-this-weekend/', SITE + '/villages/', SITE + '/christmas/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u, i) => `  <url><loc>${u}</loc><changefreq>daily</changefreq></url>`).join('\n')}
@@ -281,8 +336,10 @@ async function pullRemote() {
   if (missing.length) console.warn('No page yet (add an intro to villages.json):', missing.join(', '));
   fs.mkdirSync(path.join(ROOT, 'villages'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'villages', 'index.html'), villagesIndex());
+  fs.mkdirSync(path.join(ROOT, 'northwich-this-weekend'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'northwich-this-weekend', 'index.html'), weekendPage());
   fs.mkdirSync(path.join(ROOT, 'christmas'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'christmas', 'index.html'), christmasPage());
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap());
-  console.log('built /villages/, /christmas/ and sitemap.xml');
+  console.log('built /villages/, /christmas/, /northwich-this-weekend/ and sitemap.xml');
 })().catch((err) => { console.error(err); process.exit(1); });
