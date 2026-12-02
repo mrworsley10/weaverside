@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: nightly-villages
@@ -36,4 +37,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Nightly rebuild of village pages"
             git push
+            # Pushes made with the workflow's own token may not start a Pages build, so ask for one.
+            curl -sS -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/pages/builds" || echo "Couldn't request a Pages build."
           fi
