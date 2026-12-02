@@ -268,6 +268,7 @@ ${header(false)}
   <h1>What's on in Northwich this weekend</h1>
   <p><b>${esc(range)}.</b> Everything we know of that's happening in Northwich town centre this weekend, in one place, so you can plan a trip into town and make a day of it. This page updates every night.</p>
   ${market ? '<p>It\'s <b>Artisan Market</b> weekend, so Witton Street and Barons Quay will be full of stalls. A good day to come in.</p>' : ''}
+  <p><b>Northwich Market</b> at Barons Quay is open Friday and Saturday 9am to 10pm and Sunday 10am to 5pm, with food, drink and nineteen stalls. <a href="https://northwich.market/visit-us/">Check opening hours</a> (they change over Christmas and New Year).</p>
 </div></div>
 ${runs.length ? `<section class="band"><div class="wrap">
   <h2>On all weekend</h2>
@@ -276,7 +277,7 @@ ${runs.length ? `<section class="band"><div class="wrap">
 <section class="band"><div class="wrap">
   <h2>Day by day</h2>
   ${sections.length ? sections.join('\n  ') : `<p class="empty">Nothing dated is listed in town for this weekend yet. Know of something? <a href="/#add">Add an event</a>.</p>`}
-  <p class="nearby"><b>Getting here:</b> Northwich station (Mid-Cheshire line between Chester and Manchester) is within walking distance of the town centre, and there are pay-and-display car parks around Barons Quay and Witton Street.</p>
+  <p class="nearby"><b>Getting here:</b> Northwich station (Mid-Cheshire line between Chester and Manchester) is within walking distance of the town centre, and Barons Quay has over 900 free parking spaces (up to 4 hours), with more car parks around Witton Street.</p>
   <p style="margin-top:14px"><a href="/northwich-town-centre/">Everything coming up in Northwich town centre</a> · <a href="/#whats-on">Events in the villages too</a> · <a href="/#add">Add a Northwich event</a></p>
 </div></section>
 </main>
