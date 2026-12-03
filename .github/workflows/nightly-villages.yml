@@ -5,6 +5,7 @@ name: Nightly village pages
 on:
   schedule:
     - cron: '37 1 * * *'   # 1:37am UTC every night
+    - cron: '23 5 * * *'   # 5:23am UTC backup run (GitHub sometimes skips scheduled runs)
   workflow_dispatch:
 
 permissions:
