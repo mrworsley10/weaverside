@@ -133,6 +133,16 @@ const sample = Object.assign((p, o) => ask(p, o), {
 /* ---------- what the page sees ---------- */
 window.WS = {
   ready, photoUrl, session,
+  // Photos sent with a club submission go to pending/ (anyone may add there; only admins can move or delete them).
+  async uploadPending(blob){
+    if (!sb) throw { code: 'unavailable' };
+    const id = 'pending/' + hex();
+    const { error } = await sb.storage.from(BUCKET).upload(id, blob, { contentType: blob.type || 'image/jpeg', upsert: false });
+    if (error) throw { code: /size|large/i.test(error.message) ? 'too_large' : 'upstream_error', message: error.message };
+    return id;
+  },
+  pendingUrl: (id) => /^pending\/[a-f0-9]{32}$/.test(id || '') ? `${CFG.supabaseUrl}/storage/v1/object/public/${BUCKET}/${id}` : '',
+  async removePending(id){ if (sb && /^pending\//.test(id || '')) await sb.storage.from(BUCKET).remove([id]); },
   async signIn(email, password){
     if (!sb) throw new Error('not set up yet');
     const { error } = await sb.auth.signInWithPassword({ email, password });
