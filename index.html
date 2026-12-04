@@ -65,7 +65,7 @@ select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .xmas{margin:0 0 14px}.xmas a{display:inline-block;padding:10px 14px;border-radius:12px;background:#8a2f5f;color:#fff;font-weight:700;text-decoration:none}.xmas a::after{content:" →"}.xmas.wk{margin-bottom:8px}.xmas.wk a{background:#0f4c5c}
 .ven svg{width:16px;height:16px;flex:none;margin-top:3px}
 .club .art{min-height:100%}
-.claim{margin:6px 0 0;font-size:14px}.claim a{color:var(--soft)}
+.claim{margin:6px 0 0;font-size:14px}.claim a{color:var(--soft)}.byc{color:#1d7a4f;font-weight:700}[data-theme=dark] .byc{color:#7fd1a8}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .byc{color:#7fd1a8}}
 .ev.hasph{grid-template-columns:260px minmax(0,1fr)}
 .art.ph{background:var(--c) center/cover no-repeat;justify-content:flex-end;align-items:flex-start;padding:8px;align-self:start;aspect-ratio:3/2;margin:12px 0 12px 12px;border-radius:10px}
 .art.ph::after{display:none}
@@ -647,12 +647,12 @@ let cTag=new Set();
 // a doc with base=<built-in name> edits or hides that club; a doc with no base is a new club.
 let dbClubs=[],lastPending=null;
 function confirmHide(b){if(b.dataset.sure)return true;b.dataset.sure="1";b.textContent="Press again to hide";setTimeout(()=>{delete b.dataset.sure;b.textContent="Hide club"},4000);return false}
-const CF=["name","area","when","where","who","link","tags"];
+const CF=["name","area","when","where","who","link","tags","byClub"];
 function mergeClubs(base,docs){
   const out=base.map(c=>({...c,_base:c.name}));const at=new Map(out.map((c,i)=>[c.name,i]));
   for(const d of docs){const v={};for(const k of CF)if(d[k]!==undefined)v[k]=d[k];if(v.when==="")v.when=TBC;if(!Array.isArray(v.tags))delete v.tags;
     if(d.base&&at.has(d.base)){const i=at.get(d.base);out[i]=d.hidden?null:{...out[i],...v,_id:d.id}}
-    else if(!d.base&&!d.hidden&&v.name&&AREAS.includes(v.area))out.push({when:TBC,where:"",who:"",link:"",tags:["Social"],...v,_base:"",_id:d.id})}
+    else if(!d.base&&!d.hidden&&v.name&&AREAS.includes(v.area))out.push({when:TBC,where:"",who:"",link:"",tags:["Social"],byClub:true,...v,_base:"",_id:d.id})}
   return out.filter(Boolean)}
 const clubOrder=(a,b)=>{const ia=AREAS.indexOf(a.area),ib=AREAS.indexOf(b.area);return((ia<0?99:ia)-(ib<0?99:ib))||((a.when===TBC)-(b.when===TBC))||a.name.localeCompare(b.name,"en",{sensitivity:"base"})};
 const clubsAll=()=>mergeClubs(CLUBS,dbClubs).sort(clubOrder);
@@ -662,7 +662,7 @@ function renderClubs(){
   const a=$("#cArea").value,cq=$("#cQ").value.trim().toLowerCase();
   const ALL=clubsAll();const list=ALL.filter(c=>(!a||c.area===a)&&[...cTag].every(t=>c.tags.includes(t))&&(!cq||(c.name+" "+c.where+" "+c.who+" "+c.when).toLowerCase().includes(cq)));
   $("#cCount").textContent=list.length+" of "+ALL.length+" clubs. Details gathered December 2026, so check with the club before you go.";
-  $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${placeH(c.where,c.area)}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}<p class="claim"><a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a></p>${canAdmin?`<div class="adm"><button type="button" data-cedit="${esc(c.name)}">Edit club</button><button type="button" data-chide="${esc(c.name)}">Hide club</button></div>`:""}${admBtns(keyC(c))}</div></article>`}).join("")
+  $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${placeH(c.where,c.area)}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}<p class="claim">${c.byClub?`<span class="byc">✓ Listed by the club</span> · <a href="${esc(claimUrl(c))}">Update this listing</a>`:`<a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a>`}</p>${canAdmin?`<div class="adm"><button type="button" data-cedit="${esc(c.name)}">Edit club</button><button type="button" data-chide="${esc(c.name)}">Hide club</button></div>`:""}${admBtns(keyC(c))}</div></article>`}).join("")
    +`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>Run a club?</h3><p>Get it listed free and keep your own page up to date.</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="#club">Add your club</a><p style="margin:12px 0 0">No website yet? <a href="/for-clubs/">Club websites from £199</a>.</p></article>`;
   for(const b of document.querySelectorAll("[data-cedit]"))b.onclick=()=>{location.hash="#club:"+encodeURIComponent(b.dataset.cedit)};
   for(const b of document.querySelectorAll("[data-chide]"))b.onclick=async()=>{const c=clubsAll().find(x=>x.name===b.dataset.chide);if(!c||!db||!canAdmin)return;if(!confirmHide(b))return;
@@ -796,7 +796,7 @@ $("#ctForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#ctMsg");const 
     if(!r.ok)throw 0;$("#ctForm").reset();m.textContent="Thanks! Your message has been sent. We'll get back to you soon."}
   catch{m.textContent="Couldn't send that. Please try again in a moment."}};
 let clubOrig="";
-async function saveClub(c,d){const v={name:d.name,area:d.area,when:d.when||"",where:d.where||"",who:d.who||"",link:d.link||"",tags:d.tags&&d.tags.length?d.tags:(c?c.tags:["Social"]),base:c?c._base:"",updated:new Date().toISOString()};
+async function saveClub(c,d,byClub){const v={byClub:byClub===undefined?!!(c&&c.byClub):!!byClub,name:d.name,area:d.area,when:d.when||"",where:d.where||"",who:d.who||"",link:d.link||"",tags:d.tags&&d.tags.length?d.tags:(c?c.tags:["Social"]),base:c?c._base:"",updated:new Date().toISOString()};
   await db.doc("clubs/"+clubDocId(c,d.name)).set(v)}
 function openClub(name){
   const preArea=name.startsWith("area=")?name.slice(5):"";if(preArea)name="";
@@ -845,7 +845,7 @@ $("#clubForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#clubMsg");co
   const d={kind:"club",club:clubOrig,name:g("name"),area:$("#k_area").value,when:whenStr(),where:g("where"),who:g("who"),link:okUrl(g("link")),tags:kTags(),note:g("note"),who_by:g("role"),email:g("email"),sent:new Date().toISOString()};
   const pf=$("#k_photo").files[0];
   if(canAdmin&&db){if(!d.name){m.textContent="Needs a name.";return}const c=clubsAll().find(x=>x.name===clubOrig);
-    try{await saveClub(c,d);
+    try{await saveClub(c,d,$("#clubForm").dataset.pending?true:undefined);
       try{if(pf&&assets)await savePhoto(keyC({name:d.name,area:d.area}),pf);else if($("#clubForm").dataset.pphoto)await adoptPhoto($("#clubForm").dataset.pphoto,d.name,d.area)}catch(er){m.textContent=er&&er.code==="portrait"?"Saved, but the photo is portrait. Add a landscape one from the card.":"Saved, but the photo didn't go on. Use Add photo on the card.";$("#clubForm").dataset.for="";const pid=$("#clubForm").dataset.pending;if(pid){delete $("#clubForm").dataset.pending;try{await db.doc("pending/"+pid).delete()}catch{}}return}const pid=$("#clubForm").dataset.pending;if(pid){delete $("#clubForm").dataset.pending;try{await db.doc("pending/"+pid).delete()}catch{}}m.textContent="Saved. It's live on the site now (village pages update overnight).";$("#clubForm").dataset.for=""}catch(err){m.textContent="Couldn't save: "+(err&&err.message||"try again")}return}
   if(!d.name||!d.who_by||!d.email){m.textContent="Please add the club's name, your name and your email.";return}
   if($("#k_hp").value){m.textContent="Thanks! We'll update the listing soon.";return}
@@ -910,7 +910,7 @@ function renderClubQueue(list){
     <div class="row" style="margin-top:6px"><button class="btn alt" data-capp="${esc(x.id)}">Approve</button><button class="btn ghost" data-cedq="${esc(x.id)}">Edit first</button><button class="btn ghost" data-cdone="${esc(x.id)}">Reject</button></div></div>`}).join("");
   const get=id=>list.find(x=>x.id===id).data();
   for(const b of el.querySelectorAll("[data-capp]"))b.onclick=async()=>{b.disabled=true;const d=get(b.dataset.capp);const c=clubsAll().find(y=>y.name===d.club);
-    try{await saveClub(c,d);if(d.photo){try{await adoptPhoto(d.photo,d.name,d.area)}catch{}}await db.doc("pending/"+b.dataset.capp).delete()}catch(err){b.disabled=false;b.textContent="Couldn't save, try again"}};
+    try{await saveClub(c,d,true);if(d.photo){try{await adoptPhoto(d.photo,d.name,d.area)}catch{}}await db.doc("pending/"+b.dataset.capp).delete()}catch(err){b.disabled=false;b.textContent="Couldn't save, try again"}};
   for(const b of el.querySelectorAll("[data-cedq]"))b.onclick=async()=>{const d=get(b.dataset.cedq);const id=b.dataset.cedq;
     location.hash="#club:"+encodeURIComponent(d.club||"");setTimeout(()=>{$("#k_name").value=d.name||"";$("#k_area").value=d.area;setWhen(d.when||"");$("#k_where").value=d.where||"";$("#k_who").value=d.who||"";$("#k_link").value=d.link||"";
       if(d.tags&&d.tags.length)for(const i of document.querySelectorAll("input[name=k_tag]"))i.checked=d.tags.includes(i.value);$("#clubMsg").textContent="Editing a submission: Save to site will also clear it from the queue.";$("#clubForm").dataset.pending=id;if(d.photo){$("#clubForm").dataset.pphoto=d.photo;$("#clubMsg").textContent+=" Their photo goes on when you save."}},50)};

@@ -74,7 +74,7 @@ function eventCard(e, linkArea) {
 }
 function clubCard(c) {
   const link = okUrl(c.link);
-  return `<article class="ev club${photoUrl(PHOTOS[keyC(c)]) ? ' hasph' : ''}">${art(c.tags, keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when === TBC ? ' tbc' : ''}">${ico('i-clock')}<span>${esc(c.when)}</span></div><div class="ven">${ico('i-pin')}<span>${esc(place(c.where, c.area))}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>${link ? `<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>` : ''}<p class="claim"><a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a></p></div></article>`;
+  return `<article class="ev club${photoUrl(PHOTOS[keyC(c)]) ? ' hasph' : ''}">${art(c.tags, keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when === TBC ? ' tbc' : ''}">${ico('i-clock')}<span>${esc(c.when)}</span></div><div class="ven">${ico('i-pin')}<span>${esc(place(c.where, c.area))}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>${link ? `<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>` : ''}<p class="claim">${c.byClub ? `<span class="byc">✓ Listed by the club</span> · <a href="${esc(claimUrl(c))}">Update this listing</a>` : `<a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a>`}</p></div></article>`;
 }
 function eventLd(e, url) {
   const loc = { '@type': 'Place', name: e.venue || e.area, address: { '@type': 'PostalAddress', addressLocality: e.area, addressRegion: 'Cheshire', addressCountry: 'GB' } };
@@ -347,13 +347,13 @@ ${urls.map((u, i) => `  <url><loc>${u}</loc><changefreq>daily</changefreq></url>
 // ---- published events + photos from Supabase (public, read-only) ----
 // Same rules as mergeClubs in index.html: base=<built-in name> edits or hides it; no base = new club.
 function mergeClubs(base, docs) {
-  const F = ['name', 'area', 'when', 'where', 'who', 'link', 'tags'];
+  const F = ['name', 'area', 'when', 'where', 'who', 'link', 'tags', 'byClub'];
   const out = base.map((c) => ({ ...c })); const at = new Map(out.map((c, i) => [c.name, i]));
   for (const d of docs) {
     const v = {}; for (const k of F) if (d[k] !== undefined) v[k] = d[k];
     if (v.when === '') v.when = TBC; if (!Array.isArray(v.tags)) delete v.tags;
     if (d.base && at.has(d.base)) { const i = at.get(d.base); out[i] = d.hidden ? null : { ...out[i], ...v }; }
-    else if (!d.base && !d.hidden && typeof v.name === 'string' && v.name && AREAS.includes(v.area)) out.push({ when: TBC, where: '', who: '', link: '', tags: ['Social'], ...v });
+    else if (!d.base && !d.hidden && typeof v.name === 'string' && v.name && AREAS.includes(v.area)) out.push({ when: TBC, where: '', who: '', link: '', tags: ['Social'], byClub: true, ...v });
   }
   return out.filter(Boolean);
 }
