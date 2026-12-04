@@ -88,9 +88,9 @@ const upcoming = (e) => (e.run ? e.run[1] >= todayIso : (e.dates || []).some((d)
 const LOGO = `<a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M4 19c4-3 8 3 12 0s8 3 12 0v6H4z" fill="#2b8496"/><path d="M9 17V9l7-4 7 4v8" fill="none" stroke="#0f4c5c" stroke-width="2.4"/></svg>Weaverside</a>`;
 const header = (cur) => `<header class="top">
   ${LOGO}
-  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add">Add <span class="nb">an </span>event</a><a href="/for-clubs/">For clubs</a></nav>
+  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add">Add <span class="nb">an </span>event</a><a href="/for-clubs/"><span class="nlg">List your club</span><span class="nsm">Add club</span></a></nav>
 </header>`;
-const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">For clubs</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/19m5hr15CZ/" rel="noopener" style="color:#d8eef1">Follow us on Facebook</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
+const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/19m5hr15CZ/" rel="noopener" style="color:#d8eef1">Follow us on Facebook</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
 const EXTRA_CSS = `
 .vh{background:linear-gradient(var(--sky1),var(--bg));padding:clamp(24px,4vw,48px) max(5vw,16px) 8px}
 .vh h1{margin:0 0 10px}.vh p{max-width:70ch;font-size:17px;line-height:1.6;margin:0 0 10px}
@@ -290,15 +290,15 @@ ${FOOTER}
 
 function forClubsPage() {
   const url = `${SITE}/for-clubs/`;
-  const title = 'For clubs and organisers | Weaverside';
+  const title = 'List your club free | Weaverside';
   const desc = 'List your club or event on Weaverside for free, update your listing, and get help with a club website or social media from Little Lighthouse Digital.';
-  const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'For clubs and organisers', item: url }] }];
+  const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'List your club', item: url }] }];
   return `${head(title, desc, url, ld)}
 ${header(false)}
 <main>
 <div class="vh"><div class="wrap">
-  <p class="crumb"><a href="/">Weaverside</a> › For clubs and organisers</p>
-  <h1>For clubs and organisers</h1>
+  <p class="crumb"><a href="/">Weaverside</a> › List your club</p>
+  <h1>List your club</h1>
   <p>Weaverside is a free what's-on for Northwich and the villages around it: events, regular clubs and groups, and a weekly guide to what's on in town. It's a community project run by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral&amp;utm_campaign=for-clubs">Little Lighthouse Digital</a>, a local web and social media studio. Listing is free and always will be, with no adverts.</p>
 </div></div>
 <section class="band"><div class="wrap">
