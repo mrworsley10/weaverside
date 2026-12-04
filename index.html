@@ -232,7 +232,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <label for="k_wextra">Anything else about when? (optional)</label><input id="k_wextra" placeholder="e.g. 1st Wednesday of the month, not in August">
     <p class="note" id="k_wprev" style="margin:6px 0 0"></p>
     <label for="k_where">Where</label><input id="k_where" placeholder="Venue and street">
-    <label for="k_who">Who it's for</label><input id="k_who" placeholder="e.g. Beginners welcome, ages 8 to 14, £3 a session">
+    <label for="k_who">About it</label><p class="note" style="margin:0 0 6px">What you do, who it's for, cost and anything people should know. A sentence or two is perfect.</p><textarea id="k_who" rows="3" placeholder="e.g. Friendly beginners' netball for ages 8 to 14. Fun games to learn the basics with qualified coaches. £3 a session, first one free."></textarea>
     <label for="k_link">Website or page</label><input id="k_link" type="url" placeholder="https://">
     <label>Type</label><div class="checks" id="k_tags"></div>
     <label for="k_note">Anything else? (optional)</label><textarea id="k_note" rows="3" placeholder="e.g. We've moved, we're closed in August, we'd like a photo on the listing"></textarea>
@@ -842,7 +842,7 @@ $("#clubForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#clubMsg");co
   if(!d.name||!d.who_by||!d.email){m.textContent="Please add the club's name, your name and your email.";return}
   if($("#k_hp").value){m.textContent="Thanks! We'll update the listing soon.";return}
   if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
-  try{await db.collection("pending").add(d);alertOwner((clubOrig?"Club update: ":"New club: ")+d.name,{Type:clubOrig?"Update to an existing club":"New club",Club:d.name,Area:d.area,When:d.when,Where:d.where,"Who it's for":d.who,Link:d.link,Note:d.note,From:d.who_by,Email:d.email});$("#clubForm").reset();wPrev();$("#clubForm").dataset.for="";m.textContent=clubOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your club soon."}
+  try{await db.collection("pending").add(d);alertOwner((clubOrig?"Club update: ":"New club: ")+d.name,{Type:clubOrig?"Update to an existing club":"New club",Club:d.name,Area:d.area,When:d.when,Where:d.where,About:d.who,Link:d.link,Note:d.note,From:d.who_by,Email:d.email});$("#clubForm").reset();wPrev();$("#clubForm").dataset.for="";m.textContent=clubOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your club soon."}
   catch(err){m.textContent="Couldn't send that. Please try again in a moment."}};
 $("#subForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#subMsg");const e=readForm("s_");
   if(!e){m.textContent="Please add a name, at least one date and a venue.";return}
@@ -891,7 +891,7 @@ ${txt?"\nNotice text:\n"+txt.slice(0,8000):"\n(No text, read the poster image.)"
 function renderClubQueue(list){
   const el=$("#cqueue");if(!el)return;
   if(!list.length){el.innerHTML=`<p class="note">Nothing waiting.</p>`;return}
-  const F=[["name","Name"],["area","Area"],["when","When"],["where","Where"],["who","Who it's for"],["link","Link"],["tags","Type"]];
+  const F=[["name","Name"],["area","Area"],["when","When"],["where","Where"],["who","About"],["link","Link"],["tags","Type"]];
   const sv=(o,k)=>k==="tags"?(o.tags||[]).join(", "):k==="when"&&o.when===TBC?"":(o[k]||"");
   el.innerHTML=list.map(x=>{const d=x.data();const c=clubsAll().find(y=>y.name===d.club);
     const rows=F.map(([k,l])=>{const old=c?sv(c,k):"";const nw=sv(d,k);if(k==="tags"&&!nw)return"";const ch=c&&old!==nw;return(!c&&!nw)?"":`<div class="meta"${ch?' style="color:var(--ink);font-weight:600"':""}>${esc(l)}: ${esc(nw||"(blank)")}${ch?` <span class="note">(was: ${esc(old||"blank")})</span>`:""}</div>`}).join("");
