@@ -226,7 +226,11 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
   <form id="clubForm" class="panel">
     <label for="k_name">Club or group name</label><input id="k_name" required>
     <label for="k_area">Area</label><select id="k_area"></select>
-    <label for="k_when">When it meets</label><input id="k_when" placeholder="e.g. Tuesdays 7pm to 9pm, term time">
+    <label>Which days?</label><div class="checks" id="k_days"></div>
+    <div class="grid2"><div><label for="k_start">Starts</label><select id="k_start"></select></div><div><label for="k_end">Finishes</label><select id="k_end"></select></div></div>
+    <label for="k_freq">How often?</label><select id="k_freq"><option value="">Every week</option><option value="term time">Every week in term time</option><option value="fortnightly">Every other week</option><option value="monthly">Once a month</option></select>
+    <label for="k_wextra">Anything else about when? (optional)</label><input id="k_wextra" placeholder="e.g. 1st Wednesday of the month, not in August">
+    <p class="note" id="k_wprev" style="margin:6px 0 0"></p>
     <label for="k_where">Where</label><input id="k_where" placeholder="Venue and street">
     <label for="k_who">Who it's for</label><input id="k_who" placeholder="e.g. Beginners welcome, ages 8 to 14, £3 a session">
     <label for="k_link">Website or page</label><input id="k_link" type="url" placeholder="https://">
@@ -796,24 +800,49 @@ function openClub(name){
   const f=$("#clubForm");if(f.dataset.for===clubOrig&&clubOrig)return;f.reset();f.dataset.for=clubOrig;$("#clubMsg").textContent="";
   $("#clubH").textContent=c?"Update "+c.name:"Add your club";
   $("#clubP").textContent=c?"Help run this club? Check the details below, change anything that's wrong or missing, and send it to us. We'll update the listing, usually within a day.":"Run a club, group or class in or around Northwich? Tell us about it and we'll list it free, usually within a day.";
-  if(c){$("#k_name").value=c.name;$("#k_area").value=c.area;$("#k_when").value=c.when===TBC?"":c.when;$("#k_where").value=c.where;$("#k_who").value=c.who;$("#k_link").value=c.link||""}
+  if(c){$("#k_name").value=c.name;$("#k_area").value=c.area;$("#k_where").value=c.where;$("#k_who").value=c.who;$("#k_link").value=c.link||""}
   for(const i of document.querySelectorAll("input[name=k_tag]"))i.checked=!!(c&&c.tags.includes(i.value));
-  if(!c&&AREAS.includes(preArea))$("#k_area").value=preArea;
+  setWhen(c?c.when:"");if(!c&&AREAS.includes(preArea))$("#k_area").value=preArea;
   const adm=!!(canAdmin&&db);for(const id of ["k_role","k_email"]){$("#"+id).required=!adm;$("#"+id).closest(".grid2").hidden=adm}$("#k_priv").hidden=adm;
   $("#clubSend").textContent=adm?"Save to site":"Send update";if(adm)$("#clubP").textContent="You're signed in as admin, so this saves straight to the site.";
   scrollTo(0,0);
 }
+const DAYN=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+$("#k_days").innerHTML=DAYN.map((d,i)=>`<label><input type="checkbox" name="k_day" value="${i}">${d.slice(0,3)}</label>`).join("");
+$("#k_start").innerHTML=$("#k_end").innerHTML=TIMEOPTS;
+const wT12=v=>{const[h,m]=v.split(":").map(Number);return{n:(h%12||12)+(m?":"+String(m).padStart(2,"0"):""),ap:h<12?"am":"pm"}};
+function tRange(a,b){if(!a)return"";const x=wT12(a);if(!b||b===a)return x.n+x.ap;const y=wT12(b);return x.ap===y.ap?`${x.n}–${y.n}${y.ap}`:`${x.n}${x.ap}–${y.n}${y.ap}`}
+function buildWhen(o){const d=o.days.length===7?"Every day":o.days.join()==="0,1,2,3,4"?"Weekdays":o.days.map(i=>DAYN[i]+"s").join(", ").replace(/, ([^,]*)$/," and $1");
+  let out=[d,tRange(o.start,o.end)].filter(Boolean).join(", ");
+  if(o.freq)out=out?`${out} (${o.freq})`:o.freq[0].toUpperCase()+o.freq.slice(1);
+  if(o.extra)out=out?`${out}, ${o.extra}`:o.extra;return out}
+function to24(n,ap){let[h,m]=n.split(":").map(Number);m=m||0;if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}
+function parseWhen(s){const r={days:[],start:"",end:"",freq:"",extra:""};if(!s||s===TBC)return r;const raw={...r,extra:s};
+  const m=s.match(/^(every day|weekdays|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*(?:(?:\s*,\s*|\s+and\s+|\s*&\s*)(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*)*)(?:,?\s*(\d{1,2}(?::\d\d)?)\s*(am|pm)?(?:\s*(?:–|-|to)\s*(\d{1,2}(?::\d\d)?)\s*(am|pm)))?(?:,?\s*(\d{1,2}(?::\d\d)?)\s*(am|pm))?\s*(?:\((term time|fortnightly|monthly)\))?(?:\s*[,;.]\s*(.+))?$/i);
+  if(!m)return raw;
+  const dw=m[1].toLowerCase();r.days=dw==="every day"?[0,1,2,3,4,5,6]:dw==="weekdays"?[0,1,2,3,4]:[...new Set(dw.match(/mon|tue|wed|thu|fri|sat|sun/g).map(x=>["mon","tue","wed","thu","fri","sat","sun"].indexOf(x)))].sort();
+  if(m[2]){const ea=m[5].toLowerCase();let sa=(m[3]||ea).toLowerCase();r.end=to24(m[4],ea);r.start=to24(m[2],sa);if(!m[3]&&r.start>r.end)r.start=to24(m[2],"am")}
+  else if(m[6]){r.start=to24(m[6],m[7].toLowerCase())}
+  r.freq=(m[8]||"").toLowerCase();r.extra=(m[9]||"").trim();
+  const okT=v=>!v||$("#k_start").querySelector(`option[value="${v}"]`);if(!okT(r.start)||!okT(r.end))return raw;
+  const norm=x=>x.toLowerCase().replace(/\s+to\s+/g,"–").replace(/[-–]/g,"–").replace(/[\s,.;&]|and/g,"");
+  return norm(buildWhen(r))===norm(s)?r:raw}
+const readWhen=()=>({days:[...document.querySelectorAll("input[name=k_day]:checked")].map(i=>+i.value),start:$("#k_start").value,end:$("#k_end").value,freq:$("#k_freq").value,extra:$("#k_wextra").value.trim()});
+const whenStr=()=>buildWhen(readWhen());
+const wPrev=()=>{const w=whenStr();$("#k_wprev").textContent=w?"Shows on the site as: "+w:"Shows on the site as: "+TBC};
+function setWhen(s){const o=parseWhen(s);for(const i of document.querySelectorAll("input[name=k_day]"))i.checked=o.days.includes(+i.value);$("#k_start").value=o.start;$("#k_end").value=o.end;$("#k_freq").value=o.freq;$("#k_wextra").value=o.extra;wPrev()}
+for(const id of ["k_days","k_start","k_end","k_freq","k_wextra"]){$("#"+id).addEventListener("change",wPrev);$("#"+id).addEventListener("input",wPrev)}
 $("#k_area").innerHTML=AREAS.map(a=>`<option>${esc(a)}</option>`).join("");
 $("#k_tags").innerHTML=CTAGS.map(t=>`<label><input type="checkbox" name="k_tag" value="${esc(t)}">${esc(t)}</label>`).join("");
 const kTags=()=>[...document.querySelectorAll("input[name=k_tag]:checked")].map(i=>i.value);
 $("#clubForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#clubMsg");const g=k=>$("#k_"+k).value.trim();
-  const d={kind:"club",club:clubOrig,name:g("name"),area:$("#k_area").value,when:g("when"),where:g("where"),who:g("who"),link:okUrl(g("link")),tags:kTags(),note:g("note"),who_by:g("role"),email:g("email"),sent:new Date().toISOString()};
+  const d={kind:"club",club:clubOrig,name:g("name"),area:$("#k_area").value,when:whenStr(),where:g("where"),who:g("who"),link:okUrl(g("link")),tags:kTags(),note:g("note"),who_by:g("role"),email:g("email"),sent:new Date().toISOString()};
   if(canAdmin&&db){if(!d.name){m.textContent="Needs a name.";return}const c=clubsAll().find(x=>x.name===clubOrig);
     try{await saveClub(c,d);const pid=$("#clubForm").dataset.pending;if(pid){delete $("#clubForm").dataset.pending;try{await db.doc("pending/"+pid).delete()}catch{}}m.textContent="Saved. It's live on the site now (village pages update overnight).";$("#clubForm").dataset.for=""}catch(err){m.textContent="Couldn't save: "+(err&&err.message||"try again")}return}
   if(!d.name||!d.who_by||!d.email){m.textContent="Please add the club's name, your name and your email.";return}
   if($("#k_hp").value){m.textContent="Thanks! We'll update the listing soon.";return}
   if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
-  try{await db.collection("pending").add(d);alertOwner((clubOrig?"Club update: ":"New club: ")+d.name,{Type:clubOrig?"Update to an existing club":"New club",Club:d.name,Area:d.area,When:d.when,Where:d.where,"Who it's for":d.who,Link:d.link,Note:d.note,From:d.who_by,Email:d.email});$("#clubForm").reset();$("#clubForm").dataset.for="";m.textContent=clubOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your club soon."}
+  try{await db.collection("pending").add(d);alertOwner((clubOrig?"Club update: ":"New club: ")+d.name,{Type:clubOrig?"Update to an existing club":"New club",Club:d.name,Area:d.area,When:d.when,Where:d.where,"Who it's for":d.who,Link:d.link,Note:d.note,From:d.who_by,Email:d.email});$("#clubForm").reset();wPrev();$("#clubForm").dataset.for="";m.textContent=clubOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your club soon."}
   catch(err){m.textContent="Couldn't send that. Please try again in a moment."}};
 $("#subForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#subMsg");const e=readForm("s_");
   if(!e){m.textContent="Please add a name, at least one date and a venue.";return}
@@ -872,7 +901,7 @@ function renderClubQueue(list){
   for(const b of el.querySelectorAll("[data-capp]"))b.onclick=async()=>{b.disabled=true;const d=get(b.dataset.capp);const c=clubsAll().find(y=>y.name===d.club);
     try{await saveClub(c,d);await db.doc("pending/"+b.dataset.capp).delete()}catch(err){b.disabled=false;b.textContent="Couldn't save, try again"}};
   for(const b of el.querySelectorAll("[data-cedq]"))b.onclick=async()=>{const d=get(b.dataset.cedq);const id=b.dataset.cedq;
-    location.hash="#club:"+encodeURIComponent(d.club||"");setTimeout(()=>{$("#k_name").value=d.name||"";$("#k_area").value=d.area;$("#k_when").value=d.when||"";$("#k_where").value=d.where||"";$("#k_who").value=d.who||"";$("#k_link").value=d.link||"";
+    location.hash="#club:"+encodeURIComponent(d.club||"");setTimeout(()=>{$("#k_name").value=d.name||"";$("#k_area").value=d.area;setWhen(d.when||"");$("#k_where").value=d.where||"";$("#k_who").value=d.who||"";$("#k_link").value=d.link||"";
       if(d.tags&&d.tags.length)for(const i of document.querySelectorAll("input[name=k_tag]"))i.checked=d.tags.includes(i.value);$("#clubMsg").textContent="Editing a submission: Save to site will also clear it from the queue.";$("#clubForm").dataset.pending=id},50)};
   for(const b of el.querySelectorAll("[data-cdone]"))b.onclick=async()=>{b.disabled=true;try{await db.doc("pending/"+b.dataset.cdone).delete()}catch{b.disabled=false}};
 }
