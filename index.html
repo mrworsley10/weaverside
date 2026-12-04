@@ -111,7 +111,7 @@ footer{background:var(--river);color:#d8eef1;padding:24px max(5vw,16px);font-siz
 @media(max-width:600px){
 .top{padding:8px 16px;gap:2px 12px}.logo{font-size:21px}.logo svg{width:26px;height:26px}
 nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar-width:none}nav a{flex:none;padding:7px 9px;font-size:14px;white-space:nowrap}
-@media(max-width:440px){nav{margin:0 -8px}nav a{padding:7px 8px}}
+@media(max-width:440px){nav{margin:0 -8px}.nb{display:none}nav a{padding:7px 6px;font-size:13.5px}}
 .scene{height:auto;display:flex;flex-direction:column}
 .scene .t{position:static;order:-1;max-width:none;padding:18px 16px 0}
 .scene h1{font-size:clamp(26px,8vw,32px)}
@@ -155,7 +155,8 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <a href="#whats-on" data-v="whats-on">What's on</a>
     <a href="#clubs" data-v="clubs">Clubs</a>
     <a href="/villages/">Villages</a>
-    <a href="#add" data-v="add">Add an event</a>
+    <a href="#add" data-v="add">Add <span class="nb">an </span>event</a>
+    <a href="/for-clubs/">For clubs</a>
   </nav>
 </header>
 
@@ -661,7 +662,7 @@ function renderClubs(){
   const ALL=clubsAll();const list=ALL.filter(c=>(!a||c.area===a)&&[...cTag].every(t=>c.tags.includes(t))&&(!cq||(c.name+" "+c.where+" "+c.who+" "+c.when).toLowerCase().includes(cq)));
   $("#cCount").textContent=list.length+" of "+ALL.length+" clubs. Details gathered December 2026, so check with the club before you go.";
   $("#clubs").innerHTML=list.map(c=>{const link=okUrl(c.link);return`<article class="ev club${phId(keyC(c))?" hasph":""}">${art(c.tags,keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when===TBC?" tbc":""}">${ico("i-clock")}<span>${esc(c.when)}</span></div><div class="ven">${ico("i-pin")}<span>${placeH(c.where,c.area)}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${link?`<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>`:""}<p class="claim"><a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a></p>${canAdmin?`<div class="adm"><button type="button" data-cedit="${esc(c.name)}">Edit club</button><button type="button" data-chide="${esc(c.name)}">Hide club</button></div>`:""}${admBtns(keyC(c))}</div></article>`}).join("")
-   +`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>Run a club?</h3><p>Get it listed free and keep your own page up to date.</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="#club">Add your club</a></article>`;
+   +`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>Run a club?</h3><p>Get it listed free and keep your own page up to date.</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="#club">Add your club</a><p style="margin:12px 0 0">No website yet? <a href="/for-clubs/">Club websites from £199</a>.</p></article>`;
   for(const b of document.querySelectorAll("[data-cedit]"))b.onclick=()=>{location.hash="#club:"+encodeURIComponent(b.dataset.cedit)};
   for(const b of document.querySelectorAll("[data-chide]"))b.onclick=async()=>{const c=clubsAll().find(x=>x.name===b.dataset.chide);if(!c||!db||!canAdmin)return;if(!confirmHide(b))return;
     b.disabled=true;try{if(c._base)await db.doc("clubs/"+clubDocId(c,c.name)).set({base:c._base,hidden:true,updated:new Date().toISOString()});else await db.doc("clubs/"+c._id).delete()}catch{b.disabled=false}};
@@ -851,7 +852,7 @@ $("#clubForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#clubMsg");co
   if(pf){if(!$("#k_consent").checked){m.textContent="Please tick the box to confirm you can share the photo.";return}
     if(!(await isLandscape(pf))){m.textContent="That photo is portrait. Please choose a landscape one, or leave the photo out.";return}
     m.textContent="Sending…";try{d.photo=await WS.uploadPending(await shrink(pf))}catch(er){m.textContent=er&&er.code==="too_large"?"That photo is too big. Try a smaller one, or leave it out.":"The photo didn't upload. Try again, or send without it.";return}}
-  try{await db.collection("pending").add(d);alertOwner((clubOrig?"Club update: ":"New club: ")+d.name,{Type:clubOrig?"Update to an existing club":"New club",Club:d.name,Area:d.area,When:d.when,Where:d.where,About:d.who,Link:d.link,Note:d.note,Photo:d.photo?"Yes, check it in admin":"No",From:d.who_by,Email:d.email});$("#clubForm").reset();wPrev();$("#k_consentL").hidden=true;$("#clubForm").dataset.for="";m.textContent=clubOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your club soon."}
+  try{await db.collection("pending").add(d);alertOwner((clubOrig?"Club update: ":"New club: ")+d.name,{Type:clubOrig?"Update to an existing club":"New club",Club:d.name,Area:d.area,When:d.when,Where:d.where,About:d.who,Link:d.link,Note:d.note,Photo:d.photo?"Yes, check it in admin":"No",From:d.who_by,Email:d.email});$("#clubForm").reset();wPrev();$("#k_consentL").hidden=true;$("#clubForm").dataset.for="";m.innerHTML=(clubOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your club soon.")+(d.link?"":` No website yet? <a href="/for-clubs/">Club websites from £199</a>.`)}
   catch(err){m.textContent="Couldn't send that. Please try again in a moment."}};
 $("#subForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#subMsg");const e=readForm("s_");
   if(!e){m.textContent="Please add a name, at least one date and a venue.";return}

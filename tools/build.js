@@ -88,7 +88,7 @@ const upcoming = (e) => (e.run ? e.run[1] >= todayIso : (e.dates || []).some((d)
 const LOGO = `<a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M4 19c4-3 8 3 12 0s8 3 12 0v6H4z" fill="#2b8496"/><path d="M9 17V9l7-4 7 4v8" fill="none" stroke="#0f4c5c" stroke-width="2.4"/></svg>Weaverside</a>`;
 const header = (cur) => `<header class="top">
   ${LOGO}
-  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add">Add an event</a></nav>
+  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add">Add <span class="nb">an </span>event</a><a href="/for-clubs/">For clubs</a></nav>
 </header>`;
 const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">For clubs</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/19m5hr15CZ/" rel="noopener" style="color:#d8eef1">Follow us on Facebook</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
 const EXTRA_CSS = `
@@ -322,7 +322,11 @@ ${header(false)}
     <li>Easy for your committee to keep up to date</li>
     <li>Help getting started with Facebook and Instagram, or keeping them going</li>
   </ul>
-  <p>Our work includes this website and the social media for <a href="https://thedoodleknot.co.uk">The Doodle Knot</a>, a dog grooming boutique on Witton Street. Ask about our rates for local clubs and community groups.</p>
+  <div class="grid2" style="margin:14px 0">
+    <div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px"><b style="font-size:18px">Club website from £199</b><p style="margin:6px 0 0">One-off price for up to 3 pages: who you are, when and where you meet, and how to join. Looks great on phones. No hosting fees and no tie-ins: it lives on your own Google account, so it's yours to keep. Bigger sites with a contact form and photo gallery from £349.</p></div>
+    <div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px"><b style="font-size:18px">Social media from £149 a month</b><p style="margin:6px 0 0">Posts and reels made for you and posted at the best times. You approve each one with a tap.</p></div>
+  </div>
+  <p>Our work includes this website and the social media for <a href="https://thedoodleknot.co.uk">The Doodle Knot</a>, a dog grooming boutique on Witton Street.</p>
   <p style="margin-top:14px"><a class="btn" style="display:inline-block;text-decoration:none;margin:0 8px 8px 0" href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral&amp;utm_campaign=for-clubs">Talk to Little Lighthouse Digital</a> <a class="btn alt" style="display:inline-block;text-decoration:none;margin:0 8px 8px 0" href="/#contact">Send us a message</a></p>
 </div></section>
 </main>
