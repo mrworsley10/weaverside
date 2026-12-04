@@ -56,3 +56,8 @@ create policy "ws photos admins add" on storage.objects for insert to authentica
 drop policy if exists "ws photos admins remove" on storage.objects;
 create policy "ws photos admins remove" on storage.objects for delete to authenticated
   using (bucket_id = 'ws-photos' and public.ws_is_admin());
+
+-- 4. Photos sent with a club submission: anyone may add to pending/ (5 MB, images only). Admins move or delete them.
+drop policy if exists "ws photos public pending" on storage.objects;
+create policy "ws photos public pending" on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'ws-photos' and name like 'pending/%');
