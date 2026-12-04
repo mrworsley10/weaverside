@@ -21,7 +21,8 @@ async function isAdmin(){
   return (adminCache = !error && data === true);
 }
 if (sb) sb.auth.onAuthStateChange((ev) => {
-  if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') { adminCache = null; if (location.hash !== '#admin' && ev === 'SIGNED_IN') location.hash = '#admin'; }
+  // Supabase also fires SIGNED_IN when you return to the tab, so never navigate here: it threw away half-filled forms.
+  if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') adminCache = null;
 });
 
 /* ---------- db: a tiny document store on one table, ws_docs(collection, id, data) ---------- */
