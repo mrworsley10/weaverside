@@ -90,7 +90,7 @@ const header = (cur) => `<header class="top">
   ${LOGO}
   <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add">Add an event</a></nav>
 </header>`;
-const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/19m5hr15CZ/" rel="noopener" style="color:#d8eef1">Follow us on Facebook</a><br><small>Website by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
+const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">For clubs</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/19m5hr15CZ/" rel="noopener" style="color:#d8eef1">Follow us on Facebook</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
 const EXTRA_CSS = `
 .vh{background:linear-gradient(var(--sky1),var(--bg));padding:clamp(24px,4vw,48px) max(5vw,16px) 8px}
 .vh h1{margin:0 0 10px}.vh p{max-width:70ch;font-size:17px;line-height:1.6;margin:0 0 10px}
@@ -288,8 +288,51 @@ ${FOOTER}
 `;
 }
 
+function forClubsPage() {
+  const url = `${SITE}/for-clubs/`;
+  const title = 'For clubs and organisers | Weaverside';
+  const desc = 'List your club or event on Weaverside for free, update your listing, and get help with a club website or social media from Little Lighthouse Digital.';
+  const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'For clubs and organisers', item: url }] }];
+  return `${head(title, desc, url, ld)}
+${header(false)}
+<main>
+<div class="vh"><div class="wrap">
+  <p class="crumb"><a href="/">Weaverside</a> › For clubs and organisers</p>
+  <h1>For clubs and organisers</h1>
+  <p>Weaverside is a free what's-on for Northwich and the villages around it: events, regular clubs and groups, and a weekly guide to what's on in town. It's a community project run by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral&amp;utm_campaign=for-clubs">Little Lighthouse Digital</a>, a local web and social media studio. Listing is free and always will be, with no adverts.</p>
+</div></div>
+<section class="band"><div class="wrap">
+  <h2>Get your club listed, free</h2>
+  <p><b>Already on Weaverside?</b> Find your club on the <a href="/#clubs">Clubs</a> page and tap <b>Run this club? Claim this listing</b>. Check the details, change anything that's wrong and send it to us. We'll update it, usually within a day.</p>
+  <p><b>Not listed yet?</b> <a href="/#club">Add your club</a>. Tell us when you meet, where, who it's for and a link to your website or Facebook page.</p>
+  <p><b>Running an event?</b> Open days, fundraisers, concerts, fairs and shows can all go on What's on. <a href="/#add">Add an event</a>: it's free, and it also appears on your village's page and, for town-centre events, on <a href="/northwich-this-weekend/">Northwich this weekend</a>.</p>
+  <h3 class="mh">Tips for a great listing</h3>
+  <ul>
+    <li>Give the day and time you meet (e.g. "Tuesdays 7pm to 9pm, term time"). Listings that say "Times to add" get far less interest.</li>
+    <li>Say who it's for in plain words: ages, abilities, whether beginners are welcome, and the cost.</li>
+    <li>Add a link people can use to get in touch, even if it's just your Facebook page.</li>
+    <li>Got a good photo? <a href="/#contact">Send us a message</a> and we'll add it to your listing.</li>
+  </ul>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>Need a website or help with social media?</h2>
+  <p>Lots of local clubs rely on a Facebook page that only members can find, or a website nobody has updated in years. <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral&amp;utm_campaign=for-clubs">Little Lighthouse Digital</a>, the team behind Weaverside, builds simple, good-looking websites for local clubs, groups and small businesses, and helps with social media: setting it up, planning posts and keeping it going.</p>
+  <ul>
+    <li>A clear, mobile-friendly website people can actually find on Google</li>
+    <li>Easy for your committee to keep up to date</li>
+    <li>Help getting started with Facebook and Instagram, or keeping them going</li>
+  </ul>
+  <p>This website is an example of our work. Ask about our rates for local clubs and community groups.</p>
+  <p style="margin-top:14px"><a class="btn" style="display:inline-block;text-decoration:none;margin:0 8px 8px 0" href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral&amp;utm_campaign=for-clubs">Talk to Little Lighthouse Digital</a> <a class="btn alt" style="display:inline-block;text-decoration:none;margin:0 8px 8px 0" href="/#contact">Send us a message</a></p>
+</div></section>
+</main>
+${FOOTER}
+</body></html>
+`;
+}
+
 function sitemap() {
-  const urls = [SITE + '/', SITE + '/northwich-this-weekend/', SITE + '/villages/', SITE + '/christmas/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
+  const urls = [SITE + '/', SITE + '/northwich-this-weekend/', SITE + '/villages/', SITE + '/christmas/', SITE + '/for-clubs/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u, i) => `  <url><loc>${u}</loc><changefreq>daily</changefreq></url>`).join('\n')}
@@ -359,6 +402,8 @@ async function pullRemote() {
   fs.writeFileSync(path.join(ROOT, 'northwich-this-weekend', 'index.html'), weekendPage());
   fs.mkdirSync(path.join(ROOT, 'christmas'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'christmas', 'index.html'), christmasPage());
+  fs.mkdirSync(path.join(ROOT, 'for-clubs'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'for-clubs', 'index.html'), forClubsPage());
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap());
   console.log('built /villages/, /christmas/, /northwich-this-weekend/ and sitemap.xml');
 })().catch((err) => { console.error(err); process.exit(1); });
