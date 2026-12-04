@@ -228,7 +228,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <label for="k_area">Area</label><select id="k_area"></select>
     <label>Which days?</label><div class="checks" id="k_days"></div>
     <div class="grid2"><div><label for="k_start">Starts</label><select id="k_start"></select></div><div><label for="k_end">Finishes</label><select id="k_end"></select></div></div>
-    <label for="k_freq">How often?</label><select id="k_freq"><option value="">Every week</option><option value="term time">Every week in term time</option><option value="fortnightly">Every other week</option><option value="monthly">Once a month</option></select>
+    <label for="k_freq">How often?</label><select id="k_freq"><option value="">Every week</option><option value="term time">Every week in term time</option><option value="fortnightly">Every other week</option><option value="monthly">Once a month</option><option value="school holidays">School holidays only</option><option value="summer only">Summer only</option><option value="winter only">Winter only</option><option value="dates vary">Dates vary</option></select>
     <label for="k_wextra">Anything else about when? (optional)</label><input id="k_wextra" placeholder="e.g. 1st Wednesday of the month, not in August">
     <p class="note" id="k_wprev" style="margin:6px 0 0"></p>
     <label for="k_where">Where</label><input id="k_where" placeholder="Venue and street">
@@ -820,7 +820,7 @@ function buildWhen(o){const d=o.days.length===7?"Every day":o.days.join()==="0,1
   if(o.extra)out=out?`${out}, ${o.extra}`:o.extra;return out}
 function to24(n,ap){let[h,m]=n.split(":").map(Number);m=m||0;if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}
 function parseWhen(s){const r={days:[],start:"",end:"",freq:"",extra:""};if(!s||s===TBC)return r;const raw={...r,extra:s};
-  const m=s.match(/^(every day|weekdays|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*(?:(?:\s*,\s*|\s+and\s+|\s*&\s*)(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*)*)(?:,?\s*(\d{1,2}(?::\d\d)?)\s*(am|pm)?(?:\s*(?:–|-|to)\s*(\d{1,2}(?::\d\d)?)\s*(am|pm)))?(?:,?\s*(\d{1,2}(?::\d\d)?)\s*(am|pm))?\s*(?:\((term time|fortnightly|monthly)\))?(?:\s*[,;.]\s*(.+))?$/i);
+  const m=s.match(/^(every day|weekdays|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*(?:(?:\s*,\s*|\s+and\s+|\s*&\s*)(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*)*)(?:,?\s*(\d{1,2}(?::\d\d)?)\s*(am|pm)?(?:\s*(?:–|-|to)\s*(\d{1,2}(?::\d\d)?)\s*(am|pm)))?(?:,?\s*(\d{1,2}(?::\d\d)?)\s*(am|pm))?\s*(?:\((term time|fortnightly|monthly|school holidays|summer only|winter only|dates vary)\))?(?:\s*[,;.]\s*(.+))?$/i);
   if(!m)return raw;
   const dw=m[1].toLowerCase();r.days=dw==="every day"?[0,1,2,3,4,5,6]:dw==="weekdays"?[0,1,2,3,4]:[...new Set(dw.match(/mon|tue|wed|thu|fri|sat|sun/g).map(x=>["mon","tue","wed","thu","fri","sat","sun"].indexOf(x)))].sort();
   if(m[2]){const ea=m[5].toLowerCase();let sa=(m[3]||ea).toLowerCase();r.end=to24(m[4],ea);r.start=to24(m[2],sa);if(!m[3]&&r.start>r.end)r.start=to24(m[2],"am")}
