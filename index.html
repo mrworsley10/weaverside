@@ -773,8 +773,8 @@ for(const k of ["title","venue","time","dpick","runEnd","area"]){const i=$("#s_"
 for(const i of document.querySelectorAll('input[type=date],input[type=time]'))i.addEventListener("click",()=>{try{i.showPicker()}catch{}});
 $("#dClear").onclick=()=>{clearForm("d_",$("#draft"));$("#draftNote").textContent="Fill in by hand, or use the importer."};
 
-// Email alert to the owner for each submission (FormSubmit; the first one sends an activation email)
-const ALERT="https://formsubmit.co/ajax/11178c0a15efdc0717535425d2691d0b";
+// Email alert to weaversideuk@gmail.com for each submission (FormSubmit; the first one sends an activation email, then swap in the alias it gives)
+const ALERT="https://formsubmit.co/ajax/weaversideuk@gmail.com";
 function alertOwner(subject,obj){try{const body={_subject:subject,_template:"table",_captcha:"false"};for(const[k,v]of Object.entries(obj))if(v!=null&&v!==""&&!k.startsWith("_"))body[k]=Array.isArray(v)?v.join(", "):String(v);body["Check it"]="https://weaverside.co.uk/#admin";
   fetch(ALERT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)}).catch(()=>{})}catch{}}
 function openContact(kind){const fix=kind==="correction";$("#ctH").textContent=fix?"Spotted a mistake?":"Get in touch";

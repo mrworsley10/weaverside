@@ -322,7 +322,7 @@ ${header(false)}
     <li>Easy for your committee to keep up to date</li>
     <li>Help getting started with Facebook and Instagram, or keeping them going</li>
   </ul>
-  <p>This website is an example of our work. Ask about our rates for local clubs and community groups.</p>
+  <p>Our work includes this website and the social media for <a href="https://thedoodleknot.co.uk">The Doodle Knot</a>, a dog grooming boutique on Witton Street. Ask about our rates for local clubs and community groups.</p>
   <p style="margin-top:14px"><a class="btn" style="display:inline-block;text-decoration:none;margin:0 8px 8px 0" href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral&amp;utm_campaign=for-clubs">Talk to Little Lighthouse Digital</a> <a class="btn alt" style="display:inline-block;text-decoration:none;margin:0 8px 8px 0" href="/#contact">Send us a message</a></p>
 </div></section>
 </main>
