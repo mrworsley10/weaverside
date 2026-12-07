@@ -249,7 +249,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 
 <section id="v-businesses" hidden><div class="band"><div class="wrap">
   <div class="row" style="justify-content:space-between;align-items:center;gap:8px 16px"><h2 style="margin:0">Local businesses</h2><a class="btn alt" style="text-decoration:none" href="#business">Run a business? List it free</a></div>
-  <p>Independent shops, cafés, trades and services across Northwich and the villages. Shop local, and keep it local.</p>
+  <p>Independent, locally run shops, cafés, trades and services across Northwich and the villages. No national chains, just local businesses. Shop local, and keep it local.</p>
   <div class="tradebar"><button class="chip" id="bTrades" aria-pressed="false">Find a tradesperson</button><button class="chip" id="bShops" aria-pressed="false">Shops, food and services</button></div>
   <div class="row" style="margin-bottom:8px"><select id="bArea" aria-label="Area" style="flex:1 1 180px;width:auto"></select><select id="bCat" aria-label="Type of business" style="flex:1 1 180px;width:auto"></select><input id="bQ" type="search" placeholder="Search businesses" aria-label="Search businesses" style="flex:1 1 180px;width:auto"></div>
   <p class="note" id="bCount"></p>
@@ -259,7 +259,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 
 <section id="v-business" hidden><div class="band"><div class="wrap" style="max-width:720px">
   <h2 id="bizH">List your business</h2>
-  <p id="bizP">Run an independent business in or around Northwich? Tell us about it and we'll list it free, usually within a day.</p>
+  <p id="bizP">Run an independent business in or around Northwich? Tell us about it and we'll list it free, usually within a day. We list independent, locally run businesses only: no national chains or franchises.</p>
   <form id="bizForm" class="panel">
     <label for="b_name">Business name</label><input id="b_name" required>
     <div class="grid2"><div><label for="b_area">Area</label><select id="b_area"></select></div><div><label for="b_cat">Type of business</label><select id="b_cat"></select></div></div>
@@ -962,7 +962,7 @@ function openBiz(name){
   const b=bizAll().find(x=>x.name===name);bizOrig=b?b.name:"";
   const f=$("#bizForm");if(f.dataset.for===bizOrig&&bizOrig)return;f.reset();f.dataset.for=bizOrig;$("#bizMsg").textContent="";
   $("#bizH").textContent=b?"Update "+b.name:"List your business";
-  $("#bizP").textContent=b?"Is this your business? Check the details, change anything that's wrong or missing, and send it to us. We'll update it, usually within a day.":"Run an independent business in or around Northwich? Tell us about it and we'll list it free, usually within a day.";
+  $("#bizP").textContent=b?"Is this your business? Check the details, change anything that's wrong or missing, and send it to us. We'll update it, usually within a day.":"Run an independent business in or around Northwich? Tell us about it and we'll list it free, usually within a day. We list independent, locally run businesses only: no national chains or franchises.";
   if(b){$("#b_name").value=b.name;$("#b_area").value=b.area;$("#b_cat").value=b.cat;$("#b_where").value=b.where||"";$("#b_about").value=b.about||"";$("#b_hours").value=b.hours||"";$("#b_phone").value=b.phone||"";$("#b_link").value=b.link||""}
   if(!b&&AREAS.includes(preArea))$("#b_area").value=preArea;
   if(preTrade){$("#b_cat").value="Trades";$("#bizH").textContent="List your trade"}
