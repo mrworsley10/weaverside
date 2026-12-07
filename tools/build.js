@@ -86,7 +86,7 @@ function eventLd(e, url) {
 }
 
 const upcoming = (e) => (e.run ? e.run[1] >= todayIso : (e.dates || []).some((d) => d >= todayIso));
-const BCATS = [['Food & drink', 'i-food', '#c2410c', 'Food & drink'], ['Shops', 'i-market', '#a8701a', 'Shop'], ['Makers & crafts', 'i-theatre', '#8a2f5f', 'Makers'], ['Hair & beauty', 'i-star', '#b03a6f', 'Beauty'], ['Health & fitness', 'i-sport', '#4f7a30', 'Health'], ['Kids & family', 'i-kids', '#b4541a', 'Family'], ['Pets', 'i-family', '#2b8496', 'Pets'], ['Motoring', 'i-pin', '#44546a', 'Motoring'], ['Weddings & events', 'i-music', '#9a5b13', 'Events'], ['Places to stay', 'i-star', '#1f6f80', 'Stay'], ['Leisure & days out', 'i-outdoor', '#4f8a3c', 'Days out'], ['Professional services', 'i-book', '#3d5a80', 'Services'], ['Trades', 'i-tag', '#2f4858', 'Trades']];
+const BCATS = [['Food & drink', 'i-food', '#c2410c', 'Food & drink'], ['Hair & beauty', 'i-star', '#b03a6f', 'Beauty'], ['Health & fitness', 'i-sport', '#4f7a30', 'Health'], ['Kids & family', 'i-kids', '#b4541a', 'Family'], ['Leisure & days out', 'i-outdoor', '#4f8a3c', 'Days out'], ['Makers & crafts', 'i-theatre', '#8a2f5f', 'Makers'], ['Motoring', 'i-pin', '#44546a', 'Motoring'], ['Pets', 'i-family', '#2b8496', 'Pets'], ['Places to stay', 'i-star', '#1f6f80', 'Stay'], ['Professional services', 'i-book', '#3d5a80', 'Services'], ['Shops', 'i-market', '#a8701a', 'Shop'], ['Trades', 'i-tag', '#2f4858', 'Trades'], ['Weddings & events', 'i-music', '#9a5b13', 'Events']];
 function bizCard(b) {
   const c = BCATS.find((x) => x[0] === b.cat) || ['', 'i-star', '#0f4c5c', 'Local'];
   const link = okUrl(b.link); const u = '/#business:' + encodeURIComponent(b.name);
