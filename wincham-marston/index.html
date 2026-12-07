@@ -65,7 +65,7 @@ select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .xmas{margin:0 0 14px}.xmas a{display:inline-block;padding:10px 14px;border-radius:12px;background:#8a2f5f;color:#fff;font-weight:700;text-decoration:none}.xmas a::after{content:" →"}.xmas.wk{margin-bottom:8px}.xmas.wk a{background:#0f4c5c}
 .ven svg{width:16px;height:16px;flex:none;margin-top:3px}
 .club .art{min-height:100%}
-.claim{margin:6px 0 0;font-size:14px}.claim a{color:var(--soft)}.byc{color:#1d7a4f;font-weight:700}[data-theme=dark] .byc{color:#7fd1a8}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .byc{color:#7fd1a8}}
+.claim{margin:6px 0 0;font-size:14px}.claim a{color:var(--soft)}.addc{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}.addc b{font-size:19px}.addc .btn{align-self:flex-start;margin-top:auto}.byc{color:#1d7a4f;font-weight:700}[data-theme=dark] .byc{color:#7fd1a8}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .byc{color:#7fd1a8}}
 .ev.hasph{grid-template-columns:260px minmax(0,1fr)}
 .art.ph{background:var(--c) center/cover no-repeat;justify-content:flex-end;align-items:flex-start;padding:8px;align-self:start;aspect-ratio:3/2;margin:12px 0 12px 12px;border-radius:10px}
 .art.ph::after{display:none}
@@ -112,7 +112,7 @@ footer{background:var(--river);color:#d8eef1;padding:24px max(5vw,16px);font-siz
 @media(max-width:600px){
 .top{padding:8px 16px;gap:2px 12px}.logo{font-size:21px}.logo svg{width:26px;height:26px}
 nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar-width:none}nav a{flex:none;padding:7px 9px;font-size:14px;white-space:nowrap}
-@media(max-width:440px){nav{margin:0 -8px}.nb{display:none}.nlg{display:none}.nsm{display:inline}nav a{padding:7px 6px;font-size:13.5px}}
+@media(max-width:440px){nav{margin:0 -8px}.nb{display:none}.nlg{display:none}.nsm{display:inline}nav a{padding:7px 4px;font-size:13px}}@media(max-width:370px){nav a{padding:7px 3px;font-size:12px}}
 .scene{height:auto;display:flex;flex-direction:column}
 .scene .t{position:static;order:-1;max-width:none;padding:18px 16px 0}
 .scene h1{font-size:clamp(26px,8vw,32px)}
@@ -158,7 +158,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 </defs></svg>
 <header class="top">
   <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M4 19c4-3 8 3 12 0s8 3 12 0v6H4z" fill="#2b8496"/><path d="M9 17V9l7-4 7 4v8" fill="none" stroke="#0f4c5c" stroke-width="2.4"/></svg>Weaverside</a>
-  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/villages/">Villages</a><a href="/#add">Add <span class="nb">an </span>event</a><a href="/for-clubs/"><span class="nlg">List your club</span><span class="nsm">Add club</span></a></nav>
+  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/#businesses"><span class="nlg">Local businesses</span><span class="nsm">Businesses</span></a><a href="/villages/">Villages</a><a href="/#add-yours">Add yours</a></nav>
 </header>
 <main>
 <div class="vh"><div class="wrap">
@@ -193,8 +193,13 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 <article class="ev club"><div class="art" style="--c:#7a4e3a"><svg aria-hidden="true"><use href="#i-chat"/></svg><small>Social</small></div><div class="bd"><h3>Wincham Community Centre groups</h3><div class="when"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Regular clubs and groups (check with the centre)</span></div><div class="ven"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Church Street, Wincham · Wincham &amp; Marston</span></div><p style="margin:6px 0">All ages</p><div class="tags"><span class="tag">Social</span></div><p style="margin:8px 0 0"><a href="https://sites.google.com/view/newwinchamcommunitycentre" target="_blank" rel="noopener">Find out more</a></p><p class="claim"><a href="/#club:Wincham%20Community%20Centre%20groups">Run this club? Claim this listing</a></p></div></article>
 <article class="ev club"><div class="art" style="--c:#1f6f80"><svg aria-hidden="true"><use href="#i-sport"/></svg><small>Sport</small></div><div class="bd"><h3>Wincham Indoor Bowling Club</h3><div class="when"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Thursdays 6:45 to 8:45pm, October to March</span></div><div class="ven"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Wincham Community Centre, Church Street · Wincham &amp; Marston</span></div><p style="margin:6px 0">Indoor bowls for all; contact Barbara on 07596 037884</p><div class="tags"><span class="tag">Sport</span><span class="tag">Social</span></div><p style="margin:8px 0 0"><a href="https://sites.google.com/view/newwinchamcommunitycentre/latest-news" target="_blank" rel="noopener">Find out more</a></p><p class="claim"><a href="/#club:Wincham%20Indoor%20Bowling%20Club">Run this club? Claim this listing</a></p></div></article></div>
   <p style="margin-top:14px">Run a club in Wincham &amp; Marston? <a href="/#club:area=Wincham%20%26%20Marston">Get it listed free</a>.</p>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>Local businesses in Wincham &amp; Marston</h2>
+  <p class="empty">No local businesses listed in Wincham &amp; Marston yet.</p>
+  <p style="margin-top:14px">Run an independent business in Wincham &amp; Marston? <a href="/#business:area=Wincham%20%26%20Marston">List it free</a> · <a href="/local-businesses/">All local businesses</a></p>
   <p class="nearby"><b>Other villages:</b> <a href="/davenham/">Davenham</a> · <a href="/northwich-town-centre/">Northwich town centre</a> · <a href="/hartford/">Hartford</a> · <a href="/weaverham/">Weaverham</a> · <a href="/barnton/">Barnton</a> · <a href="/acton-bridge/">Acton Bridge</a> · <a href="/cuddington-sandiway/">Cuddington &amp; Sandiway</a> · <a href="/rudheath/">Rudheath</a> · <a href="/winnington/">Winnington</a> · <a href="/anderton/">Anderton</a> · <a href="/lostock-gralam/">Lostock Gralam</a> · <a href="/great-budworth-comberbach/">Great Budworth &amp; Comberbach</a> · <a href="/pickmere/">Pickmere</a> · <a href="/lower-peover/">Lower Peover</a> · <a href="/moulton/">Moulton</a> · <a href="/whitegate/">Whitegate</a> · <a href="/kingsley-crowton/">Kingsley &amp; Crowton</a> · <a href="/delamere/">Delamere</a> · <a href="/arley/">Arley</a></p>
 </div></section>
 </main>
-<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/g/1Mg6BNxGvW/" rel="noopener" style="color:#d8eef1">Join our Facebook group</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>
+<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="/local-businesses/" style="color:#d8eef1">Local businesses</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/g/1Mg6BNxGvW/" rel="noopener" style="color:#d8eef1">Join our Facebook group</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>
 </body></html>

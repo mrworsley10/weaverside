@@ -17,9 +17,10 @@ const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const dataStart = src.indexOf('const AREAS=');
 const dataEnd = src.indexOf('const $=');
 const ctx = {};
-vm.runInNewContext(src.slice(dataStart, dataEnd) + ';this.AREAS=AREAS;this.SEED=SEED;this.CLUBS=CLUBS;this.TBC=TBC;this.NOPAGE=NOPAGE;', ctx);
+vm.runInNewContext(src.slice(dataStart, dataEnd) + ';this.AREAS=AREAS;this.SEED=SEED;this.CLUBS=CLUBS;this.BIZ=BIZ;this.TBC=TBC;this.NOPAGE=NOPAGE;', ctx);
 const { AREAS, SEED, TBC, NOPAGE } = ctx;
 let CLUBS = ctx.CLUBS.slice(); // + edits, new and hidden clubs from Supabase with --remote
+let BIZ = ctx.BIZ.slice();     // + local businesses from Supabase (collection biz) with --remote
 const cfg = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8'), { window: cfg });
 const SB = cfg.WEAVERSIDE_CONFIG;
 let EVENTS = SEED.slice(); // + published events from Supabase with --remote
@@ -85,12 +86,25 @@ function eventLd(e, url) {
 }
 
 const upcoming = (e) => (e.run ? e.run[1] >= todayIso : (e.dates || []).some((d) => d >= todayIso));
+const BCATS = [['Food & drink', 'i-food', '#c2410c', 'Food & drink'], ['Shops', 'i-market', '#a8701a', 'Shop'], ['Hair & beauty', 'i-star', '#8a2f5f', 'Beauty'], ['Health & wellbeing', 'i-walk', '#4f7a30', 'Wellbeing'], ['Pets', 'i-family', '#2b8496', 'Pets'], ['Kids & family', 'i-kids', '#b4541a', 'Family'], ['Home & trades', 'i-tag', '#3d5a80', 'Trades'], ['Services', 'i-chat', '#7a4e3a', 'Services'], ['Leisure & days out', 'i-outdoor', '#4f8a3c', 'Days out']];
+function bizCard(b) {
+  const c = BCATS.find((x) => x[0] === b.cat) || ['', 'i-star', '#0f4c5c', 'Local'];
+  const link = okUrl(b.link); const u = '/#business:' + encodeURIComponent(b.name);
+  const tel = b.phone ? 'tel:' + String(b.phone).replace(/[^0-9+]/g, '') : '';
+  return `<article class="ev club"><div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div><div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(b.cat)}</div><div class="ven">${ico('i-pin')}<span>${esc(place(b.where, b.area))}</span></div>${b.hours ? `<div class="when">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${link || tel ? `<p style="margin:8px 0 0">${link ? `<a href="${esc(link)}" rel="noopener">Website</a>` : ''}${link && tel ? ' · ' : ''}${tel ? `<a href="${esc(tel)}">${esc(b.phone)}</a>` : ''}</p>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
+}
+const bizIn = (name) => BIZ.filter((b) => b.area === name).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+function bizLd(b) {
+  const o = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: b.name, description: b.about || undefined, address: { '@type': 'PostalAddress', streetAddress: b.where || undefined, addressLocality: b.area === 'Northwich town centre' ? 'Northwich' : b.area, addressRegion: 'Cheshire', addressCountry: 'GB' } };
+  if (okUrl(b.link)) o.url = okUrl(b.link); if (b.phone) o.telephone = b.phone;
+  return o;
+}
 const LOGO = `<a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M4 19c4-3 8 3 12 0s8 3 12 0v6H4z" fill="#2b8496"/><path d="M9 17V9l7-4 7 4v8" fill="none" stroke="#0f4c5c" stroke-width="2.4"/></svg>Weaverside</a>`;
 const header = (cur) => `<header class="top">
   ${LOGO}
-  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add">Add <span class="nb">an </span>event</a><a href="/for-clubs/"><span class="nlg">List your club</span><span class="nsm">Add club</span></a></nav>
+  <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/#businesses"><span class="nlg">Local businesses</span><span class="nsm">Businesses</span></a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add-yours">Add yours</a></nav>
 </header>`;
-const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/g/1Mg6BNxGvW/" rel="noopener" style="color:#d8eef1">Join our Facebook group</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
+const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="/local-businesses/" style="color:#d8eef1">Local businesses</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/g/1Mg6BNxGvW/" rel="noopener" style="color:#d8eef1">Join our Facebook group</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
 const EXTRA_CSS = `
 .vh{background:linear-gradient(var(--sky1),var(--bg));padding:clamp(24px,4vw,48px) max(5vw,16px) 8px}
 .vh h1{margin:0 0 10px}.vh p{max-width:70ch;font-size:17px;line-height:1.6;margin:0 0 10px}
@@ -133,6 +147,7 @@ function villagePage(name) {
   const ld = [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Villages', item: SITE + '/villages/' }, { '@type': 'ListItem', position: 3, name, item: url }] },
     ...events.flatMap((e) => eventLd(e, url)),
+    ...bizIn(name).map(bizLd),
   ];
   const others = Object.keys(villages).filter((n) => n !== name);
   return `${head(title, desc, url, ld)}
@@ -153,6 +168,11 @@ ${header(false)}
   <h2>Clubs in ${esc(name)}</h2>
   ${clubs.length ? `<div class="grid">${clubs.map(clubCard).join('\n')}</div>` : `<p class="empty">No clubs listed yet.</p>`}
   <p style="margin-top:14px">Run a club in ${esc(name)}? <a href="/#club:area=${encodeURIComponent(name)}">Get it listed free</a>.</p>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>Local businesses in ${esc(name)}</h2>
+  ${bizIn(name).length ? `<div class="grid">${bizIn(name).map(bizCard).join('\n')}</div>` : `<p class="empty">No local businesses listed in ${esc(name)} yet.</p>`}
+  <p style="margin-top:14px">Run an independent business in ${esc(name)}? <a href="/#business:area=${encodeURIComponent(name)}">List it free</a> · <a href="/local-businesses/">All local businesses</a></p>
   <p class="nearby"><b>Other villages:</b> ${others.map((n) => `<a href="/${slug(n)}/">${esc(n)}</a>`).join(' · ')}</p>
 </div></section>
 </main>
@@ -335,8 +355,35 @@ ${FOOTER}
 `;
 }
 
+function bizPage() {
+  const url = `${SITE}/local-businesses/`;
+  const areas = AREAS.filter((a) => !NOPAGE.includes(a) && bizIn(a).length);
+  const title = 'Local businesses in Northwich and the villages | Weaverside';
+  const desc = `Independent shops, cafés, trades and services across Northwich and the villages: ${BIZ.length} local businesses, free to list.`;
+  const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Local businesses', item: url }] }, ...BIZ.map(bizLd)];
+  return `${head(title, desc, url, ld)}
+${header(false)}
+<main>
+<div class="vh"><div class="wrap">
+  <p class="crumb"><a href="/">Weaverside</a> › Local businesses</p>
+  <h1>Local businesses in Northwich and the villages</h1>
+  <p>Independent shops, cafés, trades and services, from the town centre to the villages. Every listing is free, and we don't list national chains or run adverts.</p>
+  <p><a class="btn alt" style="text-decoration:none;display:inline-block" href="/#business">List your business free</a> &nbsp; <a href="/#businesses">Search and filter</a></p>
+  <p class="nearby"><b>Jump to:</b> ${areas.map((a) => `<a href="#${slug(a)}">${esc(a)}</a>`).join(' · ')}</p>
+</div></div>
+${areas.map((a) => `<section class="band" id="${slug(a)}"><div class="wrap">
+  <h2>${esc(a)}</h2>
+  <div class="grid">${bizIn(a).map(bizCard).join('\n')}</div>
+  <p style="margin-top:14px"><a href="/${slug(a)}/">What's on in ${esc(a)}</a></p>
+</div></section>`).join('\n')}
+</main>
+${FOOTER}
+</body></html>
+`;
+}
+
 function sitemap() {
-  const urls = [SITE + '/', SITE + '/northwich-this-weekend/', SITE + '/villages/', SITE + '/christmas/', SITE + '/for-clubs/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
+  const urls = [SITE + '/', SITE + '/northwich-this-weekend/', SITE + '/villages/', SITE + '/christmas/', SITE + '/for-clubs/', SITE + '/local-businesses/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u, i) => `  <url><loc>${u}</loc><changefreq>daily</changefreq></url>`).join('\n')}
@@ -358,6 +405,17 @@ function mergeClubs(base, docs) {
   return out.filter(Boolean);
 }
 
+function mergeBiz(base, docs) {
+  const F = ['name', 'area', 'cat', 'where', 'about', 'hours', 'phone', 'link', 'byBiz'];
+  const out = base.map((b) => ({ ...b })); const at = new Map(out.map((b, i) => [b.name, i]));
+  for (const d of docs) {
+    const v = {}; for (const k of F) if (d[k] !== undefined) v[k] = d[k];
+    if (d.base && at.has(d.base)) { const i = at.get(d.base); out[i] = d.hidden ? null : { ...out[i], ...v }; }
+    else if (!d.base && !d.hidden && typeof v.name === 'string' && v.name && AREAS.includes(v.area)) out.push({ where: '', about: '', link: '', cat: 'Services', byBiz: true, ...v });
+  }
+  return out.filter(Boolean);
+}
+
 async function pullRemote() {
   const get = async (col) => {
     const u = `${SB.supabaseUrl}/rest/v1/ws_docs?collection=eq.${col}&select=id,data&apikey=${encodeURIComponent(SB.supabaseAnonKey)}`;
@@ -369,6 +427,9 @@ async function pullRemote() {
   let cl = [];
   try { cl = await get('clubs'); } catch (err) { console.warn('No club changes from Supabase:', err.message); }
   CLUBS = mergeClubs(ctx.CLUBS, cl.map(({ id, data }) => ({ ...data, id })));
+  let bz = [];
+  try { bz = await get('biz'); } catch (err) { console.warn('No business listings from Supabase:', err.message); }
+  BIZ = mergeBiz(ctx.BIZ, bz.map(({ id, data }) => ({ ...data, id })));
   const isDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
   const remote = ev.map(({ id, data: e }) => ({
     link: '', price: '', ...e, id,
@@ -408,6 +469,8 @@ async function pullRemote() {
   fs.writeFileSync(path.join(ROOT, 'christmas', 'index.html'), christmasPage());
   fs.mkdirSync(path.join(ROOT, 'for-clubs'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'for-clubs', 'index.html'), forClubsPage());
+  fs.mkdirSync(path.join(ROOT, 'local-businesses'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'local-businesses', 'index.html'), bizPage());
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap());
   console.log('built /villages/, /christmas/, /northwich-this-weekend/ and sitemap.xml');
 })().catch((err) => { console.error(err); process.exit(1); });
