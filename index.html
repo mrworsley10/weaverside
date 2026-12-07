@@ -639,7 +639,7 @@ const BIZ=[
 {name:"Goblin Coffee & Beer",area:"Northwich town centre",cat:"Food & drink",where:"3 Witton Walk",about:"Independent coffee shop by day with craft beer too.",link:""},
 {name:"The Coffee House",area:"Northwich town centre",cat:"Food & drink",where:"Leicester Street, Barons Quay",about:"Independent café serving coffee and freshly made, locally sourced food at Barons Quay.",link:""},
 {name:"BEAR Northwich",area:"Northwich town centre",cat:"Food & drink",where:"Unit 4, Barons Quay",about:"Award-winning independent coffee house, kitchen and bar overlooking the River Weaver.",link:"https://bemorebear.co/pages/northwich",phone:"01606 352914"},
-{name:"The Doodle Knot",area:"Northwich town centre",cat:"Pets",where:"Witton Street",about:"Dog grooming and lifestyle boutique with grooming, accessories and treats for dogs.",link:"https://thedoodleknot.co.uk"},
+{name:"The Doodle Knot",area:"Northwich town centre",cat:"Pets",top:true,where:"Witton Street",about:"Dog grooming and lifestyle boutique with grooming, accessories and treats for dogs.",phone:"07909 708192",link:"https://thedoodleknot.co.uk"},
 {name:"The Stores Delicatessen",area:"Hartford",cat:"Food & drink",where:"289a Chester Road",about:"Village deli, coffee shop and bakery.",link:""},
 {name:"PRESS Hartford",area:"Hartford",cat:"Food & drink",where:"281 Chester Road",about:"Independent coffee shop on the Hartford parade.",link:""},
 {name:"Littlers Butchers, Hartford",area:"Hartford",cat:"Food & drink",where:"301 Chester Road",about:"Family butcher with a second shop in Cuddington.",link:""},
@@ -950,7 +950,7 @@ function bizCard(b){const link=okUrl(b.link);const u="#business:"+encodeURICompo
 function renderBiz(){
   if(!$("#bizList"))return;
   const a=$("#bArea").value,c=$("#bCat").value,q=$("#bQ").value.trim().toLowerCase();
-  const ALL=bizAll();const list=ALL.filter(b=>(!a||covered(b,a))&&catMatch(b,c)&&(!q||(b.name+" "+bizLabel(b)+" "+b.where+" "+b.about).toLowerCase().includes(q)));
+  const ALL=bizAll();const list=ALL.filter(b=>(!a||covered(b,a))&&catMatch(b,c)&&(!q||(b.name+" "+bizLabel(b)+" "+b.where+" "+b.about).toLowerCase().includes(q)));if(c==="Pets")list.sort((x,y)=>!!y.top-!!x.top);
   $("#bTrades").setAttribute("aria-pressed",String(c==="Trades"||c.startsWith("t:")));$("#bShops").setAttribute("aria-pressed",String(c==="not:Trades"));
   const isT=c==="Trades"||c.startsWith("t:");
   $("#bCount").textContent=isT?(list.length?list.length+(list.length===1?" tradesperson":" tradespeople")+(a?" covering "+a:"")+". Always get a quote and check registrations before you hire.":"No tradespeople listed"+(a?" covering "+a:"")+" yet. Know a good one? Ask them to list free."):list.length+" of "+ALL.length+" businesses. Details can change, so check with the business before you go.";
