@@ -86,17 +86,22 @@ function eventLd(e, url) {
 }
 
 const upcoming = (e) => (e.run ? e.run[1] >= todayIso : (e.dates || []).some((d) => d >= todayIso));
-const BCATS = [['Food & drink', 'i-food', '#c2410c', 'Food & drink'], ['Shops', 'i-market', '#a8701a', 'Shop'], ['Hair & beauty', 'i-star', '#8a2f5f', 'Beauty'], ['Health & wellbeing', 'i-walk', '#4f7a30', 'Wellbeing'], ['Pets', 'i-family', '#2b8496', 'Pets'], ['Kids & family', 'i-kids', '#b4541a', 'Family'], ['Home & trades', 'i-tag', '#3d5a80', 'Trades'], ['Services', 'i-chat', '#7a4e3a', 'Services'], ['Leisure & days out', 'i-outdoor', '#4f8a3c', 'Days out']];
+const BCATS = [['Food & drink', 'i-food', '#c2410c', 'Food & drink'], ['Shops', 'i-market', '#a8701a', 'Shop'], ['Hair & beauty', 'i-star', '#8a2f5f', 'Beauty'], ['Health & wellbeing', 'i-walk', '#4f7a30', 'Wellbeing'], ['Pets', 'i-family', '#2b8496', 'Pets'], ['Kids & family', 'i-kids', '#b4541a', 'Family'], ['Trades', 'i-tag', '#3d5a80', 'Trades'], ['Services', 'i-chat', '#7a4e3a', 'Services'], ['Leisure & days out', 'i-outdoor', '#4f8a3c', 'Days out']];
 function bizCard(b) {
   const c = BCATS.find((x) => x[0] === b.cat) || ['', 'i-star', '#0f4c5c', 'Local'];
   const link = okUrl(b.link); const u = '/#business:' + encodeURIComponent(b.name);
   const tel = b.phone ? 'tel:' + String(b.phone).replace(/[^0-9+]/g, '') : '';
-  return `<article class="ev club"><div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div><div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(b.cat)}</div><div class="ven">${ico('i-pin')}<span>${esc(place(b.where, b.area))}</span></div>${b.hours ? `<div class="when">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${link || tel ? `<p style="margin:8px 0 0">${link ? `<a href="${esc(link)}" rel="noopener">Website</a>` : ''}${link && tel ? ' · ' : ''}${tel ? `<a href="${esc(tel)}">${esc(b.phone)}</a>` : ''}</p>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
+  return `<article class="ev club"><div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div><div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}</div>${b.regType && b.regNo ? `<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>` : ''}<div class="ven">${ico('i-pin')}<span>${b.cat === 'Trades' ? 'Based in ' + esc(b.area) : esc(place(b.where, b.area))}</span></div>${coversTxt(b) ? `<div class="meta">Covers: ${esc(coversTxt(b))}</div>` : ''}${b.hours ? `<div class="when">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${link || tel ? `<p style="margin:8px 0 0">${link ? `<a href="${esc(link)}" rel="noopener">Website</a>` : ''}${link && tel ? ' · ' : ''}${tel ? `<a href="${esc(tel)}">${esc(b.phone)}</a>` : ''}</p>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
 }
-const bizIn = (name) => BIZ.filter((b) => b.area === name).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+const coversTxt = (b) => { const c = Array.isArray(b.covers) ? b.covers : []; return c.includes('All') ? 'All of Northwich and the villages' : c.join(', '); };
+const covered = (b, a) => b.area === a || (Array.isArray(b.covers) && (b.covers.includes(a) || b.covers.includes('All')));
+const bizLabel = (b) => (b.cat === 'Trades' ? (b.trade || 'Trades') : b.cat);
+const bizIn = (name) => BIZ.filter((b) => b.cat !== 'Trades' && b.area === name).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+const tradesIn = (name) => BIZ.filter((b) => b.cat === 'Trades' && covered(b, name)).sort((a, b) => bizLabel(a).localeCompare(bizLabel(b)) || a.name.localeCompare(b.name));
 function bizLd(b) {
   const o = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: b.name, description: b.about || undefined, address: { '@type': 'PostalAddress', streetAddress: b.where || undefined, addressLocality: b.area === 'Northwich town centre' ? 'Northwich' : b.area, addressRegion: 'Cheshire', addressCountry: 'GB' } };
   if (okUrl(b.link)) o.url = okUrl(b.link); if (b.phone) o.telephone = b.phone;
+  if (b.cat === 'Trades') { delete o.address.streetAddress; o.areaServed = coversTxt(b) || b.area; }
   return o;
 }
 const LOGO = `<a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M4 19c4-3 8 3 12 0s8 3 12 0v6H4z" fill="#2b8496"/><path d="M9 17V9l7-4 7 4v8" fill="none" stroke="#0f4c5c" stroke-width="2.4"/></svg>Weaverside</a>`;
@@ -148,6 +153,7 @@ function villagePage(name) {
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Villages', item: SITE + '/villages/' }, { '@type': 'ListItem', position: 3, name, item: url }] },
     ...events.flatMap((e) => eventLd(e, url)),
     ...bizIn(name).map(bizLd),
+    ...tradesIn(name).map(bizLd),
   ];
   const others = Object.keys(villages).filter((n) => n !== name);
   return `${head(title, desc, url, ld)}
@@ -173,6 +179,9 @@ ${header(false)}
   <h2>Local businesses in ${esc(name)}</h2>
   ${bizIn(name).length ? `<div class="grid">${bizIn(name).map(bizCard).join('\n')}</div>` : `<p class="empty">No local businesses listed in ${esc(name)} yet.</p>`}
   <p style="margin-top:14px">Run an independent business in ${esc(name)}? <a href="/#business:area=${encodeURIComponent(name)}">List it free</a> · <a href="/local-businesses/">All local businesses</a></p>
+  <h2 style="margin-top:28px">Tradespeople covering ${esc(name)}</h2>
+  ${tradesIn(name).length ? `<div class="grid">${tradesIn(name).map(bizCard).join('\n')}</div>` : `<p class="empty">No tradespeople listed for ${esc(name)} yet.</p>`}
+  <p style="margin-top:14px">Electrician, plumber, builder or gardener working in ${esc(name)}? <a href="/#business:trade">List your trade free</a> · <a href="/#trades">Find a tradesperson</a></p>
   <p class="nearby"><b>Other villages:</b> ${others.map((n) => `<a href="/${slug(n)}/">${esc(n)}</a>`).join(' · ')}</p>
 </div></section>
 </main>
@@ -359,7 +368,7 @@ function bizPage() {
   const url = `${SITE}/local-businesses/`;
   const areas = AREAS.filter((a) => !NOPAGE.includes(a) && bizIn(a).length);
   const title = 'Local businesses in Northwich and the villages | Weaverside';
-  const desc = `Independent shops, cafés, trades and services across Northwich and the villages: ${BIZ.length} local businesses, free to list.`;
+  const desc = `Independent shops, cafés, tradespeople and services across Northwich and the villages: find an electrician, plumber or builder, or shop local. Free to list.`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Local businesses', item: url }] }, ...BIZ.map(bizLd)];
   return `${head(title, desc, url, ld)}
 ${header(false)}
@@ -369,8 +378,14 @@ ${header(false)}
   <h1>Local businesses in Northwich and the villages</h1>
   <p>Independent shops, cafés, trades and services, from the town centre to the villages. Every listing is free, and we don't list national chains or run adverts.</p>
   <p><a class="btn alt" style="text-decoration:none;display:inline-block" href="/#business">List your business free</a> &nbsp; <a href="/#businesses">Search and filter</a></p>
-  <p class="nearby"><b>Jump to:</b> ${areas.map((a) => `<a href="#${slug(a)}">${esc(a)}</a>`).join(' · ')}</p>
+  <p class="nearby"><b>Jump to:</b> <a href="#tradespeople">Tradespeople</a> · ${areas.map((a) => `<a href="#${slug(a)}">${esc(a)}</a>`).join(' · ')}</p>
 </div></div>
+${(() => { const T = BIZ.filter((b) => b.cat === 'Trades'); const kinds = [...new Set(T.map(bizLabel))].sort(); return `<section class="band" id="tradespeople"><div class="wrap">
+  <h2>Tradespeople</h2>
+  <p>Electricians, plumbers, builders, gardeners and more, with the areas they cover. Listings aren't recommendations: always check registrations and get a quote. For gas work, use a Gas Safe registered engineer.</p>
+  ${T.length ? kinds.map((k) => `<h3>${esc(k)}</h3><div class="grid">${T.filter((b) => bizLabel(b) === k).map(bizCard).join('\n')}</div>`).join('\n') : '<p class="empty">No tradespeople listed yet.</p>'}
+  <p style="margin-top:14px"><a class="btn alt" style="text-decoration:none;display:inline-block" href="/#business:trade">List your trade free</a></p>
+</div></section>`; })()}
 ${areas.map((a) => `<section class="band" id="${slug(a)}"><div class="wrap">
   <h2>${esc(a)}</h2>
   <div class="grid">${bizIn(a).map(bizCard).join('\n')}</div>
@@ -406,7 +421,7 @@ function mergeClubs(base, docs) {
 }
 
 function mergeBiz(base, docs) {
-  const F = ['name', 'area', 'cat', 'where', 'about', 'hours', 'phone', 'link', 'byBiz'];
+  const F = ['name', 'area', 'cat', 'trade', 'covers', 'regType', 'regNo', 'where', 'about', 'hours', 'phone', 'link', 'byBiz'];
   const out = base.map((b) => ({ ...b })); const at = new Map(out.map((b, i) => [b.name, i]));
   for (const d of docs) {
     const v = {}; for (const k of F) if (d[k] !== undefined) v[k] = d[k];
