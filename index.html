@@ -860,7 +860,7 @@ function fillForm(p,d){
 
 
 // Local businesses = built-in BIZ plus changes saved in the database (collection "biz"), same rules as clubs.
-const BCATS=[["Food & drink","i-food","#c2410c","Food & drink"],["Shops","i-market","#a8701a","Shop"],["Hair & beauty","i-star","#8a2f5f","Beauty"],["Health & wellbeing","i-walk","#4f7a30","Wellbeing"],["Pets","i-family","#2b8496","Pets"],["Kids & family","i-kids","#b4541a","Family"],["Trades","i-tag","#3d5a80","Trades"],["Services","i-chat","#7a4e3a","Services"],["Leisure & days out","i-outdoor","#4f8a3c","Days out"]];
+const BCATS=[["Food & drink","i-food","#c2410c","Food & drink"],["Shops","i-market","#a8701a","Shop"],["Makers & crafts","i-theatre","#8a2f5f","Makers"],["Hair & beauty","i-star","#b03a6f","Beauty"],["Health & fitness","i-sport","#4f7a30","Health"],["Kids & family","i-kids","#b4541a","Family"],["Pets","i-family","#2b8496","Pets"],["Motoring","i-pin","#44546a","Motoring"],["Weddings & events","i-music","#9a5b13","Events"],["Places to stay","i-star","#1f6f80","Stay"],["Leisure & days out","i-outdoor","#4f8a3c","Days out"],["Professional services","i-book","#3d5a80","Services"],["Trades","i-tag","#2f4858","Trades"]];
 const BF=["name","area","cat","trade","covers","regType","regNo","where","about","hours","phone","link","byBiz"];
 const TRADES=["Electrician","Plumbing & heating","Gas engineer","Builder","Roofer","Joiner & carpenter","Painter & decorator","Plasterer","Tiler","Flooring","Kitchens & bathrooms","Windows & doors","Gardener & landscaper","Tree surgeon","Fencing & paving","Cleaner","Window cleaner","Oven & carpet cleaning","Locksmith","Handyman","Removals & clearance","Drains","Pest control","Appliance repair","Computer & phone repair","Other trade"];
 const coversTxt=b=>{const c=Array.isArray(b.covers)?b.covers:[];return c.includes("All")?"All of Northwich and the villages":c.length?c.join(", "):""};
@@ -872,7 +872,7 @@ function mergeBiz(base,docs){
   const out=base.map(b=>({...b,_base:b.name}));const at=new Map(out.map((b,i)=>[b.name,i]));
   for(const d of docs){const v={};for(const k of BF)if(d[k]!==undefined)v[k]=d[k];
     if(d.base&&at.has(d.base)){const i=at.get(d.base);out[i]=d.hidden?null:{...out[i],...v,_id:d.id}}
-    else if(!d.base&&!d.hidden&&v.name&&AREAS.includes(v.area))out.push({where:"",about:"",link:"",cat:"Services",byBiz:true,...v,_base:"",_id:d.id})}
+    else if(!d.base&&!d.hidden&&v.name&&AREAS.includes(v.area))out.push({where:"",about:"",link:"",cat:"Professional services",byBiz:true,...v,_base:"",_id:d.id})}
   return out.filter(Boolean)}
 const bizAll=()=>mergeBiz(BIZ,dbBiz).sort((a,b)=>{const ia=AREAS.indexOf(a.area),ib=AREAS.indexOf(b.area);return((ia<0?99:ia)-(ib<0?99:ib))||a.name.localeCompare(b.name,"en",{sensitivity:"base"})});
 const bizDocId=(b,name)=>b&&b._id?b._id:"b-"+slug(b&&b._base?b._base:name+"-"+Date.now().toString(36));
@@ -893,7 +893,7 @@ function renderBiz(){
     if(!btn.dataset.sure){btn.dataset.sure="1";btn.textContent="Press again to hide";setTimeout(()=>{delete btn.dataset.sure;btn.textContent="Hide"},4000);return}
     btn.disabled=true;try{if(b._base)await db.doc("biz/"+bizDocId(b,b.name)).set({base:b._base,hidden:true,updated:new Date().toISOString()});else await db.doc("biz/"+b._id).delete()}catch{btn.disabled=false}};
 }
-async function saveBiz(b,d,byBiz){const v={byBiz:byBiz===undefined?!!(b&&b.byBiz):!!byBiz,name:d.name,area:d.area,cat:d.cat||"Services",trade:d.trade||"",covers:Array.isArray(d.covers)?d.covers:[],regType:d.regType||"",regNo:d.regNo||"",where:d.where||"",about:d.about||"",hours:d.hours||"",phone:d.phone||"",link:d.link||"",base:b?b._base:"",updated:new Date().toISOString()};
+async function saveBiz(b,d,byBiz){const v={byBiz:byBiz===undefined?!!(b&&b.byBiz):!!byBiz,name:d.name,area:d.area,cat:d.cat||"Professional services",trade:d.trade||"",covers:Array.isArray(d.covers)?d.covers:[],regType:d.regType||"",regNo:d.regNo||"",where:d.where||"",about:d.about||"",hours:d.hours||"",phone:d.phone||"",link:d.link||"",base:b?b._base:"",updated:new Date().toISOString()};
   await db.doc("biz/"+bizDocId(b,d.name)).set(v)}
 $("#bArea").innerHTML=`<option value="">All areas</option>`+AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<option>${esc(a)}</option>`).join("");
 $("#bCat").innerHTML=`<option value="">All types</option><option value="not:Trades">Shops, food and services</option>`+BCATS.filter(c=>c[0]!=="Trades").map(c=>`<option>${esc(c[0])}</option>`).join("")+`<optgroup label="Tradespeople"><option value="Trades">All tradespeople</option>${TRADES.map(t=>`<option value="t:${esc(t)}">${esc(t)}</option>`).join("")}</optgroup>`;
