@@ -86,7 +86,7 @@ function eventLd(e, url) {
 }
 
 const upcoming = (e) => (e.run ? e.run[1] >= todayIso : (e.dates || []).some((d) => d >= todayIso));
-const BCATS = [['Food & drink', 'i-food', '#c2410c', 'Food & drink'], ['Shops', 'i-market', '#a8701a', 'Shop'], ['Hair & beauty', 'i-star', '#8a2f5f', 'Beauty'], ['Health & wellbeing', 'i-walk', '#4f7a30', 'Wellbeing'], ['Pets', 'i-family', '#2b8496', 'Pets'], ['Kids & family', 'i-kids', '#b4541a', 'Family'], ['Trades', 'i-tag', '#3d5a80', 'Trades'], ['Services', 'i-chat', '#7a4e3a', 'Services'], ['Leisure & days out', 'i-outdoor', '#4f8a3c', 'Days out']];
+const BCATS = [['Food & drink', 'i-food', '#c2410c', 'Food & drink'], ['Shops', 'i-market', '#a8701a', 'Shop'], ['Makers & crafts', 'i-theatre', '#8a2f5f', 'Makers'], ['Hair & beauty', 'i-star', '#b03a6f', 'Beauty'], ['Health & fitness', 'i-sport', '#4f7a30', 'Health'], ['Kids & family', 'i-kids', '#b4541a', 'Family'], ['Pets', 'i-family', '#2b8496', 'Pets'], ['Motoring', 'i-pin', '#44546a', 'Motoring'], ['Weddings & events', 'i-music', '#9a5b13', 'Events'], ['Places to stay', 'i-star', '#1f6f80', 'Stay'], ['Leisure & days out', 'i-outdoor', '#4f8a3c', 'Days out'], ['Professional services', 'i-book', '#3d5a80', 'Services'], ['Trades', 'i-tag', '#2f4858', 'Trades']];
 function bizCard(b) {
   const c = BCATS.find((x) => x[0] === b.cat) || ['', 'i-star', '#0f4c5c', 'Local'];
   const link = okUrl(b.link); const u = '/#business:' + encodeURIComponent(b.name);
@@ -426,7 +426,7 @@ function mergeBiz(base, docs) {
   for (const d of docs) {
     const v = {}; for (const k of F) if (d[k] !== undefined) v[k] = d[k];
     if (d.base && at.has(d.base)) { const i = at.get(d.base); out[i] = d.hidden ? null : { ...out[i], ...v }; }
-    else if (!d.base && !d.hidden && typeof v.name === 'string' && v.name && AREAS.includes(v.area)) out.push({ where: '', about: '', link: '', cat: 'Services', byBiz: true, ...v });
+    else if (!d.base && !d.hidden && typeof v.name === 'string' && v.name && AREAS.includes(v.area)) out.push({ where: '', about: '', link: '', cat: 'Professional services', byBiz: true, ...v });
   }
   return out.filter(Boolean);
 }
