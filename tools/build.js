@@ -102,7 +102,7 @@ const TOLD = { 'Drains': 'Drains & gutters', 'Fencing & paving': 'Landscaping, f
 const tName = (t) => TOLD[t] || t;
 const bizLabel = (b) => (b.cat === 'Trades' ? (tName(b.trade) || 'Trades') : b.cat);
 const bizIn = (name) => BIZ.filter((b) => b.cat !== 'Trades' && b.area === name).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
-const tradesIn = (name) => BIZ.filter((b) => b.cat === 'Trades' && covered(b, name)).sort((a, b) => bizLabel(a).localeCompare(bizLabel(b)) || a.name.localeCompare(b.name));
+const tradesIn = (name) => BIZ.filter((b) => b.cat === 'Trades' && (b.area === name || (Array.isArray(b.covers) && b.covers.includes(name)))).sort((a, b) => bizLabel(a).localeCompare(bizLabel(b)) || a.name.localeCompare(b.name));
 function bizLd(b) {
   const o = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: b.name, description: b.about || undefined, address: { '@type': 'PostalAddress', streetAddress: b.where || undefined, addressLocality: b.area === 'Northwich town centre' ? 'Northwich' : b.area, addressRegion: 'Cheshire', addressCountry: 'GB' } };
   if (okUrl(b.link)) o.url = okUrl(b.link); if (b.phone) o.telephone = b.phone;
@@ -184,8 +184,9 @@ ${header(false)}
   <h2>Local businesses in ${esc(aName(name))}</h2>
   ${bizIn(name).length ? `<div class="grid">${bizIn(name).map(bizCard).join('\n')}</div>` : `<p class="empty">No local businesses listed in ${esc(aName(name))} yet.</p>`}
   <p style="margin-top:14px">Run an independent business in ${esc(aName(name))}? <a href="/#business:area=${encodeURIComponent(name)}">List it free</a> · <a href="/local-businesses/">All local businesses</a></p>
-  <h2 style="margin-top:28px">Tradespeople covering ${esc(aName(name))}</h2>
-  ${tradesIn(name).length ? `<div class="grid">${tradesIn(name).map(bizCard).join('\n')}</div>` : `<p class="empty">No tradespeople listed for ${esc(aName(name))} yet.</p>`}
+  <h2 style="margin-top:28px">Tradespeople in ${esc(aName(name))}</h2>
+  ${tradesIn(name).length ? `<div class="grid">${tradesIn(name).map(bizCard).join('\n')}</div>` : `<p class="empty">No tradespeople based in ${esc(aName(name))} yet.</p>`}
+  ${(() => { const n = BIZ.filter((b) => b.cat === 'Trades' && !tradesIn(name).includes(b) && covered(b, name)).length; return n ? `<p class="nearby">Plus ${n} more tradespeople from around Northwich who cover ${esc(aName(name))}: <a href="/local-businesses/#tradespeople">see all tradespeople</a>.</p>` : ''; })()}
   <p style="margin-top:14px">Electrician, plumber, builder or gardener working in ${esc(aName(name))}? <a href="/#business:trade">List your trade free</a> · <a href="/#trades">Find a tradesperson</a></p>
   <p class="nearby"><b>Other villages:</b> ${others.map((n) => `<a href="/${slug(n)}/">${esc(aName(n))}</a>`).join(' · ')}</p>
 </div></section>
