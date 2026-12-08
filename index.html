@@ -341,6 +341,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 {
 const AREAS=["Northwich town centre","Acton Bridge","Anderton","Arley","Barnton","Cuddington & Sandiway","Davenham","Delamere","Great Budworth & Comberbach","Hartford","Kingsley & Crowton","Lostock Gralam","Lower Peover","Moulton","Pickmere","Rudheath","Weaverham","Whitegate","Wincham & Marston","Winnington","Across the area","Other"];
 const NOPAGE=["Across the area","Other"];
+const ALABEL={"Barnton":"Barnton & Little Leigh"};const aName=a=>ALABEL[a]||a;
 const TAGS=["Family","Free","Live music","Theatre","Markets","Food & drink","Indoor","Outdoor"];
 const CS="https://cuddingtonandsandiwayonline.org/directories/clubs-activities";
 const S=(o)=>({link:"",price:"",...o});
@@ -897,8 +898,8 @@ function gcal(e,day){
   return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.title)+"&dates="+dates+"&ctz=Europe/London&location="+encodeURIComponent(e.venue+", "+e.area)+"&details="+encodeURIComponent(e.desc||"");
 }
 const CATS=[["Live music","i-music","#c2410c","Music"],["Music","i-music","#c2410c","Music"],["Theatre","i-theatre","#8a2f5f","Theatre"],["Arts","i-theatre","#8a2f5f","Arts"],["Markets","i-market","#a8701a","Market"],["Food & drink","i-food","#c2410c","Food"],["Sport","i-sport","#1f6f80","Sport"],["Walking","i-walk","#4f7a30","Walking"],["Kids","i-kids","#b4541a","Kids"],["Family","i-family","#2b8496","Family"],["Outdoor","i-outdoor","#4f8a3c","Outdoors"],["Learning","i-book","#3d5a80","Learn"],["Social","i-chat","#7a4e3a","Social"]];
-const place=(w,a)=>{const W=String(w||"").toLowerCase(),A=String(a||"").toLowerCase();return !A||W.includes(A)||A.includes(W)?(w||a):w+" · "+a};
-const placeH=(w,a)=>{const W=String(w||"").trim();if(!a||NOPAGE.includes(a)||!AREAS.includes(a))return esc(place(w,a));const l=`<a href="/${slug(a)}/">${esc(a)}</a>`;return !W||W.toLowerCase()===String(a).toLowerCase()?l:esc(W)+" · "+l};
+const place=(w,a)=>{const W=String(w||"").toLowerCase(),A=String(a||"").toLowerCase();return !A||W.includes(A)||A.includes(W)?(w||aName(a)):w+" · "+aName(a)};
+const placeH=(w,a)=>{const W=String(w||"").trim();if(!a||NOPAGE.includes(a)||!AREAS.includes(a))return esc(place(w,a));const l=`<a href="/${slug(a)}/">${esc(aName(a))}</a>`;return !W||W.toLowerCase()===String(a).toLowerCase()?l:esc(W)+" · "+l};
 const ico=(id)=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const slug=(x)=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,120);
 const keyE=(e)=>"e-"+slug(e.id);
@@ -999,7 +1000,7 @@ const fields=(p)=>`
 <div class="grid2"><div><label for="${p}time">Start time</label><select id="${p}time">${TIMEOPTS}</select></div><div><label for="${p}end">End time</label><select id="${p}end">${TIMEOPTS}</select></div></div>
 <label for="${p}runEnd">Runs until (for multi-day runs, optional)</label><input id="${p}runEnd" type="date">
 <label for="${p}venue">Venue</label><input id="${p}venue" required>
-<label for="${p}area">Area</label><select id="${p}area">${AREAS.map(a=>`<option>${esc(a)}</option>`).join("")}</select>
+<label for="${p}area">Area</label><select id="${p}area">${AREAS.map(a=>`<option value="${esc(a)}">${esc(aName(a))}</option>`).join("")}</select>
 <label>Type</label><div class="checks">${TAGS.map(t=>`<label><input type="checkbox" name="${p}tag" value="${esc(t)}">${esc(t)}</label>`).join("")}</div>
 <label for="${p}price">Price</label><input id="${p}price" placeholder="Free, £5, Pay on the door…">
 <label for="${p}desc">Short description</label><textarea id="${p}desc" rows="3"></textarea>
@@ -1034,7 +1035,7 @@ function subDupes(){
   const pool=all();const like=e.title||e.venue?likeDupes(e,pool).slice(0,3):[];
   if(like.length){el.innerHTML=`<p class="dupe"><b>Is it already listed?</b> We've got ${like.map(dLabel).join("; ")}. If that's your event, there's no need to send it again (or send it with any extra details and we'll update the listing).</p>`;return}
   const same=pool.filter(x=>x.area===e.area&&shareDay(e,x)).slice(0,5);
-  el.innerHTML=same.length?`<p class="note">Already listed in ${esc(e.area)} that day: ${same.map(dLabel).join("; ")}.</p>`:"";
+  el.innerHTML=same.length?`<p class="note">Already listed in ${esc(aName(e.area))} that day: ${same.map(dLabel).join("; ")}.</p>`:"";
 }
 function drawDates(p){
   const el=$("#"+p+"dlist");
@@ -1071,7 +1072,7 @@ function fillForm(p,d){
 const BCATS=[["Food & drink","i-food","#c2410c","Food & drink"],["Hair & beauty","i-star","#b03a6f","Beauty"],["Health & fitness","i-sport","#4f7a30","Health"],["Kids & family","i-kids","#b4541a","Family"],["Leisure & days out","i-outdoor","#4f8a3c","Days out"],["Makers & crafts","i-theatre","#8a2f5f","Makers"],["Motoring","i-pin","#44546a","Motoring"],["Pets","i-family","#2b8496","Pets"],["Places to stay","i-star","#1f6f80","Stay"],["Professional services","i-book","#3d5a80","Services"],["Shops","i-market","#a8701a","Shop"],["Trades","i-tag","#1f7a8c","Trades"],["Weddings & events","i-music","#9a5b13","Events"]];
 const BF=["name","area","cat","trade","covers","regType","regNo","where","about","hours","phone","link","byBiz"];
 const TRADES=["Appliance repair","Builder","Cleaner","Computer & phone repair","Drains","Electrician","Fencing & paving","Flooring","Gardener & landscaper","Gas engineer","Handyman","Joiner & carpenter","Kitchens & bathrooms","Locksmith","Oven & carpet cleaning","Painter & decorator","Pest control","Plasterer","Plumbing & heating","Removals & clearance","Roofer","Tiler","Tree surgeon","Window cleaner","Windows & doors","Other trade"];
-const coversTxt=b=>{const c=Array.isArray(b.covers)?b.covers:[];return c.includes("All")?"All of Northwich and the villages":c.length?c.join(", "):""};
+const coversTxt=b=>{const c=Array.isArray(b.covers)?b.covers:[];return c.includes("All")?"All of Northwich and the villages":c.length?c.map(aName).join(", "):""};
 const bizLabel=b=>b.cat==="Trades"?(b.trade||"Trades"):b.cat;
 const covered=(b,a)=>b.area===a||(Array.isArray(b.covers)&&(b.covers.includes(a)||b.covers.includes("All")));
 const catMatch=(b,c)=>!c||(c==="not:Trades"?b.cat!=="Trades":c.startsWith("t:")?b.cat==="Trades"&&b.trade===c.slice(2):b.cat===c);
@@ -1104,15 +1105,15 @@ function renderBiz(){
 }
 async function saveBiz(b,d,byBiz){const v={byBiz:byBiz===undefined?!!(b&&b.byBiz):!!byBiz,name:d.name,area:d.area,cat:d.cat||"Professional services",trade:d.trade||"",covers:Array.isArray(d.covers)?d.covers:[],regType:d.regType||"",regNo:d.regNo||"",where:d.where||"",about:d.about||"",hours:d.hours||"",phone:d.phone||"",link:d.link||"",base:b?b._base:"",updated:new Date().toISOString()};
   await db.doc("biz/"+bizDocId(b,d.name)).set(v)}
-$("#bArea").innerHTML=`<option value="">All areas</option>`+AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<option>${esc(a)}</option>`).join("");
+$("#bArea").innerHTML=`<option value="">All areas</option>`+AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<option value="${esc(a)}">${esc(aName(a))}</option>`).join("");
 $("#bCat").innerHTML=`<option value="">All types</option><option value="not:Trades">Shops, food and services</option>`+BCATS.filter(c=>c[0]!=="Trades").map(c=>`<option>${esc(c[0])}</option>`).join("")+`<optgroup label="Tradespeople"><option value="Trades">All tradespeople</option>${TRADES.map(t=>`<option value="t:${esc(t)}">${esc(t)}</option>`).join("")}</optgroup>`;
 $("#bTrades").onclick=()=>{$("#bCat").value="Trades";renderBiz()};$("#bShops").onclick=()=>{$("#bCat").value=$("#bCat").value==="not:Trades"?"":"not:Trades";renderBiz()};
 $("#b_trade").innerHTML=TRADES.map(t=>`<option>${esc(t)}</option>`).join("");
-$("#b_covers").innerHTML=`<label><input type="checkbox" name="b_cov" value="All">All of Northwich and the villages</label>`+AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<label><input type="checkbox" name="b_cov" value="${esc(a)}">${esc(a)}</label>`).join("");
+$("#b_covers").innerHTML=`<label><input type="checkbox" name="b_cov" value="All">All of Northwich and the villages</label>`+AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<label><input type="checkbox" name="b_cov" value="${esc(a)}">${esc(aName(a))}</label>`).join("");
 const bTradeUI=()=>{const t=$("#b_cat").value==="Trades";$("#b_tradeWrap").hidden=!t;$("#b_whereL").textContent=t?"Where you're based (town or village is enough)":"Address or street";$("#b_where").placeholder=t?"e.g. Davenham":"e.g. 83 Witton Street"};
 $("#b_cat").addEventListener("change",bTradeUI);
 const bCovers=()=>{const v=[...document.querySelectorAll("input[name=b_cov]:checked")].map(i=>i.value);return v.includes("All")?["All"]:v};
-$("#b_area").innerHTML=AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<option>${esc(a)}</option>`).join("");
+$("#b_area").innerHTML=AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<option value="${esc(a)}">${esc(aName(a))}</option>`).join("");
 $("#b_cat").innerHTML=BCATS.map(c=>`<option>${esc(c[0])}</option>`).join("");
 for(const id of ["bArea","bCat"])$("#"+id).addEventListener("change",renderBiz);
 $("#bQ").addEventListener("input",renderBiz);
@@ -1176,7 +1177,7 @@ function route(){
 addEventListener("hashchange",route);
 
 // Filters
-$("#fArea").innerHTML=`<option value="">All areas</option>`+AREAS.slice(0,-1).map(a=>`<option>${esc(a)}</option>`).join("");
+$("#fArea").innerHTML=`<option value="">All areas</option>`+AREAS.slice(0,-1).map(a=>`<option value="${esc(a)}">${esc(aName(a))}</option>`).join("");
 $("#cArea").innerHTML=$("#fArea").innerHTML;
 $("#fTags").innerHTML=TAGS.map(t=>`<button class="chip" data-tag="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("");
 for(const b of document.querySelectorAll("[data-when]"))b.onclick=()=>{when=b.dataset.when;for(const x of document.querySelectorAll("[data-when]"))x.setAttribute("aria-pressed",x===b);render()};
@@ -1252,7 +1253,7 @@ function setWhen(s){const o=parseWhen(s);for(const i of document.querySelectorAl
 $("#k_photo").addEventListener("change",()=>{$("#k_consentL").hidden=!$("#k_photo").files.length||!!(canAdmin&&db)});
 async function adoptPhoto(pid,name,area){if(!pid||!WS.pendingUrl(pid))return;const r=await fetch(WS.pendingUrl(pid));if(!r.ok)throw new Error("photo missing");const blob=await r.blob();await savePhoto(keyC({name,area}),blob);try{await WS.removePending(pid)}catch{}}
 for(const id of ["k_days","k_start","k_end","k_freq","k_wextra"]){$("#"+id).addEventListener("change",wPrev);$("#"+id).addEventListener("input",wPrev)}
-$("#k_area").innerHTML=AREAS.map(a=>`<option>${esc(a)}</option>`).join("");
+$("#k_area").innerHTML=AREAS.map(a=>`<option value="${esc(a)}">${esc(aName(a))}</option>`).join("");
 $("#k_tags").innerHTML=CTAGS.map(t=>`<label><input type="checkbox" name="k_tag" value="${esc(t)}">${esc(t)}</label>`).join("");
 const kTags=()=>[...document.querySelectorAll("input[name=k_tag]:checked")].map(i=>i.value);
 $("#clubForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#clubMsg");const g=k=>$("#k_"+k).value.trim();
