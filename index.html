@@ -874,7 +874,11 @@ const BIZ=[
 {name:"Repair My Device",area:"Barnton",cat:"Trades",trade:"Computer & phone repair",covers:["All"],where:"",about:"Phone, tablet, laptop and console repairs, often same day. Drop-off by appointment.",phone:"07931 394126",link:"https://www.repairmydevice.co.uk"},
 {name:"Northwich Computers",area:"Northwich town centre",cat:"Trades",trade:"Computer & phone repair",covers:["All"],where:"",about:"PC and laptop repairs, upgrades and IT support for homes and businesses.",phone:"",link:"http://www.northwichcomputers.com"},
 {name:"Geek I.T",area:"Cuddington & Sandiway",cat:"Trades",trade:"Computer & phone repair",covers:["All"],where:"",about:"Family-run computer, laptop and mobile device repairs.",phone:"07802 286738",link:""},
-{name:"Cheshire Mobiles",area:"Northwich town centre",cat:"Trades",trade:"Computer & phone repair",covers:["All"],where:"Shop 11, Northwich Market, Barons Quay",about:"Mobile phone repairs.",phone:"07878 843968",link:""}];
+{name:"Cheshire Mobiles",area:"Northwich town centre",cat:"Trades",trade:"Computer & phone repair",covers:["All"],where:"Shop 11, Northwich Market, Barons Quay",about:"Mobile phone repairs.",phone:"07878 843968",link:""},
+{name:"Techflow Drainage",area:"Winnington",cat:"Trades",trade:"Drains & gutters",covers:["All"],where:"",about:"Family-run, 24/7: drain unblocking, jetting, repairs and CCTV surveys.",phone:"01606 636101",link:"https://techflowdrainage.co.uk"},
+{name:"Pristine Clean & Clearing",area:"Cuddington & Sandiway",cat:"Trades",trade:"Drains & gutters",covers:["All"],where:"",about:"Family-run gutter clearing and exterior cleaning, using ground-level vacuum and hand clearance.",phone:"01606 883437",link:"https://pristinecleanengland.co.uk"},
+{name:"Clearview Cheshire External Cleaning",area:"Barnton",cat:"Trades",trade:"Drains & gutters",covers:["All"],where:"",about:"Gutter, roof and exterior cleaning for homes and businesses.",phone:"07977 469140",link:"https://clearviewcheshire.co.uk"},
+{name:"Bunby External Property Cleaning",area:"Rudheath",cat:"Trades",trade:"Drains & gutters",covers:["All"],where:"",about:"Gutter cleaning, roof cleaning and softwashing, plus pest control.",phone:"07929 294702",link:""}];
 const CTAGS=["Kids","Family","Sport","Walking","Music","Arts","Social","Learning","Outdoor","Support","Volunteering","Free"];
 
 const $=(s)=>document.querySelector(s);
@@ -1083,11 +1087,12 @@ function fillForm(p,d){
 // Local businesses = built-in BIZ plus changes saved in the database (collection "biz"), same rules as clubs.
 const BCATS=[["Food & drink","i-food","#c2410c","Food & drink"],["Hair & beauty","i-star","#b03a6f","Beauty"],["Health & fitness","i-sport","#4f7a30","Health"],["Kids & family","i-kids","#b4541a","Family"],["Leisure & days out","i-outdoor","#4f8a3c","Days out"],["Makers & crafts","i-theatre","#8a2f5f","Makers"],["Motoring","i-pin","#44546a","Motoring"],["Pets","i-family","#2b8496","Pets"],["Places to stay","i-star","#1f6f80","Stay"],["Professional services","i-book","#3d5a80","Services"],["Shops","i-market","#a8701a","Shop"],["Trades","i-tag","#1f7a8c","Trades"],["Weddings & events","i-music","#9a5b13","Events"]];
 const BF=["name","area","cat","trade","covers","regType","regNo","where","about","hours","phone","link","byBiz"];
-const TRADES=["Appliance repair","Builder","Cleaner","Computer & phone repair","Drains","Electrician","Fencing & paving","Flooring","Gardener & landscaper","Gas engineer","Handyman","Joiner & carpenter","Kitchens & bathrooms","Locksmith","Oven & carpet cleaning","Painter & decorator","Pest control","Plasterer","Plumbing & heating","Removals & clearance","Roofer","Tiler","Tree surgeon","Window cleaner","Windows & doors","Other trade"];
+const TRADES=["Appliance repair","Builder","Cleaner","Computer & phone repair","Drains & gutters","Electrician","Fencing & paving","Flooring","Gardener & landscaper","Gas engineer","Handyman","Joiner & carpenter","Kitchens & bathrooms","Locksmith","Oven & carpet cleaning","Painter & decorator","Pest control","Plasterer","Plumbing & heating","Removals & clearance","Roofer","Tiler","Tree surgeon","Window cleaner","Windows & doors","Other trade"];
 const coversTxt=b=>{const c=Array.isArray(b.covers)?b.covers:[];return c.includes("All")?"All of Northwich and the villages":c.length?c.map(aName).join(", "):""};
-const bizLabel=b=>b.cat==="Trades"?(b.trade||"Trades"):b.cat;
+const tName=t=>t==="Drains"?"Drains & gutters":t;
+const bizLabel=b=>b.cat==="Trades"?(tName(b.trade)||"Trades"):b.cat;
 const covered=(b,a)=>b.area===a||(Array.isArray(b.covers)&&(b.covers.includes(a)||b.covers.includes("All")));
-const catMatch=(b,c)=>!c||(c==="not:Trades"?b.cat!=="Trades":c.startsWith("t:")?b.cat==="Trades"&&b.trade===c.slice(2):b.cat===c);
+const catMatch=(b,c)=>!c||(c==="not:Trades"?b.cat!=="Trades":c.startsWith("t:")?b.cat==="Trades"&&tName(b.trade)===c.slice(2):b.cat===c);
 let dbBiz=[],bizOrig="";
 function mergeBiz(base,docs){
   const out=base.map(b=>({...b,_base:b.name}));const at=new Map(out.map((b,i)=>[b.name,i]));
@@ -1138,7 +1143,7 @@ function openBiz(name){
   if(b){$("#b_name").value=b.name;$("#b_area").value=b.area;$("#b_cat").value=b.cat;$("#b_where").value=b.where||"";$("#b_about").value=b.about||"";$("#b_hours").value=b.hours||"";$("#b_phone").value=b.phone||"";$("#b_link").value=b.link||""}
   if(!b&&AREAS.includes(preArea))$("#b_area").value=preArea;
   if(preTrade){$("#b_cat").value="Trades";$("#bizH").textContent="List your trade"}
-  if(b){$("#b_trade").value=b.trade||TRADES[0];$("#b_regType").value=b.regType||"";$("#b_regNo").value=b.regNo||""}
+  if(b){$("#b_trade").value=tName(b.trade)||TRADES[0];$("#b_regType").value=b.regType||"";$("#b_regNo").value=b.regNo||""}
   for(const i of document.querySelectorAll("input[name=b_cov]"))i.checked=!!(b&&Array.isArray(b.covers)&&b.covers.includes(i.value));
   bTradeUI();
   const adm=!!(canAdmin&&db);for(const id of ["b_role","b_email"]){$("#"+id).required=!adm;$("#"+id).closest(".grid2").hidden=adm}$("#b_priv").hidden=adm;

@@ -98,7 +98,8 @@ function bizCard(b) {
 }
 const coversTxt = (b) => { const c = Array.isArray(b.covers) ? b.covers : []; return c.includes('All') ? 'All of Northwich and the villages' : c.map(aName).join(', '); };
 const covered = (b, a) => b.area === a || (Array.isArray(b.covers) && (b.covers.includes(a) || b.covers.includes('All')));
-const bizLabel = (b) => (b.cat === 'Trades' ? (b.trade || 'Trades') : b.cat);
+const tName = (t) => (t === 'Drains' ? 'Drains & gutters' : t);
+const bizLabel = (b) => (b.cat === 'Trades' ? (tName(b.trade) || 'Trades') : b.cat);
 const bizIn = (name) => BIZ.filter((b) => b.cat !== 'Trades' && b.area === name).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 const tradesIn = (name) => BIZ.filter((b) => b.cat === 'Trades' && covered(b, name)).sort((a, b) => bizLabel(a).localeCompare(bizLabel(b)) || a.name.localeCompare(b.name));
 function bizLd(b) {
