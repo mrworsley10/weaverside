@@ -17,8 +17,9 @@ const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const dataStart = src.indexOf('const AREAS=');
 const dataEnd = src.indexOf('const $=');
 const ctx = {};
-vm.runInNewContext(src.slice(dataStart, dataEnd) + ';this.AREAS=AREAS;this.SEED=SEED;this.CLUBS=CLUBS;this.BIZ=BIZ;this.TBC=TBC;this.NOPAGE=NOPAGE;', ctx);
-const { AREAS, SEED, TBC, NOPAGE } = ctx;
+vm.runInNewContext(src.slice(dataStart, dataEnd) + ';this.AREAS=AREAS;this.SEED=SEED;this.CLUBS=CLUBS;this.BIZ=BIZ;this.TBC=TBC;this.NOPAGE=NOPAGE;this.ALABEL=ALABEL;', ctx);
+const { AREAS, SEED, TBC, NOPAGE, ALABEL } = ctx;
+const aName = (a) => (ALABEL && ALABEL[a]) || a;
 let CLUBS = ctx.CLUBS.slice(); // + edits, new and hidden clubs from Supabase with --remote
 let BIZ = ctx.BIZ.slice();     // + local businesses from Supabase (collection biz) with --remote
 const cfg = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8'), { window: cfg });
@@ -37,7 +38,7 @@ const fmt = (s, o) => pd(s).toLocaleDateString('en-GB', o);
 const t12 = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); };
 const okUrl = (u) => (/^https:\/\//.test(u || '') ? u : '');
 const ico = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
-const place = (w, a) => { const W = String(w || '').toLowerCase(), A = String(a || '').toLowerCase(); return !A || W.includes(A) || A.includes(W) ? (w || a) : w + ' · ' + a; };
+const place = (w, a) => { const W = String(w || '').toLowerCase(), A = String(a || '').toLowerCase(); return !A || W.includes(A) || A.includes(W) ? (w || aName(a)) : w + ' · ' + aName(a); };
 const CATS = [['Live music', 'i-music', '#c2410c', 'Music'], ['Music', 'i-music', '#c2410c', 'Music'], ['Theatre', 'i-theatre', '#8a2f5f', 'Theatre'], ['Arts', 'i-theatre', '#8a2f5f', 'Arts'], ['Markets', 'i-market', '#a8701a', 'Market'], ['Food & drink', 'i-food', '#c2410c', 'Food'], ['Sport', 'i-sport', '#1f6f80', 'Sport'], ['Walking', 'i-walk', '#4f7a30', 'Walking'], ['Kids', 'i-kids', '#b4541a', 'Kids'], ['Family', 'i-family', '#2b8496', 'Family'], ['Outdoor', 'i-outdoor', '#4f8a3c', 'Outdoors'], ['Learning', 'i-book', '#3d5a80', 'Learn'], ['Social', 'i-chat', '#7a4e3a', 'Social']];
 const keyE = (e) => 'e-' + slug(e.id);
 const keyC = (c) => 'c-' + slug(c.name + '-' + c.area);
@@ -49,7 +50,7 @@ const art = (tags, k) => {
   return `<div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div>`;
 };
 const hasPage = (a) => !!villages[a];
-const placeH = (w, a) => { const W = String(w || '').trim(); if (!hasPage(a)) return esc(place(w, a)); const l = `<a href="/${slug(a)}/">${esc(a)}</a>`; return !W || W.toLowerCase() === String(a).toLowerCase() ? l : esc(W) + ' · ' + l; };
+const placeH = (w, a) => { const W = String(w || '').trim(); if (!hasPage(a)) return esc(place(w, a)); const l = `<a href="/${slug(a)}/">${esc(aName(a))}</a>`; return !W || W.toLowerCase() === String(a).toLowerCase() ? l : esc(W) + ' · ' + l; };
 // Christmas page: festive events from mid November to Twelfth Night
 const FESTIVE = /christmas|xmas|santa|festive|panto|carol|nativity|christingle|crib service|advent|wreath|grotto|reindeer|yule|bauble|sleigh|light trail|lights switch|winter wonderland/i;
 const isFestive = (e) => FESTIVE.test([e.title, e.desc, e.extra].join(' '));
@@ -93,9 +94,9 @@ function bizCard(b) {
   const tel = b.phone ? 'tel:' + String(b.phone).replace(/[^0-9+]/g, '') : '';
   const dq = b.cat === 'Trades' || !b.where ? '' : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([b.name, b.where, /northwich/i.test(b.where) || b.area === 'Northwich town centre' ? 'Northwich' : b.area, 'Cheshire'].join(', '));
   const dirs = [tel ? `<a class="call" href="${esc(tel)}">${ico('i-phone')}${esc(b.phone)}</a>` : '', link ? `<a href="${esc(link)}" rel="noopener">${ico('i-globe')}${/facebook\.com/i.test(link) ? 'Facebook' : 'Website'}</a>` : '', dq ? `<a href="${esc(dq)}" rel="noopener">${ico('i-pin')}Directions</a>` : ''].filter(Boolean);
-  return `<article class="ev club"><div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div><div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}</div>${b.regType && b.regNo ? `<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>` : ''}<div class="ven">${ico('i-pin')}<span>${b.cat === 'Trades' ? 'Based in ' + esc(b.area) : (b.where && b.where.toLowerCase() !== String(b.area).toLowerCase() ? esc(b.where) + '<br>' : '') + placeH('', b.area)}</span></div>${coversTxt(b) ? `<div class="meta">Covers: ${esc(coversTxt(b))}</div>` : ''}${b.hours ? `<div class="when">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${dirs.length ? `<div class="bact">${dirs.join('')}</div>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
+  return `<article class="ev club"><div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div><div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}</div>${b.regType && b.regNo ? `<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>` : ''}<div class="ven">${ico('i-pin')}<span>${b.cat === 'Trades' ? 'Based in ' + esc(aName(b.area)) : (b.where && b.where.toLowerCase() !== String(b.area).toLowerCase() ? esc(b.where) + '<br>' : '') + placeH('', b.area)}</span></div>${coversTxt(b) ? `<div class="meta">Covers: ${esc(coversTxt(b))}</div>` : ''}${b.hours ? `<div class="when">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${dirs.length ? `<div class="bact">${dirs.join('')}</div>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
 }
-const coversTxt = (b) => { const c = Array.isArray(b.covers) ? b.covers : []; return c.includes('All') ? 'All of Northwich and the villages' : c.join(', '); };
+const coversTxt = (b) => { const c = Array.isArray(b.covers) ? b.covers : []; return c.includes('All') ? 'All of Northwich and the villages' : c.map(aName).join(', '); };
 const covered = (b, a) => b.area === a || (Array.isArray(b.covers) && (b.covers.includes(a) || b.covers.includes('All')));
 const bizLabel = (b) => (b.cat === 'Trades' ? (b.trade || 'Trades') : b.cat);
 const bizIn = (name) => BIZ.filter((b) => b.cat !== 'Trades' && b.area === name).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
@@ -149,8 +150,8 @@ function villagePage(name) {
   const start = (e) => (e.run ? e.run[0] : (e.dates || []).find((d) => d >= todayIso)) || '';
   const events = eventsIn(name).sort((a, b) => start(a).localeCompare(start(b)));
   const clubs = clubsIn(name);
-  const title = `What's on in ${name} – events, clubs and groups | Weaverside`;
-  const desc = `Events, clubs and things to do in ${name}, near Northwich: ${events.length} upcoming event${events.length === 1 ? '' : 's'} and ${clubs.length} local club${clubs.length === 1 ? '' : 's'} and groups.`;
+  const title = `What's on in ${aName(name)} – events, clubs and groups | Weaverside`;
+  const desc = `Events, clubs and things to do in ${aName(name)}, near Northwich: ${events.length} upcoming event${events.length === 1 ? '' : 's'} and ${clubs.length} local club${clubs.length === 1 ? '' : 's'} and groups.`;
   const ld = [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Villages', item: SITE + '/villages/' }, { '@type': 'ListItem', position: 3, name, item: url }] },
     ...events.flatMap((e) => eventLd(e, url)),
@@ -162,29 +163,29 @@ function villagePage(name) {
 ${header(false)}
 <main>
 <div class="vh"><div class="wrap">
-  <p class="crumb"><a href="/">Weaverside</a> › <a href="/villages/">Villages</a> › ${esc(name)}</p>
-  <h1>What's on in ${esc(name)}</h1>
+  <p class="crumb"><a href="/">Weaverside</a> › <a href="/villages/">Villages</a> › ${esc(aName(name))}</p>
+  <h1>What's on in ${esc(aName(name))}</h1>
   ${v.intro.map((p) => `<p>${esc(p)}</p>`).join('\n  ')}
   ${name === 'Northwich town centre' ? '<p class="xmas wk"><a href="/northwich-this-weekend/">What\'s on in town this weekend</a></p>' : ''}
 </div></div>
 <section class="band"><div class="wrap">
-  <h2>Coming up in ${esc(name)}</h2>
-  ${events.length ? `<div class="grid">${events.map(eventCard).join('\n')}</div>` : `<p class="empty">Nothing listed in ${esc(name)} right now. Know of something? <a href="/#add">Add an event</a>.</p>`}
-  <p style="margin-top:14px"><a href="/#whats-on">See everything on around Northwich</a> · ${events.some(isFestive) ? '<a href="/christmas/">All Christmas events</a> · ' : ''}<a href="/#add">Add a ${esc(name)} event</a></p>
+  <h2>Coming up in ${esc(aName(name))}</h2>
+  ${events.length ? `<div class="grid">${events.map(eventCard).join('\n')}</div>` : `<p class="empty">Nothing listed in ${esc(aName(name))} right now. Know of something? <a href="/#add">Add an event</a>.</p>`}
+  <p style="margin-top:14px"><a href="/#whats-on">See everything on around Northwich</a> · ${events.some(isFestive) ? '<a href="/christmas/">All Christmas events</a> · ' : ''}<a href="/#add">Add a ${esc(aName(name))} event</a></p>
 </div></section>
 <section class="band"><div class="wrap">
-  <h2>Clubs in ${esc(name)}</h2>
+  <h2>Clubs in ${esc(aName(name))}</h2>
   ${clubs.length ? `<div class="grid">${clubs.map(clubCard).join('\n')}</div>` : `<p class="empty">No clubs listed yet.</p>`}
-  <p style="margin-top:14px">Run a club in ${esc(name)}? <a href="/#club:area=${encodeURIComponent(name)}">Get it listed free</a>.</p>
+  <p style="margin-top:14px">Run a club in ${esc(aName(name))}? <a href="/#club:area=${encodeURIComponent(name)}">Get it listed free</a>.</p>
 </div></section>
 <section class="band"><div class="wrap">
-  <h2>Local businesses in ${esc(name)}</h2>
-  ${bizIn(name).length ? `<div class="grid">${bizIn(name).map(bizCard).join('\n')}</div>` : `<p class="empty">No local businesses listed in ${esc(name)} yet.</p>`}
-  <p style="margin-top:14px">Run an independent business in ${esc(name)}? <a href="/#business:area=${encodeURIComponent(name)}">List it free</a> · <a href="/local-businesses/">All local businesses</a></p>
-  <h2 style="margin-top:28px">Tradespeople covering ${esc(name)}</h2>
-  ${tradesIn(name).length ? `<div class="grid">${tradesIn(name).map(bizCard).join('\n')}</div>` : `<p class="empty">No tradespeople listed for ${esc(name)} yet.</p>`}
-  <p style="margin-top:14px">Electrician, plumber, builder or gardener working in ${esc(name)}? <a href="/#business:trade">List your trade free</a> · <a href="/#trades">Find a tradesperson</a></p>
-  <p class="nearby"><b>Other villages:</b> ${others.map((n) => `<a href="/${slug(n)}/">${esc(n)}</a>`).join(' · ')}</p>
+  <h2>Local businesses in ${esc(aName(name))}</h2>
+  ${bizIn(name).length ? `<div class="grid">${bizIn(name).map(bizCard).join('\n')}</div>` : `<p class="empty">No local businesses listed in ${esc(aName(name))} yet.</p>`}
+  <p style="margin-top:14px">Run an independent business in ${esc(aName(name))}? <a href="/#business:area=${encodeURIComponent(name)}">List it free</a> · <a href="/local-businesses/">All local businesses</a></p>
+  <h2 style="margin-top:28px">Tradespeople covering ${esc(aName(name))}</h2>
+  ${tradesIn(name).length ? `<div class="grid">${tradesIn(name).map(bizCard).join('\n')}</div>` : `<p class="empty">No tradespeople listed for ${esc(aName(name))} yet.</p>`}
+  <p style="margin-top:14px">Electrician, plumber, builder or gardener working in ${esc(aName(name))}? <a href="/#business:trade">List your trade free</a> · <a href="/#trades">Find a tradesperson</a></p>
+  <p class="nearby"><b>Other villages:</b> ${others.map((n) => `<a href="/${slug(n)}/">${esc(aName(n))}</a>`).join(' · ')}</p>
 </div></section>
 </main>
 ${FOOTER}
@@ -198,7 +199,7 @@ function villagesIndex() {
   const title = "Northwich and its villages – what's on near you | Weaverside";
   const desc = `Events, clubs and groups in Northwich and ${names.length - 1} nearby villages, from Anderton and Barnton to Davenham, Weaverham and Delamere.`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Villages', item: url }] }];
-  const items = names.map((n) => `<li><a href="/${slug(n)}/"><b>${esc(n)}</b><span>${esc(countsText(eventsIn(n).length, clubsIn(n).length))}</span><p>${esc(villages[n].intro[0].split(/(?<=\.)\s/)[0])}</p></a></li>`);
+  const items = names.map((n) => `<li><a href="/${slug(n)}/"><b>${esc(aName(n))}</b><span>${esc(countsText(eventsIn(n).length, clubsIn(n).length))}</span><p>${esc(villages[n].intro[0].split(/(?<=\.)\s/)[0])}</p></a></li>`);
   return `${head(title, desc, url, ld)}
 ${header(true)}
 <main>
@@ -247,7 +248,7 @@ ${header(false)}
   <p class="crumb"><a href="/">Weaverside</a> › Christmas events</p>
   <h1>Christmas events around Northwich</h1>
   <p>Santa visits, light trails, pantos, carol services, markets and festive workshops in Northwich and the villages around it, gathered in one place and updated every night.</p>
-  ${places.length ? `<p class="nearby"><b>Jump to a village:</b> ${places.map((p) => `<a href="/${slug(p)}/">${esc(p)}</a>`).join(' · ')}</p>` : ''}
+  ${places.length ? `<p class="nearby"><b>Jump to a village:</b> ${places.map((p) => `<a href="/${slug(p)}/">${esc(aName(p))}</a>`).join(' · ')}</p>` : ''}
 </div></div>
 ${runs.length ? `<section class="band"><div class="wrap">
   <h2>On through the season</h2>
@@ -380,7 +381,7 @@ ${header(false)}
   <h1>Local businesses in Northwich and the villages</h1>
   <p>Independent shops, cafés, trades and services, from the town centre to the villages. Every listing is free, and we don't list national chains or run adverts.</p>
   <p><a class="btn alt" style="text-decoration:none;display:inline-block" href="/#business">List your business free</a> &nbsp; <a href="/#businesses">Search and filter</a></p>
-  <p class="nearby"><b>Jump to:</b> <a href="#tradespeople">Tradespeople</a> · ${areas.map((a) => `<a href="#${slug(a)}">${esc(a)}</a>`).join(' · ')}</p>
+  <p class="nearby"><b>Jump to:</b> <a href="#tradespeople">Tradespeople</a> · ${areas.map((a) => `<a href="#${slug(a)}">${esc(aName(a))}</a>`).join(' · ')}</p>
 </div></div>
 ${(() => { const T = BIZ.filter((b) => b.cat === 'Trades'); const kinds = [...new Set(T.map(bizLabel))].sort(); return `<section class="band" id="tradespeople"><div class="wrap">
   <h2>Tradespeople</h2>
@@ -389,9 +390,9 @@ ${(() => { const T = BIZ.filter((b) => b.cat === 'Trades'); const kinds = [...ne
   <p style="margin-top:14px"><a class="btn alt" style="text-decoration:none;display:inline-block" href="/#business:trade">List your trade free</a></p>
 </div></section>`; })()}
 ${areas.map((a) => `<section class="band" id="${slug(a)}"><div class="wrap">
-  <h2>${esc(a)}</h2>
+  <h2>${esc(aName(a))}</h2>
   <div class="grid">${bizIn(a).map(bizCard).join('\n')}</div>
-  <p style="margin-top:14px"><a href="/${slug(a)}/">What's on in ${esc(a)}</a></p>
+  <p style="margin-top:14px"><a href="/${slug(a)}/">What's on in ${esc(aName(a))}</a></p>
 </div></section>`).join('\n')}
 </main>
 ${FOOTER}
