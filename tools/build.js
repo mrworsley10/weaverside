@@ -74,9 +74,11 @@ function eventCard(e, linkArea) {
 <p style="margin:8px 0">${esc(e.desc)}</p>${e.extra ? `<p style="margin:0 0 8px">${esc(e.extra)}</p>` : ''}
 <div class="tags">${(e.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>${link ? `<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">More info</a></p>` : ''}</div></article>`;
 }
+const okEmail = (v) => (/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(v || '') ? String(v).trim() : '');
+const emEnc = (v) => Buffer.from(String(v).split('').reverse().join('')).toString('base64');
 function clubCard(c) {
   const link = okUrl(c.link);
-  return `<article class="ev club${photoUrl(PHOTOS[keyC(c)]) ? ' hasph' : ''}">${art(c.tags, keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when === TBC ? ' tbc' : ''}">${ico('i-clock')}<span>${esc(c.when)}${c.when === TBC ? ` · <a href="${esc(claimUrl(c))}">Know the times? Tell us</a>` : ''}</span></div><div class="ven">${ico('i-pin')}<span>${esc(place(c.where, c.area))}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>${link ? `<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>` : ''}<p class="claim">${c.byClub ? `<span class="byc">✓ Listed by the club</span> · <a href="${esc(claimUrl(c))}">Update this listing</a>` : `<a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a>`}</p></div></article>`;
+  return `<article class="ev club${photoUrl(PHOTOS[keyC(c)]) ? ' hasph' : ''}">${art(c.tags, keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when === TBC ? ' tbc' : ''}">${ico('i-clock')}<span>${esc(c.when)}${c.when === TBC ? ` · <a href="${esc(claimUrl(c))}">Know the times? Tell us</a>` : ''}</span></div><div class="ven">${ico('i-pin')}<span>${esc(place(c.where, c.area))}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>${link || okEmail(c.pemail) ? `<p style="margin:8px 0 0">${[link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a>` : '', okEmail(c.pemail) ? `<a href="#" data-em="${esc(emEnc(okEmail(c.pemail)))}">Email the club</a>` : ''].filter(Boolean).join(' · ')}</p>` : ''}<p class="claim">${c.byClub ? `<span class="byc">✓ Listed by the club</span> · <a href="${esc(claimUrl(c))}">Update this listing</a>` : `<a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a>`}</p></div></article>`;
 }
 function eventLd(e, url) {
   const loc = { '@type': 'Place', name: e.venue || e.area, address: { '@type': 'PostalAddress', addressLocality: e.area, addressRegion: 'Cheshire', addressCountry: 'GB' } };
@@ -93,7 +95,7 @@ function bizCard(b) {
   const link = okUrl(b.link); const u = '/#business:' + encodeURIComponent(b.name);
   const tel = b.phone ? 'tel:' + String(b.phone).replace(/[^0-9+]/g, '') : '';
   const dq = !b.where ? '' : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([b.name, b.where, /northwich/i.test(b.where) || b.area === 'Northwich town centre' ? 'Northwich' : b.area, 'Cheshire'].join(', '));
-  const dirs = [tel ? `<a class="call" href="${esc(tel)}">${ico('i-phone')}${esc(b.phone)}</a>` : '', link ? `<a href="${esc(link)}" rel="noopener">${ico('i-globe')}${/facebook\.com/i.test(link) ? 'Facebook' : 'Website'}</a>` : '', dq ? `<a href="${esc(dq)}" rel="noopener">${ico('i-pin')}Directions</a>` : ''].filter(Boolean);
+  const dirs = [tel ? `<a class="call" href="${esc(tel)}">${ico('i-phone')}${esc(b.phone)}</a>` : '', link ? `<a href="${esc(link)}" rel="noopener">${ico('i-globe')}${/facebook\.com/i.test(link) ? 'Facebook' : 'Website'}</a>` : '', okEmail(b.pemail) ? `<a href="#" data-em="${esc(emEnc(okEmail(b.pemail)))}">${ico('i-mail')}Email</a>` : '', dq ? `<a href="${esc(dq)}" rel="noopener">${ico('i-pin')}Directions</a>` : ''].filter(Boolean);
   return `<article class="ev club"><div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div><div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}${alsoTxt(b) ? `<span class="also"> · also ${esc(alsoTxt(b))}</span>` : ''}</div>${b.regType && b.regNo ? `<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>` : ''}<div class="ven">${ico('i-pin')}<span>${b.cat === 'Trades' && !b.where ? 'Based in ' + esc(aName(b.area)) : (b.where && b.where.toLowerCase() !== String(b.area).toLowerCase() ? esc(b.where) + '<br>' : '') + placeH('', b.area)}</span></div>${coversTxt(b) ? `<div class="meta">Covers: ${esc(coversTxt(b))}</div>` : ''}${b.hours ? `<div class="when">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${dirs.length ? `<div class="bact">${dirs.join('')}</div>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
 }
 const coversTxt = (b) => { const c = Array.isArray(b.covers) ? b.covers : []; return c.includes('All') ? 'All of Northwich and the villages' : c.map(aName).join(', '); };
@@ -142,6 +144,7 @@ const head = (title, desc, url, ld) => `<!DOCTYPE html>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <style>${style}${EXTRA_CSS}
 </style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-em]');if(!a)return;e.preventDefault();try{location.href='mailto:'+atob(a.dataset.em).split('').reverse().join('')}catch(x){}});</script>
 </head><body>
 ${icons}`;
 const countsText = (n, c) => `${n ? `${n} upcoming event${n === 1 ? '' : 's'}` : 'No events listed yet, add one'} · ${c ? `${c} club${c === 1 ? '' : 's'}` : 'no clubs listed yet'}`;
@@ -474,7 +477,7 @@ ${urls.map((u, i) => `  <url><loc>${u}</loc><changefreq>daily</changefreq></url>
 // ---- published events + photos from Supabase (public, read-only) ----
 // Same rules as mergeClubs in index.html: base=<built-in name> edits or hides it; no base = new club.
 function mergeClubs(base, docs) {
-  const F = ['name', 'area', 'when', 'where', 'who', 'link', 'tags', 'byClub'];
+  const F = ['name', 'area', 'when', 'where', 'who', 'link', 'pemail', 'tags', 'byClub'];
   const out = base.map((c) => ({ ...c })); const at = new Map(out.map((c, i) => [c.name, i]));
   for (const d of docs) {
     const v = {}; for (const k of F) if (d[k] !== undefined) v[k] = d[k];
@@ -486,7 +489,7 @@ function mergeClubs(base, docs) {
 }
 
 function mergeBiz(base, docs) {
-  const F = ['name', 'area', 'cat', 'trade', 'trades', 'cats', 'covers', 'regType', 'regNo', 'where', 'about', 'hours', 'phone', 'link', 'byBiz'];
+  const F = ['name', 'area', 'cat', 'trade', 'trades', 'cats', 'covers', 'regType', 'regNo', 'where', 'about', 'hours', 'phone', 'pemail', 'link', 'byBiz'];
   const out = base.map((b) => ({ ...b })); const at = new Map(out.map((b, i) => [b.name, i]));
   for (const d of docs) {
     const v = {}; for (const k of F) if (d[k] !== undefined) v[k] = d[k];
