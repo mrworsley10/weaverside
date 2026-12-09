@@ -101,7 +101,8 @@ const covered = (b, a) => b.area === a || (Array.isArray(b.covers) && (b.covers.
 const TOLD = { 'Drains': 'Drains & gutters', 'Fencing & paving': 'Landscaping, fencing & paving', 'Gardener & landscaper': 'Gardener' };
 const tName = (t) => TOLD[t] || t;
 const allTrades = (b) => [b.trade, ...(Array.isArray(b.trades) ? b.trades : [])].filter(Boolean).map(tName).filter((t, i, a) => a.indexOf(t) === i);
-const alsoTxt = (b) => (b.cat === 'Trades' ? allTrades(b).slice(1).join(', ') : '');
+const allCats = (b) => [b.cat, ...(b.cat !== 'Trades' && Array.isArray(b.cats) ? b.cats : [])].filter((c, i, a) => c && a.indexOf(c) === i);
+const alsoTxt = (b) => (b.cat === 'Trades' ? allTrades(b).slice(1).join(', ') : allCats(b).slice(1).join(', '));
 const bizLabel = (b) => (b.cat === 'Trades' ? (tName(b.trade) || 'Trades') : b.cat);
 const bizIn = (name) => BIZ.filter((b) => b.cat !== 'Trades' && b.area === name).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 const tradesIn = (name) => BIZ.filter((b) => b.cat === 'Trades' && (b.area === name || (Array.isArray(b.covers) && b.covers.includes(name)))).sort((a, b) => bizLabel(a).localeCompare(bizLabel(b)) || a.name.localeCompare(b.name));
@@ -429,7 +430,7 @@ function mergeClubs(base, docs) {
 }
 
 function mergeBiz(base, docs) {
-  const F = ['name', 'area', 'cat', 'trade', 'trades', 'covers', 'regType', 'regNo', 'where', 'about', 'hours', 'phone', 'link', 'byBiz'];
+  const F = ['name', 'area', 'cat', 'trade', 'trades', 'cats', 'covers', 'regType', 'regNo', 'where', 'about', 'hours', 'phone', 'link', 'byBiz'];
   const out = base.map((b) => ({ ...b })); const at = new Map(out.map((b, i) => [b.name, i]));
   for (const d of docs) {
     const v = {}; for (const k of F) if (d[k] !== undefined) v[k] = d[k];
