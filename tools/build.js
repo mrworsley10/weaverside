@@ -117,7 +117,7 @@ const header = (cur) => `<header class="top">
   ${LOGO}
   <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/#businesses"><span class="nlg">Local businesses</span><span class="nsm">Businesses</span></a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add-yours">Add yours</a></nav>
 </header>`;
-const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="/local-businesses/" style="color:#d8eef1">Local businesses</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/g/1Mg6BNxGvW/" rel="noopener" style="color:#d8eef1">Join our Facebook group</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
+const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="/for-businesses/" style="color:#d8eef1">For businesses</a> · <a href="/local-businesses/" style="color:#d8eef1">Local businesses</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/g/1Mg6BNxGvW/" rel="noopener" style="color:#d8eef1">Join our Facebook group</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
 const EXTRA_CSS = `
 .vh{background:linear-gradient(var(--sky1),var(--bg));padding:clamp(24px,4vw,48px) max(5vw,16px) 8px}
 .vh h1{margin:0 0 10px}.vh p{max-width:70ch;font-size:17px;line-height:1.6;margin:0 0 10px}
@@ -373,6 +373,55 @@ ${FOOTER}
 `;
 }
 
+function forBusinessesPage() {
+  const url = `${SITE}/for-businesses/`;
+  const title = 'For local businesses: get listed free | Weaverside';
+  const desc = 'List your independent business or trade on Weaverside for free, keep your listing up to date, and get a website or social media help from Little Lighthouse Digital.';
+  const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'For businesses', item: url }] }];
+  return `${head(title, desc, url, ld)}
+${header(false)}
+<main>
+<div class="vh"><div class="wrap">
+  <p class="crumb"><a href="/">Weaverside</a> › For businesses</p>
+  <h1>For local businesses</h1>
+  <p>Weaverside is a free guide to Northwich and the villages around it: what's on, local clubs, and independent shops, cafés, services and tradespeople. It's a community project run by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral&amp;utm_campaign=for-businesses">Little Lighthouse Digital</a>, a local web and social media studio. Listing is free and always will be, and we never sell places in the list.</p>
+</div></div>
+<section class="band"><div class="wrap">
+  <h2>Get your business listed, free</h2>
+  <p><b>Not listed yet?</b> <a href="/#business">List your business</a> or, if you're a tradesperson, <a href="/#business:trade">list your trade</a> with the areas you cover. We list independent, locally run businesses only: no national chains or franchises. Most listings go live within a day.</p>
+  <p><b>Already on Weaverside?</b> Find yourself on the <a href="/local-businesses/">local businesses page</a> and tap <b>Update this listing</b> to add your phone number, opening hours or a better description.</p>
+  <p><b>Running an event?</b> Workshops, open days, tastings, charity nights and Christmas events can go on What's on too: <a href="/#add">add an event</a>. Events are the best way to get noticed, as they're shared in our weekend round-ups.</p>
+  <h3 class="mh">Tips for a great listing</h3>
+  <ul>
+    <li>Add a phone number or a link people can use straight away. Listings with a <b>Call</b> button get used.</li>
+    <li>Say what you do in plain words, and what makes you different.</li>
+    <li>Tradespeople: tick the areas you really cover, and add your Gas Safe, NICEIC or other registration number so it shows on your card.</li>
+    <li>Got a good landscape photo of your shop or work? <a href="/#contact">Send us a message</a> and we'll add it.</li>
+  </ul>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>Want more than a listing?</h2>
+  <p>Lots of local businesses rely on a Facebook page or a listing on someone else's site, which makes them hard to find on Google and easy to lose. <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral&amp;utm_campaign=for-businesses">Little Lighthouse Digital</a>, the team behind Weaverside, builds simple, good-looking websites for small businesses and tradespeople, and looks after social media for businesses that haven't got time.</p>
+  <ul>
+    <li>A clear, mobile-friendly website with your services, prices, hours and a way to get in touch</li>
+    <li>Set up so people can find you on Google, including Google Maps</li>
+    <li>Easy to keep up to date yourself, with no tie-ins</li>
+    <li>Regular posts and reels on Facebook and Instagram, made for you</li>
+  </ul>
+  <div class="grid2" style="margin:14px 0">
+    <div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px"><b style="font-size:18px">Website from £199</b><p style="margin:6px 0 0">One-off price for up to 3 pages: what you do, prices or a menu, and how to get in touch. Looks great on phones. No hosting fees and no tie-ins: it lives on your own Google account, so it's yours to keep. Bigger sites with a contact form and photo gallery from £349.</p></div>
+    <div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px"><b style="font-size:18px">Social media from £149 a month</b><p style="margin:6px 0 0">Posts and reels made for you and posted at the best times. You approve each one with a tap.</p></div>
+  </div>
+  <p>Our work includes this website and the social media for <a href="https://thedoodleknot.co.uk">The Doodle Knot</a>, a dog grooming boutique on Witton Street.</p>
+  <p>Your free Weaverside listing doesn't depend on any of this: it stays free whether or not you use us.</p>
+  <p style="margin-top:14px"><a class="btn" style="display:inline-block;text-decoration:none;margin:0 8px 8px 0" href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral&amp;utm_campaign=for-businesses">Talk to Little Lighthouse Digital</a> <a class="btn alt" style="display:inline-block;text-decoration:none;margin:0 8px 8px 0" href="/#contact">Send us a message</a></p>
+</div></section>
+</main>
+${FOOTER}
+</body></html>
+`;
+}
+
 function bizPage() {
   const url = `${SITE}/local-businesses/`;
   const areas = AREAS.filter((a) => !NOPAGE.includes(a) && bizIn(a).length);
@@ -400,6 +449,13 @@ ${areas.map((a) => `<section class="band" id="${slug(a)}"><div class="wrap">
   <div class="grid">${bizIn(a).map(bizCard).join('\n')}</div>
   <p style="margin-top:14px"><a href="/${slug(a)}/">What's on in ${esc(aName(a))}</a></p>
 </div></section>`).join('\n')}
+<section class="band"><div class="wrap">
+  <div style="border:2px dashed var(--line);border-radius:14px;padding:16px">
+    <h2 style="margin-top:0">Run a local business?</h2>
+    <p>Get listed free: <a href="/#business">list your business</a> or <a href="/#business:trade">list your trade</a>.</p>
+    <p style="margin-bottom:0"><b>No website yet?</b> Little Lighthouse Digital, who run Weaverside, build them for local businesses from £199. <a href="/for-businesses/">See what's included</a>.</p>
+  </div>
+</div></section>
 </main>
 ${FOOTER}
 </body></html>
@@ -407,7 +463,7 @@ ${FOOTER}
 }
 
 function sitemap() {
-  const urls = [SITE + '/', SITE + '/northwich-this-weekend/', SITE + '/villages/', SITE + '/christmas/', SITE + '/for-clubs/', SITE + '/local-businesses/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
+  const urls = [SITE + '/', SITE + '/northwich-this-weekend/', SITE + '/villages/', SITE + '/christmas/', SITE + '/for-clubs/', SITE + '/for-businesses/', SITE + '/local-businesses/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u, i) => `  <url><loc>${u}</loc><changefreq>daily</changefreq></url>`).join('\n')}
@@ -493,6 +549,8 @@ async function pullRemote() {
   fs.writeFileSync(path.join(ROOT, 'christmas', 'index.html'), christmasPage());
   fs.mkdirSync(path.join(ROOT, 'for-clubs'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'for-clubs', 'index.html'), forClubsPage());
+  fs.mkdirSync(path.join(ROOT, 'for-businesses'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'for-businesses', 'index.html'), forBusinessesPage());
   fs.mkdirSync(path.join(ROOT, 'local-businesses'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'local-businesses', 'index.html'), bizPage());
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap());

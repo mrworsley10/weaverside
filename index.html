@@ -125,6 +125,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 }
 .dupe{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fff4d6;border:1px solid #f0d58a;font-size:.92em}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--river2);text-decoration:underline;cursor:pointer;min-height:0;width:auto}
+.ad-note{font-size:15px;border-left:3px solid var(--line);padding:4px 0 4px 10px;color:var(--soft)}.ad-note a{font-weight:600}
 </style>
 <meta name="description" content="Free guide to what's on in Northwich and the villages around it: events this weekend, Christmas events, and 150 local clubs and groups to join, from Hartford to Weaverham.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Weaverside"><meta property="og:title" content="Weaverside: what's on in Northwich and the villages"><meta property="og:description" content="Events, clubs and things to do in Northwich town centre and the villages around it, all in one place."><meta property="og:url" content="https://weaverside.co.uk/"><meta property="og:image" content="https://weaverside.co.uk/share-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -261,6 +262,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 <section id="v-business" hidden><div class="band"><div class="wrap" style="max-width:720px">
   <h2 id="bizH">List your business</h2>
   <p id="bizP">Run an independent business in or around Northwich? Tell us about it and we'll list it free, usually within a day. We list independent, locally run businesses only: no national chains or franchises.</p>
+  <p id="bizUp" class="ad-note" hidden>Want more than a listing? Little Lighthouse Digital, the team behind Weaverside, builds websites for local businesses from £199. <a href="/for-businesses/">See what's included</a>.</p>
   <form id="bizForm" class="panel">
     <label for="b_name">Business name</label><input id="b_name" required>
     <div class="grid2"><div><label for="b_area">Area</label><select id="b_area"></select></div><div><label for="b_cat">Type of business</label><select id="b_cat"></select></div></div>
@@ -338,7 +340,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
   <div class="panel" style="margin-top:14px"><h3>Added by you</h3><div id="mine"></div></div>
 </div></div></section>
 </main>
-<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="#businesses" style="color:#d8eef1">Local businesses</a> · <a href="#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/g/1Mg6BNxGvW/" rel="noopener" style="color:#d8eef1">Join our Facebook group</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>
+<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="/for-businesses/" style="color:#d8eef1">For businesses</a> · <a href="#businesses" style="color:#d8eef1">Local businesses</a> · <a href="#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/g/1Mg6BNxGvW/" rel="noopener" style="color:#d8eef1">Join our Facebook group</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>
 
 <script>
 {
@@ -1366,7 +1368,7 @@ function renderBiz(){
   $("#bTrades").setAttribute("aria-pressed",String(c==="Trades"||c.startsWith("t:")));$("#bShops").setAttribute("aria-pressed",String(c==="not:Trades"));
   $("#bCount").innerHTML=isT?(here?here+(here===1?" tradesperson":" tradespeople")+(a?" based in "+esc(aName(a)):"")+". ":"No tradespeople"+(a?" based in "+esc(aName(a)):"")+" yet. ")+(extra.length?(bWide?`Also showing ${extra.length} from around Northwich who cover ${esc(aName(a))}. <button type="button" class="linkbtn" id="bWideBtn">Show only ${esc(aName(a))}</button> `:`<button type="button" class="linkbtn" id="bWideBtn">Show ${extra.length} more from around Northwich who cover ${esc(aName(a))}</button> `):"")+"Always get a quote and check registrations before you hire.":esc(list.length+" of "+ALL.length+" businesses"+(a?" based in "+aName(a):"")+". Details can change, so check with the business before you go.");
   const wb=$("#bWideBtn");if(wb)wb.onclick=()=>{bWide=!bWide;renderBiz()};
-  $("#bizList").innerHTML=list.map(bizCard).join("")+`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>${isT?"A local tradesperson?":"Run a local business?"}</h3><p>${isT?"Electricians, plumbers, builders, gardeners and more can list free, with the areas they cover.":"Independent shops, cafés, trades and services can list free."}</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="${isT?"#business:trade":"#business"}">${isT?"List your trade":"List your business"}</a><p style="margin:12px 0 0">No website yet? <a href="/for-clubs/">Websites from £199</a>.</p></article>`;
+  $("#bizList").innerHTML=list.map(bizCard).join("")+`<article class="ev" style="border:2px dashed var(--line);background:transparent;display:block;padding:16px"><h3>${isT?"A local tradesperson?":"Run a local business?"}</h3><p>${isT?"Electricians, plumbers, builders, gardeners and more can list free, with the areas they cover.":"Independent shops, cafés, trades and services can list free."}</p><a class="btn alt" style="display:inline-block;text-decoration:none" href="${isT?"#business:trade":"#business"}">${isT?"List your trade":"List your business"}</a><p class="ad-note" style="margin:12px 0 0"><b>No website yet?</b> Little Lighthouse Digital, who run Weaverside, build them for local businesses from £199. <a href="/for-businesses/">See what's included</a>.</p></article>`;
   for(const btn of document.querySelectorAll("[data-bedit]"))btn.onclick=()=>{location.hash="#business:"+encodeURIComponent(btn.dataset.bedit)};
   for(const btn of document.querySelectorAll("[data-bhide]"))btn.onclick=async()=>{const b=bizAll().find(x=>x.name===btn.dataset.bhide);if(!b||!db||!canAdmin)return;
     if(!btn.dataset.sure){btn.dataset.sure="1";btn.textContent="Press again to hide";setTimeout(()=>{delete btn.dataset.sure;btn.textContent="Hide"},4000);return}
@@ -1394,7 +1396,7 @@ function openBiz(name){
   const preArea=name.startsWith("area=")?name.slice(5):"";if(preArea)name="";const preTrade=name==="trade";if(preTrade)name="";
   const b=bizAll().find(x=>x.name===name);bizOrig=b?b.name:"";
   const f=$("#bizForm");if(f.dataset.for===bizOrig&&bizOrig)return;f.reset();f.dataset.for=bizOrig;$("#bizMsg").textContent="";
-  $("#bizH").textContent=b?"Update "+b.name:"List your business";
+  $("#bizH").textContent=b?"Update "+b.name:"List your business";$("#bizUp").hidden=!b||canAdmin;
   $("#bizP").textContent=b?"Is this your business? Check the details, change anything that's wrong or missing, and send it to us. We'll update it, usually within a day.":"Run an independent business in or around Northwich? Tell us about it and we'll list it free, usually within a day. We list independent, locally run businesses only: no national chains or franchises.";
   if(b){$("#b_name").value=b.name;$("#b_area").value=b.area;$("#b_cat").value=b.cat;$("#b_where").value=b.where||"";$("#b_about").value=b.about||"";$("#b_hours").value=b.hours||"";$("#b_phone").value=b.phone||"";$("#b_link").value=b.link||""}
   if(!b&&AREAS.includes(preArea))$("#b_area").value=preArea;
@@ -1418,7 +1420,7 @@ $("#bizForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#bizMsg");cons
   if($("#b_hp").value){m.textContent="Thanks! We'll add it soon.";return}
   if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
   try{await db.collection("pending").add(d);alertOwner((bizOrig?"Business update: ":"New business: ")+d.name,{Type:bizOrig?"Update to a listed business":"New business",Business:d.name,Area:d.area,Category:d.cat,Trade:d.trade,Covers:(d.covers||[]).join(", "),Registration:d.regType?d.regType+" "+d.regNo:"",Where:d.where,About:d.about,Hours:d.hours,Phone:d.phone,Link:d.link,Note:d.note,From:d.who_by,Email:d.email});
-    $("#bizForm").reset();$("#bizForm").dataset.for="";m.innerHTML=(bizOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your business soon.")+(d.link?"":` No website yet? <a href="/for-clubs/">Websites from £199</a>.`)}
+    $("#bizForm").reset();$("#bizForm").dataset.for="";m.innerHTML=(bizOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your business soon.")+(d.link?"":` No website yet? <a href="/for-businesses/">Websites from £199</a>.`)}
   catch(err){m.textContent="Couldn't send that. Please try again in a moment."}};
 function renderBizQueue(list){
   const el=$("#bqueue");if(!el)return;
