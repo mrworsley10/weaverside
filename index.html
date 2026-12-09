@@ -183,7 +183,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
   <g fill="#f6d36b"><rect x="864" y="200" width="14" height="9"/><rect x="890" y="200" width="14" height="9"/><rect x="916" y="200" width="14" height="9"/><rect x="942" y="200" width="14" height="9"/></g></g>
   <g stroke="var(--reed)" stroke-width="4" stroke-linecap="round"><path d="M40 260l-6-48M52 262l4-56M66 262l-2-40M1120 262l-4-50M1134 262l6-44M1146 262l-2-34"/></g>
 </svg>
-<div class="t"><h1>What's on around Northwich</h1><p>Events, clubs and things to do in town and the villages.</p><p class="quick"><a href="#trades">Find a tradesperson</a> · <a href="#businesses">Shop local</a> · <a href="#clubs">Join a club</a></p></div>
+<div class="t"><h1>What's on around Northwich</h1><p>Events, clubs and things to do in town and the villages.</p><p class="quick"><a href="#trades">Find a tradesperson</a> · <a href="#shops">Shop local</a> · <a href="#clubs">Join a club</a></p></div>
 </div>
 
 <main>
@@ -293,7 +293,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <a class="panel addc" href="#club"><b>A club or group</b><span>Something people can join: sport, music, crafts, support groups and more.</span><span class="btn alt">List your club</span></a>
     <a class="panel addc" href="#business"><b>A local business</b><span>An independent shop, café, trade or service across Northwich and the villages.</span><span class="btn alt">List your business</span></a>
   </div>
-  <p style="margin-top:16px">Already listed? Find your listing and tap "Update this listing" to change it. No website yet? <a href="/for-clubs/">Websites from £199</a> from Little Lighthouse Digital, who run Weaverside.</p>
+  <p style="margin-top:16px">Already listed? Find your listing and tap "Update this listing" to change it. No website yet? Little Lighthouse Digital, who run Weaverside, build them from £199: see <a href="/for-businesses/">for businesses</a> or <a href="/for-clubs/">for clubs</a>.</p>
 </div></div></section>
 
 <section id="v-contact" hidden><div class="band"><div class="wrap" style="max-width:720px">
@@ -1441,8 +1441,8 @@ function renderBizQueue(list){
 
 // Views
 function route(){
-  const h=(location.hash||"#whats-on").slice(1);const v=h.split(":")[0];let ok=["whats-on","clubs","add","club","contact","admin","businesses","business","add-yours","trades"].includes(v)?v:"whats-on";
-  if(ok==="trades"){ok="businesses";$("#bCat").value="Trades"}
+  const h=(location.hash||"#whats-on").slice(1);const v=h.split(":")[0];let ok=["whats-on","clubs","add","club","contact","admin","businesses","business","add-yours","trades","shops"].includes(v)?v:"whats-on";
+  if(ok==="trades"){ok="businesses";$("#bCat").value="Trades"}else if(ok==="shops"){ok="businesses";$("#bCat").value="not:Trades"}else if(ok==="businesses"&&v==="businesses"&&route.last!=="business")$("#bCat").value="";route.last=v;
   if(ok==="business")openBiz(decodeURIComponent(h.slice(9)));
   if(ok==="businesses")renderBiz();
   if(ok==="club")openClub(decodeURIComponent(h.slice(5)));
