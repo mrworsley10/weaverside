@@ -1474,7 +1474,7 @@ $("#dClear").onclick=()=>{clearForm("d_",$("#draft"));$("#draftNote").textConten
 // Email alert to weaversideuk@gmail.com for each submission (FormSubmit; the first one sends an activation email, then swap in the alias it gives)
 const ALERT="https://formsubmit.co/ajax/weaversideuk@gmail.com";
 function alertOwner(subject,obj){try{const body={_subject:subject,_template:"table",_captcha:"false"};for(const[k,v]of Object.entries(obj))if(v!=null&&v!==""&&!k.startsWith("_"))body[k]=Array.isArray(v)?v.join(", "):String(v);body["Check it"]="https://weaverside.co.uk/#admin";
-  fetch(ALERT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)}).catch(()=>{})}catch{}}
+  fetch(ALERT,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)}).catch(()=>{})}catch{}}
 function openContact(kind){const fix=kind==="correction";$("#ctH").textContent=fix?"Spotted a mistake?":"Get in touch";
   $("#ctP").textContent=fix?"Thanks for helping keep Weaverside accurate. Tell us which listing it is and what's wrong (a changed time, a cancelled event, a wrong venue) and we'll fix it.":"Questions, ideas or something we should know about? Send us a message and we'll get back to you.";
   $("#ctForm").dataset.kind=fix?"correction":"message";$("#ctMsg").textContent="";scrollTo(0,0)}
