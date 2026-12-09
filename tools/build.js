@@ -76,7 +76,7 @@ function eventCard(e, linkArea) {
 }
 function clubCard(c) {
   const link = okUrl(c.link);
-  return `<article class="ev club${photoUrl(PHOTOS[keyC(c)]) ? ' hasph' : ''}">${art(c.tags, keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when === TBC ? ' tbc' : ''}">${ico('i-clock')}<span>${esc(c.when)}</span></div><div class="ven">${ico('i-pin')}<span>${esc(place(c.where, c.area))}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>${link ? `<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>` : ''}<p class="claim">${c.byClub ? `<span class="byc">✓ Listed by the club</span> · <a href="${esc(claimUrl(c))}">Update this listing</a>` : `<a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a>`}</p></div></article>`;
+  return `<article class="ev club${photoUrl(PHOTOS[keyC(c)]) ? ' hasph' : ''}">${art(c.tags, keyC(c))}<div class="bd"><h3>${esc(c.name)}</h3><div class="when${c.when === TBC ? ' tbc' : ''}">${ico('i-clock')}<span>${esc(c.when)}${c.when === TBC ? ` · <a href="${esc(claimUrl(c))}">Know the times? Tell us</a>` : ''}</span></div><div class="ven">${ico('i-pin')}<span>${esc(place(c.where, c.area))}</span></div><p style="margin:6px 0">${esc(c.who)}</p><div class="tags">${c.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>${link ? `<p style="margin:8px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Find out more</a></p>` : ''}<p class="claim">${c.byClub ? `<span class="byc">✓ Listed by the club</span> · <a href="${esc(claimUrl(c))}">Update this listing</a>` : `<a href="${esc(claimUrl(c))}">Run this club? Claim this listing</a>`}</p></div></article>`;
 }
 function eventLd(e, url) {
   const loc = { '@type': 'Place', name: e.venue || e.area, address: { '@type': 'PostalAddress', addressLocality: e.area, addressRegion: 'Cheshire', addressCountry: 'GB' } };
@@ -94,12 +94,14 @@ function bizCard(b) {
   const tel = b.phone ? 'tel:' + String(b.phone).replace(/[^0-9+]/g, '') : '';
   const dq = !b.where ? '' : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([b.name, b.where, /northwich/i.test(b.where) || b.area === 'Northwich town centre' ? 'Northwich' : b.area, 'Cheshire'].join(', '));
   const dirs = [tel ? `<a class="call" href="${esc(tel)}">${ico('i-phone')}${esc(b.phone)}</a>` : '', link ? `<a href="${esc(link)}" rel="noopener">${ico('i-globe')}${/facebook\.com/i.test(link) ? 'Facebook' : 'Website'}</a>` : '', dq ? `<a href="${esc(dq)}" rel="noopener">${ico('i-pin')}Directions</a>` : ''].filter(Boolean);
-  return `<article class="ev club"><div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div><div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}</div>${b.regType && b.regNo ? `<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>` : ''}<div class="ven">${ico('i-pin')}<span>${b.cat === 'Trades' && !b.where ? 'Based in ' + esc(aName(b.area)) : (b.where && b.where.toLowerCase() !== String(b.area).toLowerCase() ? esc(b.where) + '<br>' : '') + placeH('', b.area)}</span></div>${coversTxt(b) ? `<div class="meta">Covers: ${esc(coversTxt(b))}</div>` : ''}${b.hours ? `<div class="when">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${dirs.length ? `<div class="bact">${dirs.join('')}</div>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
+  return `<article class="ev club"><div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div><div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}${alsoTxt(b) ? `<span class="also"> · also ${esc(alsoTxt(b))}</span>` : ''}</div>${b.regType && b.regNo ? `<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>` : ''}<div class="ven">${ico('i-pin')}<span>${b.cat === 'Trades' && !b.where ? 'Based in ' + esc(aName(b.area)) : (b.where && b.where.toLowerCase() !== String(b.area).toLowerCase() ? esc(b.where) + '<br>' : '') + placeH('', b.area)}</span></div>${coversTxt(b) ? `<div class="meta">Covers: ${esc(coversTxt(b))}</div>` : ''}${b.hours ? `<div class="when">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${dirs.length ? `<div class="bact">${dirs.join('')}</div>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
 }
 const coversTxt = (b) => { const c = Array.isArray(b.covers) ? b.covers : []; return c.includes('All') ? 'All of Northwich and the villages' : c.map(aName).join(', '); };
 const covered = (b, a) => b.area === a || (Array.isArray(b.covers) && (b.covers.includes(a) || b.covers.includes('All')));
 const TOLD = { 'Drains': 'Drains & gutters', 'Fencing & paving': 'Landscaping, fencing & paving', 'Gardener & landscaper': 'Gardener' };
 const tName = (t) => TOLD[t] || t;
+const allTrades = (b) => [b.trade, ...(Array.isArray(b.trades) ? b.trades : [])].filter(Boolean).map(tName).filter((t, i, a) => a.indexOf(t) === i);
+const alsoTxt = (b) => (b.cat === 'Trades' ? allTrades(b).slice(1).join(', ') : '');
 const bizLabel = (b) => (b.cat === 'Trades' ? (tName(b.trade) || 'Trades') : b.cat);
 const bizIn = (name) => BIZ.filter((b) => b.cat !== 'Trades' && b.area === name).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 const tradesIn = (name) => BIZ.filter((b) => b.cat === 'Trades' && (b.area === name || (Array.isArray(b.covers) && b.covers.includes(name)))).sort((a, b) => bizLabel(a).localeCompare(bizLabel(b)) || a.name.localeCompare(b.name));
@@ -386,10 +388,10 @@ ${header(false)}
   <p><a class="btn alt" style="text-decoration:none;display:inline-block" href="/#business">List your business free</a> &nbsp; <a href="/#businesses">Search and filter</a></p>
   <p class="nearby"><b>Jump to:</b> <a href="#tradespeople">Tradespeople</a> · ${areas.map((a) => `<a href="#${slug(a)}">${esc(aName(a))}</a>`).join(' · ')}</p>
 </div></div>
-${(() => { const T = BIZ.filter((b) => b.cat === 'Trades'); const kinds = [...new Set(T.map(bizLabel))].sort(); return `<section class="band" id="tradespeople"><div class="wrap">
+${(() => { const T = BIZ.filter((b) => b.cat === 'Trades'); const kinds = [...new Set(T.flatMap(allTrades))].sort(); return `<section class="band" id="tradespeople"><div class="wrap">
   <h2>Tradespeople</h2>
   <p>Electricians, plumbers, builders, gardeners and more, with the areas they cover. Listings aren't recommendations: always check registrations and get a quote. For gas work, use a Gas Safe registered engineer.</p>
-  ${T.length ? kinds.map((k) => `<h3>${esc(k)}</h3><div class="grid">${T.filter((b) => bizLabel(b) === k).map(bizCard).join('\n')}</div>`).join('\n') : '<p class="empty">No tradespeople listed yet.</p>'}
+  ${T.length ? kinds.map((k) => `<h3>${esc(k)}</h3><div class="grid">${T.filter((b) => allTrades(b).includes(k)).map(bizCard).join('\n')}</div>`).join('\n') : '<p class="empty">No tradespeople listed yet.</p>'}
   <p style="margin-top:14px"><a class="btn alt" style="text-decoration:none;display:inline-block" href="/#business:trade">List your trade free</a></p>
 </div></section>`; })()}
 ${areas.map((a) => `<section class="band" id="${slug(a)}"><div class="wrap">
@@ -427,7 +429,7 @@ function mergeClubs(base, docs) {
 }
 
 function mergeBiz(base, docs) {
-  const F = ['name', 'area', 'cat', 'trade', 'covers', 'regType', 'regNo', 'where', 'about', 'hours', 'phone', 'link', 'byBiz'];
+  const F = ['name', 'area', 'cat', 'trade', 'trades', 'covers', 'regType', 'regNo', 'where', 'about', 'hours', 'phone', 'link', 'byBiz'];
   const out = base.map((b) => ({ ...b })); const at = new Map(out.map((b, i) => [b.name, i]));
   for (const d of docs) {
     const v = {}; for (const k of F) if (d[k] !== undefined) v[k] = d[k];
