@@ -239,7 +239,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <label for="k_where">Where</label><input id="k_where" placeholder="Venue and street">
     <label for="k_who">About it</label><p class="note" style="margin:0 0 6px">What you do, who it's for, cost and anything people should know. A sentence or two is perfect.</p><textarea id="k_who" rows="3" placeholder="e.g. Friendly beginners' netball for ages 8 to 14. Fun games to learn the basics with qualified coaches. £3 a session, first one free."></textarea>
     <label for="k_link">Website or page</label><input id="k_link" type="url" placeholder="https://"><p class="fhint">No website? A Facebook or Instagram link works fine. (Want your own site? <a href="/for-clubs/" target="_blank" rel="noopener">Little Lighthouse Digital builds them from £199</a>.)</p>
-    <label for="k_pemail">Contact email (optional, <b>shown on your listing</b>)</label><input id="k_pemail" type="email" placeholder="For people to email the club"><p class="fhint">Leave blank if you'd rather people use your website or Facebook. Your own email below stays private.</p>
+    <label for="k_pemail">Contact email (optional, <b>shown on your listing</b>)</label><input id="k_pemail" type="email" placeholder="For people to email the club"><p class="fhint">Leave blank if you'd rather people use your website or Facebook.<span class="ownem"> Your own email, at the end of the form, stays private.</span></p>
     <label for="k_photo">A photo (optional)</label><p class="note" style="margin:0 0 6px">Landscape works best: your venue, equipment or a session. We check every photo before it goes on the site.</p><input id="k_photo" type="file" accept="image/jpeg,image/png,image/webp">
     <label class="ck" id="k_consentL" hidden style="font-weight:600;margin-top:8px"><input type="checkbox" id="k_consent" style="width:20px;min-height:20px;flex:none;margin-top:2px">I have permission to share this photo, and anyone recognisable in it (especially children) has agreed.</label>
     <label>Type</label><div class="checks" id="k_tags"></div>
@@ -278,7 +278,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <label for="b_where" id="b_whereL">Address or street</label><input id="b_where" placeholder="e.g. 83 Witton Street">
     <label for="b_about">About it</label><p class="note" style="margin:0 0 6px">What you do or sell, and what makes you worth a visit. A sentence or two is perfect.</p><textarea id="b_about" rows="3" placeholder="e.g. Family-run bakery making sourdough, cakes and celebration bakes, with a small café for coffee and breakfast."></textarea>
     <div class="grid2"><div><label for="b_hours">Opening hours (optional)</label><input id="b_hours" placeholder="e.g. Tue–Sat 9am–5pm"></div><div><label for="b_phone">Business phone (optional)</label><input id="b_phone" type="tel" placeholder="Shown on the site"></div></div>
-    <label for="b_pemail">Contact email (optional, <b>shown on your listing</b>)</label><input id="b_pemail" type="email" placeholder="For customers to email you"><p class="fhint">Leave blank if you'd rather people phone or use your website. Your own email below stays private.</p>
+    <label for="b_pemail">Contact email (optional, <b>shown on your listing</b>)</label><input id="b_pemail" type="email" placeholder="For customers to email you"><p class="fhint">Leave blank if you'd rather people phone or use your website.<span class="ownem"> Your own email, at the end of the form, stays private.</span></p>
     <label for="b_link">Website or Facebook page</label><input id="b_link" type="url" placeholder="https://"><p class="fhint">No website? A Facebook or Instagram link works fine. (Want your own site? <a href="/for-businesses/" target="_blank" rel="noopener">Little Lighthouse Digital builds them from £199</a>.)</p>
     <label for="b_note">Anything else? (optional)</label><textarea id="b_note" rows="2" placeholder="e.g. We've moved, we've closed, wrong details"></textarea>
     <div class="grid2"><div><label for="b_role">Your name and role</label><input id="b_role" name="name" autocomplete="name" required placeholder="e.g. Sam, owner"></div><div><label for="b_email">Your email</label><input id="b_email" name="email" type="email" autocomplete="email" required></div></div>
@@ -1415,7 +1415,7 @@ function openBiz(name){
   for(const i of document.querySelectorAll("input[name=b_cats]"))i.checked=!!(b&&b.cat!=="Trades"&&allCats(b).slice(1).includes(i.value));
   for(const i of document.querySelectorAll("input[name=b_cov]"))i.checked=!!(b&&Array.isArray(b.covers)&&b.covers.includes(i.value));
   bTradeUI();
-  const adm=!!(canAdmin&&db);for(const id of ["b_role","b_email"]){$("#"+id).required=!adm;$("#"+id).closest(".grid2").hidden=adm}$("#b_priv").hidden=adm;
+  const adm=!!(canAdmin&&db);for(const id of ["b_role","b_email"]){$("#"+id).required=!adm;$("#"+id).closest(".grid2").hidden=adm}$("#b_priv").hidden=adm;$("#bizForm").querySelectorAll(".ownem").forEach(e=>e.hidden=adm);
   $("#bizSend").textContent=adm?"Save to site":(b?"Send update":"Send listing");if(adm)$("#bizP").textContent="You're signed in as admin, so this saves straight to the site.";
   scrollTo(0,0);
 }
@@ -1508,7 +1508,7 @@ function openClub(name){
   if(c){$("#k_name").value=c.name;$("#k_area").value=c.area;$("#k_where").value=c.where;$("#k_who").value=c.who;$("#k_link").value=c.link||"";$("#k_pemail").value=c.pemail||""}
   for(const i of document.querySelectorAll("input[name=k_tag]"))i.checked=!!(c&&c.tags.includes(i.value));
   setWhen(c?c.when:"");if(!c&&AREAS.includes(preArea))$("#k_area").value=preArea;
-  const adm=!!(canAdmin&&db);for(const id of ["k_role","k_email"]){$("#"+id).required=!adm;$("#"+id).closest(".grid2").hidden=adm}$("#k_priv").hidden=adm;
+  const adm=!!(canAdmin&&db);for(const id of ["k_role","k_email"]){$("#"+id).required=!adm;$("#"+id).closest(".grid2").hidden=adm}$("#k_priv").hidden=adm;$("#clubForm").querySelectorAll(".ownem").forEach(e=>e.hidden=adm);
   $("#clubSend").textContent=adm?"Save to site":"Send update";if(adm)$("#clubP").textContent="You're signed in as admin, so this saves straight to the site.";
   scrollTo(0,0);
 }
