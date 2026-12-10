@@ -127,6 +127,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--river2);text-decoration:underline;cursor:pointer;min-height:0;width:auto}
 .ad-note{font-size:15px;border-left:3px solid var(--line);padding:4px 0 4px 10px;color:var(--soft)}.ad-note a{font-weight:600}
 .fhint{font-size:14px;color:var(--soft);margin:4px 0 0}.fhint a{color:inherit}
+.hrow .grid2{grid-template-columns:1fr 1fr!important;gap:10px}.hrow label{margin-top:6px}#b_h2{border-top:1px solid var(--line);margin-top:8px}.hrsbox{margin-bottom:6px}
 </style>
 <meta name="description" content="Free guide to what's on in Northwich and the villages around it: events this weekend, Christmas events, and 150 local clubs and groups to join, from Hartford to Weaverham.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Weaverside"><meta property="og:title" content="Weaverside: what's on in Northwich and the villages"><meta property="og:description" content="Events, clubs and things to do in Northwich town centre and the villages around it, all in one place."><meta property="og:url" content="https://weaverside.co.uk/"><meta property="og:image" content="https://weaverside.co.uk/share-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -277,9 +278,19 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     </div>
     <label for="b_where" id="b_whereL">Address or street</label><input id="b_where" placeholder="e.g. 83 Witton Street">
     <label for="b_about">About it</label><p class="note" style="margin:0 0 6px">What you do or sell, and what makes you worth a visit. A sentence or two is perfect.</p><textarea id="b_about" rows="3" placeholder="e.g. Family-run bakery making sourdough, cakes and celebration bakes, with a small café for coffee and breakfast."></textarea>
-    <div class="grid2"><div><label for="b_hours">Opening hours (optional)</label><input id="b_hours" placeholder="e.g. Tue–Sat 9am–5pm"></div><div><label for="b_phone">Business phone (optional)</label><input id="b_phone" type="tel" placeholder="Shown on the site"></div></div>
+    <label>Opening hours (optional)</label>
+    <div class="hrsbox"><input type="hidden" id="b_hours">
+      <div class="hrow" id="b_h1"><div class="checks" data-d></div><div class="grid2"><div><label>Opens</label><select data-o></select></div><div><label>Closes</label><select data-c></select></div></div></div>
+      <button type="button" class="btn ghost" id="b_hmore" style="margin:8px 0">+ Different hours on other days</button>
+      <div class="hrow" id="b_h2" hidden><p class="note" style="margin:10px 0 4px;font-weight:600">Other days</p><div class="checks" data-d></div><div class="grid2"><div><label>Opens</label><select data-o></select></div><div><label>Closes</label><select data-c></select></div></div></div>
+      <label class="chk" style="display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:400"><input type="checkbox" id="b_appt" style="width:auto">By appointment only</label>
+      <input id="b_hx" placeholder="Anything else? e.g. closed bank holidays">
+      <p class="note" id="b_hprev" style="margin:6px 0 0"></p>
+    </div>
+    <label for="b_phone">Business phone (optional)</label><input id="b_phone" type="tel" placeholder="Shown on the site">
     <label for="b_pemail">Contact email (optional, <b>shown on your listing</b>)</label><input id="b_pemail" type="email" placeholder="For customers to email you"><p class="fhint">Leave blank if you'd rather people phone or use your website.<span class="ownem"> Your own email, at the end of the form, stays private.</span></p>
-    <label for="b_link">Website or Facebook page</label><input id="b_link" type="url" placeholder="https://"><p class="fhint">No website? A Facebook or Instagram link works fine. (Want your own site? <a href="/for-businesses/" target="_blank" rel="noopener">Little Lighthouse Digital builds them from £199</a>.)</p>
+    <label for="b_link">Website, Facebook or Instagram</label><input id="b_link" type="url" placeholder="https://"><p class="fhint">No website? A Facebook or Instagram link works fine. (Want your own site? <a href="/for-businesses/" target="_blank" rel="noopener">Little Lighthouse Digital builds them from £199</a>.)</p>
+    <label for="b_book">Booking link (optional)</label><input id="b_book" type="url" placeholder="https://… e.g. Fresha, Booksy, Treatwell or your own booking page"><p class="fhint">Adds a Book button to your listing.</p>
     <label for="b_note">Anything else? (optional)</label><textarea id="b_note" rows="2" placeholder="e.g. We've moved, we've closed, wrong details"></textarea>
     <div class="grid2"><div><label for="b_role">Your name and role</label><input id="b_role" name="name" autocomplete="name" required placeholder="e.g. Sam, owner"></div><div><label for="b_email">Your email</label><input id="b_email" name="email" type="email" autocomplete="email" required></div></div>
     <p class="note" id="b_priv" style="margin:6px 0 0">Your name and email aren't shown on the site. We only use them if we need to check something about the listing. Listings are for independent local businesses; we don't list national chains or run adverts.</p>
@@ -1346,7 +1357,7 @@ function fillForm(p,d){
 
 // Local businesses = built-in BIZ plus changes saved in the database (collection "biz"), same rules as clubs.
 const BCATS=[["Food & drink","i-food","#c2410c","Food & drink"],["Hair & beauty","i-star","#b03a6f","Beauty"],["Health & fitness","i-sport","#4f7a30","Health"],["Kids & family","i-kids","#b4541a","Family"],["Leisure & days out","i-outdoor","#4f8a3c","Days out"],["Makers & crafts","i-theatre","#8a2f5f","Makers"],["Motoring","i-pin","#44546a","Motoring"],["Pets","i-family","#2b8496","Pets"],["Places to stay","i-star","#1f6f80","Stay"],["Professional services","i-book","#3d5a80","Services"],["Shops","i-market","#a8701a","Shop"],["Trades","i-tag","#1f7a8c","Trades"],["Weddings & events","i-music","#9a5b13","Events"]];
-const BF=["name","area","cat","cats","trade","trades","covers","regType","regNo","where","about","hours","phone","pemail","link","byBiz"];
+const BF=["name","area","cat","cats","trade","trades","covers","regType","regNo","where","about","hours","phone","pemail","link","book","byBiz"];
 const TRADES=["Aerials, CCTV & alarms","Appliance repair","Blinds & shutters","Builder","Chimneys, stoves & fireplaces","Cleaner","Computer & phone repair","Drains & gutters","Electrician","Flooring","Gardener","Gas engineer","Handyman","Joiner & carpenter","Kitchens & bathrooms","Landscaping, fencing & paving","Locksmith","Oven & carpet cleaning","Painter & decorator","Pest control","Plasterer","Plumbing & heating","Removals & clearance","Roofer","Scaffolding","Skip hire","Tiler","Tree surgeon","Window cleaner","Windows & doors","Other trade"];
 const coversTxt=b=>{const c=Array.isArray(b.covers)?b.covers:[];return c.includes("All")?"All of Northwich and the villages":c.length?c.map(aName).join(", "):""};
 const TOLD={"Drains":"Drains & gutters","Fencing & paving":"Landscaping, fencing & paving","Gardener & landscaper":"Gardener"};const tName=t=>TOLD[t]||t;const allTrades=b=>[b.trade,...(Array.isArray(b.trades)?b.trades:[])].filter(Boolean).map(tName).filter((t,i,a)=>a.indexOf(t)===i);const allCats=b=>[b.cat,...(b.cat!=="Trades"&&Array.isArray(b.cats)?b.cats:[])].filter((c,i,a)=>c&&a.indexOf(c)===i);
@@ -1367,7 +1378,7 @@ function bArt(cat){const c=BCATS.find(x=>x[0]===cat)||["","i-star","#0f4c5c","Lo
 const telHref=t=>"tel:"+String(t).replace(/[^0-9+]/g,"");
 const bDir=b=>!b.where?"":"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([b.name,b.where,/northwich/i.test(b.where)||b.area==="Northwich town centre"?"Northwich":b.area,"Cheshire"].join(", "));
 function bizCard(b){const link=okUrl(b.link);const u="#business:"+encodeURIComponent(b.name);
-  return`<article class="ev club">${bArt(b.cat)}<div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}${alsoTxt(b)?`<span class="also"> · also ${esc(alsoTxt(b))}</span>`:""}</div>${b.regType&&b.regNo?`<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>`:""}<div class="ven">${ico("i-pin")}<span>${b.cat==="Trades"&&!b.where?"Based in "+placeH("",b.area):(b.where&&b.where.toLowerCase()!==String(b.area).toLowerCase()?esc(b.where)+"<br>":"")+placeH("",b.area)}</span></div>${coversTxt(b)?`<div class="meta">Covers: ${esc(coversTxt(b))}</div>`:""}${b.hours?`<div class="when hrs">${ico("i-clock")}<span>${esc(b.hours)}</span></div>`:""}<p style="margin:6px 0">${esc(b.about)}</p>${(()=>{const d=bDir(b);const a=[b.phone?`<a class="call" href="${esc(telHref(b.phone))}">${ico("i-phone")}${esc(b.phone)}</a>`:"",link?`<a href="${esc(link)}" target="_blank" rel="noopener">${ico("i-globe")}${/facebook\.com/i.test(link)?"Facebook":"Website"}</a>`:"",emBtn(b.pemail),d?`<a href="${esc(d)}" target="_blank" rel="noopener">${ico("i-pin")}Directions</a>`:""].filter(Boolean);return a.length?`<div class="bact">${a.join("")}</div>`:""})()}<p class="claim">${b.byBiz?`<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>`:`<a href="${esc(u)}">Your business? Update this listing</a>`}</p>${canAdmin&&db?`<div class="row adm"><button class="btn ghost" data-bedit="${esc(b.name)}">Edit</button><button class="btn ghost" data-bhide="${esc(b.name)}">Hide</button></div>`:""}</div></article>`}
+  return`<article class="ev club">${bArt(b.cat)}<div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}${alsoTxt(b)?`<span class="also"> · also ${esc(alsoTxt(b))}</span>`:""}</div>${b.regType&&b.regNo?`<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>`:""}<div class="ven">${ico("i-pin")}<span>${b.cat==="Trades"&&!b.where?"Based in "+placeH("",b.area):(b.where&&b.where.toLowerCase()!==String(b.area).toLowerCase()?esc(b.where)+"<br>":"")+placeH("",b.area)}</span></div>${coversTxt(b)?`<div class="meta">Covers: ${esc(coversTxt(b))}</div>`:""}${b.hours?`<div class="when hrs">${ico("i-clock")}<span>${esc(b.hours)}</span></div>`:""}<p style="margin:6px 0">${esc(b.about)}</p>${(()=>{const d=bDir(b);const a=[b.phone?`<a class="call" href="${esc(telHref(b.phone))}">${ico("i-phone")}${esc(b.phone)}</a>`:"",link?`<a href="${esc(link)}" target="_blank" rel="noopener">${ico("i-globe")}${/facebook\.com/i.test(link)?"Facebook":/instagram\.com/i.test(link)?"Instagram":"Website"}</a>`:"",okUrl(b.book)?`<a href="${esc(okUrl(b.book))}" target="_blank" rel="noopener">${ico("i-clock")}Book</a>`:"",emBtn(b.pemail),d?`<a href="${esc(d)}" target="_blank" rel="noopener">${ico("i-pin")}Directions</a>`:""].filter(Boolean);return a.length?`<div class="bact">${a.join("")}</div>`:""})()}<p class="claim">${b.byBiz?`<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>`:`<a href="${esc(u)}">Your business? Update this listing</a>`}</p>${canAdmin&&db?`<div class="row adm"><button class="btn ghost" data-bedit="${esc(b.name)}">Edit</button><button class="btn ghost" data-bhide="${esc(b.name)}">Hide</button></div>`:""}</div></article>`}
 let bWide=false;
 function renderBiz(){
   if(!$("#bizList"))return;
@@ -1383,7 +1394,7 @@ function renderBiz(){
     if(!btn.dataset.sure){btn.dataset.sure="1";btn.textContent="Press again to hide";setTimeout(()=>{delete btn.dataset.sure;btn.textContent="Hide"},4000);return}
     btn.disabled=true;try{if(b._base)await db.doc("biz/"+bizDocId(b,b.name)).set({base:b._base,hidden:true,updated:new Date().toISOString()});else await db.doc("biz/"+b._id).delete()}catch{btn.disabled=false}};
 }
-async function saveBiz(b,d,byBiz){const v={byBiz:byBiz===undefined?!!(b&&b.byBiz):!!byBiz,name:d.name,area:d.area,cat:d.cat||"Professional services",trade:d.trade||"",covers:Array.isArray(d.covers)?d.covers:[],trades:Array.isArray(d.trades)?d.trades:[],cats:Array.isArray(d.cats)?d.cats:[],regType:d.regType||"",regNo:d.regNo||"",where:d.where||"",about:d.about||"",hours:d.hours||"",phone:d.phone||"",pemail:okEmail(d.pemail),link:d.link||"",base:b?b._base:"",updated:new Date().toISOString()};
+async function saveBiz(b,d,byBiz){const v={byBiz:byBiz===undefined?!!(b&&b.byBiz):!!byBiz,name:d.name,area:d.area,cat:d.cat||"Professional services",trade:d.trade||"",covers:Array.isArray(d.covers)?d.covers:[],trades:Array.isArray(d.trades)?d.trades:[],cats:Array.isArray(d.cats)?d.cats:[],regType:d.regType||"",regNo:d.regNo||"",where:d.where||"",about:d.about||"",hours:d.hours||"",phone:d.phone||"",pemail:okEmail(d.pemail),link:d.link||"",book:okUrl(d.book),base:b?b._base:"",updated:new Date().toISOString()};
   await db.doc("biz/"+bizDocId(b,d.name)).set(v)}
 $("#bArea").innerHTML=`<option value="">All areas</option>`+AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<option value="${esc(a)}">${esc(aName(a))}</option>`).join("");
 $("#bCat").innerHTML=`<option value="">All types</option><option value="not:Trades">Shops, food and services</option>`+BCATS.filter(c=>c[0]!=="Trades").map(c=>`<option>${esc(c[0])}</option>`).join("")+`<optgroup label="Tradespeople"><option value="Trades">All tradespeople</option>${TRADES.map(t=>`<option value="t:${esc(t)}">${esc(t)}</option>`).join("")}</optgroup>`;
@@ -1404,10 +1415,10 @@ $("#bQ").addEventListener("input",renderBiz);
 function openBiz(name){
   const preArea=name.startsWith("area=")?name.slice(5):"";if(preArea)name="";const preTrade=name==="trade";if(preTrade)name="";
   const b=bizAll().find(x=>x.name===name);bizOrig=b?b.name:"";
-  const f=$("#bizForm");if(f.dataset.for===bizOrig&&bizOrig)return;f.reset();f.dataset.for=bizOrig;$("#bizMsg").textContent="";
+  const f=$("#bizForm");if(f.dataset.for===bizOrig&&bizOrig)return;f.reset();f.dataset.for=bizOrig;$("#bizMsg").textContent="";hrsLoad("");
   $("#bizH").textContent=b?"Update "+b.name:"List your business";$("#bizUp").hidden=!b||canAdmin;
   $("#bizP").textContent=b?"Is this your business? Check the details, change anything that's wrong or missing, and send it to us. We'll update it, usually within a day.":"Run an independent business in or around Northwich? Tell us about it and we'll list it free, usually within a day. We list independent, locally run businesses only: no national chains or franchises.";
-  if(b){$("#b_name").value=b.name;$("#b_area").value=b.area;$("#b_cat").value=b.cat;$("#b_where").value=b.where||"";$("#b_about").value=b.about||"";$("#b_hours").value=b.hours||"";$("#b_phone").value=b.phone||"";$("#b_pemail").value=b.pemail||"";$("#b_link").value=b.link||""}
+  if(b){$("#b_name").value=b.name;$("#b_area").value=b.area;$("#b_cat").value=b.cat;$("#b_where").value=b.where||"";$("#b_about").value=b.about||"";$("#b_hours").value=b.hours||"";hrsLoad(b.hours||"");$("#b_phone").value=b.phone||"";$("#b_pemail").value=b.pemail||"";$("#b_link").value=b.link||"";$("#b_book").value=b.book||""}
   if(!b&&AREAS.includes(preArea))$("#b_area").value=preArea;
   if(preTrade){$("#b_cat").value="Trades";$("#bizH").textContent="List your trade"}
   if(b){$("#b_trade").value=tName(b.trade)||TRADES[0];$("#b_regType").value=b.regType||"";$("#b_regNo").value=b.regNo||""}
@@ -1421,20 +1432,20 @@ function openBiz(name){
 }
 $("#bizForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#bizMsg");const g=k=>$("#b_"+k).value.trim();
   const isTr=$("#b_cat").value==="Trades";
-  const d={kind:"biz",biz:bizOrig,name:g("name"),area:$("#b_area").value,cat:$("#b_cat").value,trade:isTr?$("#b_trade").value:"",trades:isTr?bAlso():[],cats:isTr?[]:bCats(),covers:isTr?bCovers():[],regType:isTr?$("#b_regType").value:"",regNo:isTr?g("regNo"):"",where:g("where"),about:g("about"),hours:g("hours"),phone:g("phone"),pemail:okEmail(g("pemail")),link:okUrl(g("link")),note:g("note"),who_by:g("role"),email:g("email"),sent:new Date().toISOString()};
+  const d={kind:"biz",biz:bizOrig,name:g("name"),area:$("#b_area").value,cat:$("#b_cat").value,trade:isTr?$("#b_trade").value:"",trades:isTr?bAlso():[],cats:isTr?[]:bCats(),covers:isTr?bCovers():[],regType:isTr?$("#b_regType").value:"",regNo:isTr?g("regNo"):"",where:g("where"),about:g("about"),hours:g("hours"),phone:/https?:|www\./i.test(g("phone"))?"":g("phone"),pemail:okEmail(g("pemail")),link:okUrl(g("link"))||(/https?:\/\//i.test(g("phone"))?okUrl(g("phone").trim()):""),book:okUrl(g("book")),note:g("note"),who_by:g("role"),email:g("email"),sent:new Date().toISOString()};
   if(canAdmin&&db){if(!d.name){m.textContent="Needs a name.";return}const b=bizAll().find(x=>x.name===bizOrig);
     try{await saveBiz(b,d,$("#bizForm").dataset.pending?true:undefined);const pid=$("#bizForm").dataset.pending;if(pid){delete $("#bizForm").dataset.pending;try{await db.doc("pending/"+pid).delete()}catch{}}
       $("#bizForm").dataset.for="";m.textContent=pid?"Saved. It's live now. Back to the admin page…":"Saved. It's live now.";setTimeout(()=>{location.hash=pid?"#admin":"#businesses"},900)}catch(err){m.textContent="Couldn't save that. Try again."}return}
   if(!d.name||!d.who_by||!d.email){m.textContent="Please add the business name, your name and your email.";return}
   if($("#b_hp").value){m.textContent="Thanks! We'll add it soon.";return}
   if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
-  try{await db.collection("pending").add(d);alertOwner((bizOrig?"Business update: ":"New business: ")+d.name,{Type:bizOrig?"Update to a listed business":"New business",Business:d.name,Area:d.area,Category:d.cat,Trade:d.trade,Covers:(d.covers||[]).join(", "),Registration:d.regType?d.regType+" "+d.regNo:"",Where:d.where,About:d.about,Hours:d.hours,Phone:d.phone,Link:d.link,"Public email":d.pemail,Note:d.note,From:d.who_by,Email:d.email});
+  try{await db.collection("pending").add(d);alertOwner((bizOrig?"Business update: ":"New business: ")+d.name,{Type:bizOrig?"Update to a listed business":"New business",Business:d.name,Area:d.area,Category:d.cat,Trade:d.trade,Covers:(d.covers||[]).join(", "),Registration:d.regType?d.regType+" "+d.regNo:"",Where:d.where,About:d.about,Hours:d.hours,Phone:d.phone,Link:d.link,Booking:d.book,"Public email":d.pemail,Note:d.note,From:d.who_by,Email:d.email});
     $("#bizForm").reset();$("#bizForm").dataset.for="";m.innerHTML=(bizOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your business soon.")+(d.link?"":` No website yet? <a href="/for-businesses/">Websites from £199</a>.`)}
   catch(err){m.textContent="Couldn't send that. Please try again in a moment."}};
 function renderBizQueue(list){
   const el=$("#bqueue");if(!el)return;
   if(!list.length){el.innerHTML=`<p class="note">Nothing waiting.</p>`;return}
-  const F=[["name","Name"],["area","Area"],["cat","Type"],["trade","Trade"],["trades","Also does"],["cats","Also fits"],["covers","Covers"],["reg","Registration"],["where","Where"],["about","About"],["hours","Hours"],["phone","Phone"],["pemail","Public email"],["link","Link"]];
+  const F=[["name","Name"],["area","Area"],["cat","Type"],["trade","Trade"],["trades","Also does"],["cats","Also fits"],["covers","Covers"],["reg","Registration"],["where","Where"],["about","About"],["hours","Hours"],["phone","Phone"],["pemail","Public email"],["link","Link"],["book","Booking link"]];
   el.innerHTML=list.map(x=>{const d=x.data();const b=bizAll().find(y=>y.name===d.biz);
     const fv=(o,k)=>k==="covers"?coversTxt(o):k==="trades"?(Array.isArray(o.trades)?o.trades.join(", "):""):k==="cats"?(Array.isArray(o.cats)?o.cats.join(", "):""):k==="reg"?(o.regType?o.regType+" "+(o.regNo||""):""):(o[k]||"");
     const rows=F.map(([k,l])=>{const old=b?fv(b,k):"";const nw=fv(d,k);const ch=b&&old!==nw;return(!b&&!nw)?"":`<div class="meta"${ch?' style="color:var(--ink);font-weight:600"':""}>${esc(l)}: ${esc(nw||"(blank)")}${ch?` <span class="note">(was: ${esc(old||"blank")})</span>`:""}</div>`}).join("");
@@ -1444,7 +1455,7 @@ function renderBizQueue(list){
   for(const btn of el.querySelectorAll("[data-bapp]"))btn.onclick=async()=>{btn.disabled=true;const d=get(btn.dataset.bapp);const b=bizAll().find(y=>y.name===d.biz);
     try{await saveBiz(b,d,true);await db.doc("pending/"+btn.dataset.bapp).delete()}catch(err){btn.disabled=false;btn.textContent="Couldn't save, try again"}};
   for(const btn of el.querySelectorAll("[data-bedq]"))btn.onclick=()=>{const d=get(btn.dataset.bedq);const id=btn.dataset.bedq;
-    location.hash="#business:"+encodeURIComponent(d.biz||"");setTimeout(()=>{for(const k of ["name","where","about","hours","phone","pemail","link","regNo"])$("#b_"+k).value=d[k]||"";$("#b_area").value=d.area;$("#b_cat").value=d.cat;$("#b_trade").value=d.trade||TRADES[0];for(const i of document.querySelectorAll("input[name=b_also]"))i.checked=(d.trades||[]).includes(i.value);for(const i of document.querySelectorAll("input[name=b_cats]"))i.checked=(d.cats||[]).includes(i.value);$("#b_regType").value=d.regType||"";for(const i of document.querySelectorAll("input[name=b_cov]"))i.checked=(d.covers||[]).includes(i.value);bTradeUI();$("#bizMsg").textContent="Editing a submission: Save to site will also clear it from the queue.";$("#bizForm").dataset.pending=id},50)};
+    location.hash="#business:"+encodeURIComponent(d.biz||"");setTimeout(()=>{for(const k of ["name","where","about","hours","phone","pemail","link","book","regNo"])$("#b_"+k).value=d[k]||"";hrsLoad(d.hours||"");$("#b_area").value=d.area;$("#b_cat").value=d.cat;$("#b_trade").value=d.trade||TRADES[0];for(const i of document.querySelectorAll("input[name=b_also]"))i.checked=(d.trades||[]).includes(i.value);for(const i of document.querySelectorAll("input[name=b_cats]"))i.checked=(d.cats||[]).includes(i.value);$("#b_regType").value=d.regType||"";for(const i of document.querySelectorAll("input[name=b_cov]"))i.checked=(d.covers||[]).includes(i.value);bTradeUI();$("#bizMsg").textContent="Editing a submission: Save to site will also clear it from the queue.";$("#bizForm").dataset.pending=id},50)};
   for(const btn of el.querySelectorAll("[data-bdone]"))btn.onclick=async()=>{btn.disabled=true;try{await db.doc("pending/"+btn.dataset.bdone).delete()}catch{btn.disabled=false}};
 }
 
@@ -1534,6 +1545,29 @@ function parseWhen(s){const r={days:[],start:"",end:"",freq:"",extra:""};if(!s||
   return norm(buildWhen(r))===norm(s)?r:raw}
 const readWhen=()=>({days:[...document.querySelectorAll("input[name=k_day]:checked")].map(i=>+i.value),start:$("#k_start").value,end:$("#k_end").value,freq:$("#k_freq").value,extra:$("#k_wextra").value.trim()});
 const whenStr=()=>buildWhen(readWhen());
+const SD=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+function dayTxt(ds){if(ds.length===7)return"Every day";const runs=[];for(const d of ds){const r=runs[runs.length-1];if(r&&d===r[1]+1)r[1]=d;else runs.push([d,d])}
+  return runs.map(([a,b])=>a===b?SD[a]:b===a+1?SD[a]+" & "+SD[b]:SD[a]+"–"+SD[b]).join(" & ")}
+const hRow=id=>{const r=$("#"+id);return{days:[...r.querySelectorAll("[data-d] input:checked")].map(i=>+i.value),o:r.querySelector("[data-o]").value,c:r.querySelector("[data-c]").value}};
+function hrsStr(){const parts=[];for(const id of ["b_h1","b_h2"]){if($("#"+id).hidden)continue;const x=hRow(id);if(!x.days.length)continue;parts.push(dayTxt(x.days)+(x.o?" "+tRange(x.o,x.c).replace("–"," – ").replace(" – ","–"):""))}
+  if($("#b_appt").checked)parts.push(parts.length?"by appointment":"By appointment only");const ex=$("#b_hx").value.trim();if(ex)parts.push(ex);return parts.join(", ")}
+function hrsPrev(){const v=hrsStr();$("#b_hours").value=v;$("#b_hprev").textContent=v?"Shows on the site as: "+v:""}
+function hrsParse(s){const DM={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6};const rows=[];let appt=false;const ex=[];
+  for(const p of String(s||"").split(/,\s*/).filter(Boolean)){
+    if(/^by appointment( only)?$/i.test(p)){appt=true;continue}
+    const m=rows.length<2&&!ex.length&&p.match(/^(every day|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*(?:\s*(?:–|-|&|to)\s*(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*)*)(?:\s+(\d{1,2}(?::\d\d)?)\s*(am|pm)?\s*(?:–|-)\s*(\d{1,2}(?::\d\d)?)\s*(am|pm))?$/i);
+    if(!m){ex.push(p);continue}
+    let days=[];if(/every day/i.test(m[1]))days=[0,1,2,3,4,5,6];else{const toks=m[1].toLowerCase().split(/\s*&\s*/);for(const t of toks){const q=t.split(/\s*(?:–|-|to)\s*/).map(x=>x.slice(0,3));const a=DM[q[0]],b=DM[q[q.length-1]];for(let i=a;i<=b;i++)days.push(i)}}
+    let o="",c="";if(m[2]){c=to24(m[4],m[5].toLowerCase());o=to24(m[2],(m[3]||m[5]).toLowerCase());if(!m[3]&&o>c)o=to24(m[2],"am")}
+    const okT=v=>!v||$("#b_h1 [data-o]").querySelector(`option[value="${v}"]`);if(!okT(o)||!okT(c)){ex.push(p);continue}
+    rows.push({days,o,c})}
+  return{rows,appt,extra:ex.join(", ")}}
+function hrsLoad(s){const r=hrsParse(s);["b_h1","b_h2"].forEach((id,i)=>{const row=$("#"+id),x=r.rows[i]||{days:[],o:"",c:""};row.querySelectorAll("[data-d] input").forEach(inp=>inp.checked=x.days.includes(+inp.value));row.querySelector("[data-o]").value=x.o;row.querySelector("[data-c]").value=x.c});
+  $("#b_h2").hidden=r.rows.length<2;$("#b_hmore").hidden=r.rows.length>=2;$("#b_appt").checked=r.appt;$("#b_hx").value=r.extra;hrsPrev()}
+["b_h1","b_h2"].forEach(id=>{const row=$("#"+id);row.querySelector("[data-d]").innerHTML=SD.map((d,i)=>`<label><input type="checkbox" value="${i}">${d}</label>`).join("");row.querySelectorAll("select").forEach(x=>x.innerHTML=TIMEOPTS)});
+$("#b_hmore").onclick=()=>{$("#b_h2").hidden=false;$("#b_hmore").hidden=true};
+$(".hrsbox").addEventListener("change",hrsPrev);$(".hrsbox").addEventListener("input",hrsPrev);
+
 const wPrev=()=>{const w=whenStr();$("#k_wprev").textContent=w?"Shows on the site as: "+w:"Shows on the site as: "+TBC};
 function setWhen(s){const o=parseWhen(s);for(const i of document.querySelectorAll("input[name=k_day]"))i.checked=o.days.includes(+i.value);$("#k_start").value=o.start;$("#k_end").value=o.end;$("#k_freq").value=o.freq;$("#k_wextra").value=o.extra;wPrev()}
 $("#k_photo").addEventListener("change",()=>{$("#k_consentL").hidden=!$("#k_photo").files.length||!!(canAdmin&&db)});
