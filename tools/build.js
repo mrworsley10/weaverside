@@ -42,6 +42,7 @@ const place = (w, a) => { const W = String(w || '').toLowerCase(), A = String(a 
 const CATS = [['Live music', 'i-music', '#c2410c', 'Music'], ['Music', 'i-music', '#c2410c', 'Music'], ['Theatre', 'i-theatre', '#8a2f5f', 'Theatre'], ['Arts', 'i-theatre', '#8a2f5f', 'Arts'], ['Markets', 'i-market', '#a8701a', 'Market'], ['Food & drink', 'i-food', '#c2410c', 'Food'], ['Sport', 'i-sport', '#1f6f80', 'Sport'], ['Walking', 'i-walk', '#4f7a30', 'Walking'], ['Kids', 'i-kids', '#b4541a', 'Kids'], ['Family', 'i-family', '#2b8496', 'Family'], ['Outdoor', 'i-outdoor', '#4f8a3c', 'Outdoors'], ['Learning', 'i-book', '#3d5a80', 'Learn'], ['Social', 'i-chat', '#7a4e3a', 'Social']];
 const keyE = (e) => 'e-' + slug(e.id);
 const keyC = (c) => 'c-' + slug(c.name + '-' + c.area);
+const keyB = (b) => 'b-' + slug(b.name + '-' + b.area);
 const photoUrl = (id) => (/^[A-Za-z0-9_-]{8,64}$/.test(id || '') ? `${SB.supabaseUrl}/storage/v1/object/public/ws-photos/${id}` : '');
 const art = (tags, k) => {
   const c = CATS.find(([t]) => (tags || []).includes(t)) || ['', 'i-star', '#0f4c5c', "What's on"];
@@ -96,7 +97,9 @@ function bizCard(b) {
   const tel = b.phone ? 'tel:' + String(b.phone).replace(/[^0-9+]/g, '') : '';
   const dq = !b.where ? '' : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([b.name, b.where, /northwich/i.test(b.where) || b.area === 'Northwich town centre' ? 'Northwich' : b.area, 'Cheshire'].join(', '));
   const dirs = [tel ? `<a class="call" href="${esc(tel)}">${ico('i-phone')}${esc(b.phone)}</a>` : '', link ? `<a href="${esc(link)}" rel="noopener">${ico('i-globe')}${/facebook\.com/i.test(link) ? 'Facebook' : /instagram\.com/i.test(link) ? 'Instagram' : 'Website'}</a>` : '', okUrl(b.book) ? `<a href="${esc(okUrl(b.book))}" rel="noopener">${ico('i-clock')}Book</a>` : '', okEmail(b.pemail) ? `<a href="#" data-em="${esc(emEnc(okEmail(b.pemail)))}">${ico('i-mail')}Email</a>` : '', dq ? `<a href="${esc(dq)}" rel="noopener">${ico('i-pin')}Directions</a>` : ''].filter(Boolean);
-  return `<article class="ev club"><div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div><div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}${alsoTxt(b) ? `<span class="also"> · also ${esc(alsoTxt(b))}</span>` : ''}</div>${b.regType && b.regNo ? `<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>` : ''}<div class="ven">${ico('i-pin')}<span>${b.cat === 'Trades' && !b.where ? 'Based in ' + esc(aName(b.area)) : (b.where && b.where.toLowerCase() !== String(b.area).toLowerCase() ? esc(b.where) + '<br>' : '') + placeH('', b.area)}</span></div>${coversTxt(b) ? `<div class="meta">Covers: ${esc(coversTxt(b))}</div>` : ''}${b.hours ? `<div class="when hrs">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${dirs.length ? `<div class="bact">${dirs.join('')}</div>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
+  const ph = photoUrl(PHOTOS[keyB(b)]);
+  const artH = ph ? `<div class="art ph" role="img" aria-label="Photo" style="--c:#ccc;--c2:${c[2]};background-image:url('${ph}')"><span class="badge">${ico(c[1])}${c[3]}</span></div>` : `<div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div>`;
+  return `<article class="ev club${ph ? ' hasph' : ''}">${artH}<div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}${alsoTxt(b) ? `<span class="also"> · also ${esc(alsoTxt(b))}</span>` : ''}</div>${b.regType && b.regNo ? `<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>` : ''}<div class="ven">${ico('i-pin')}<span>${b.cat === 'Trades' && !b.where ? 'Based in ' + esc(aName(b.area)) : (b.where && b.where.toLowerCase() !== String(b.area).toLowerCase() ? esc(b.where) + '<br>' : '') + placeH('', b.area)}</span></div>${coversTxt(b) ? `<div class="meta">Covers: ${esc(coversTxt(b))}</div>` : ''}${b.hours ? `<div class="when hrs">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${dirs.length ? `<div class="bact">${dirs.join('')}</div>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
 }
 const coversTxt = (b) => { const c = Array.isArray(b.covers) ? b.covers : []; return c.includes('All') ? 'All of Northwich and the villages' : c.map(aName).join(', '); };
 const covered = (b, a) => b.area === a || (Array.isArray(b.covers) && (b.covers.includes(a) || b.covers.includes('All')));
@@ -111,6 +114,7 @@ const tradesIn = (name) => BIZ.filter((b) => b.cat === 'Trades' && (b.area === n
 function bizLd(b) {
   const o = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: b.name, description: b.about || undefined, address: { '@type': 'PostalAddress', streetAddress: b.where || undefined, addressLocality: b.area === 'Northwich town centre' ? 'Northwich' : b.area, addressRegion: 'Cheshire', addressCountry: 'GB' } };
   if (okUrl(b.link)) o.url = okUrl(b.link); if (b.phone) o.telephone = b.phone;
+  const img = photoUrl(PHOTOS[keyB(b)]); if (img) o.image = img;
   if (b.cat === 'Trades') { delete o.address.streetAddress; o.areaServed = coversTxt(b) || b.area; }
   return o;
 }
@@ -399,7 +403,7 @@ ${header(false)}
     <li>Add a phone number or a link people can use straight away. Listings with a <b>Call</b> button get used.</li>
     <li>Say what you do in plain words, and what makes you different.</li>
     <li>Tradespeople: tick the areas you really cover, and add your Gas Safe, NICEIC or other registration number so it shows on your card.</li>
-    <li>Got a good landscape photo of your shop or work? <a href="/#contact">Send us a message</a> and we'll add it.</li>
+    <li>Got a good landscape photo of your shop or work? Add it when you <a href="/#business">list your business</a> or update your listing.</li>
   </ul>
 </div></section>
 <section class="band"><div class="wrap">
