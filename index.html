@@ -1468,7 +1468,7 @@ function renderBizQueue(list){
 
 // Views
 function route(){
-  const h=(location.hash||"#whats-on").slice(1);const v=h.split(":")[0];let ok=["whats-on","clubs","add","club","contact","admin","businesses","business","add-yours","trades","shops"].includes(v)?v:"whats-on";
+  const h=(location.hash||"#whats-on").slice(1).replace(/(%20|\s|\/)+$/,"");const v=h.split(":")[0].toLowerCase();let ok=["whats-on","clubs","add","club","contact","admin","businesses","business","add-yours","trades","shops"].includes(v)?v:"whats-on";
   if(ok==="trades"){ok="businesses";$("#bCat").value="Trades"}else if(ok==="shops"){ok="businesses";$("#bCat").value="not:Trades"}else if(ok==="businesses"&&v==="businesses"&&route.last!=="business")$("#bCat").value="";route.last=v;
   if(ok==="business")openBiz(decodeURIComponent(h.slice(9)));
   if(ok==="businesses")renderBiz();
