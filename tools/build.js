@@ -123,7 +123,7 @@ const header = (cur) => `<header class="top">
   ${LOGO}
   <nav><a href="/#whats-on">What's on</a><a href="/#clubs">Clubs</a><a href="/#businesses"><span class="nlg">Local businesses</span><span class="nsm">Businesses</span></a><a href="/villages/"${cur ? ' aria-current="page"' : ''}>Villages</a><a href="/#add-yours">Add yours</a></nav>
 </header>`;
-const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="/for-businesses/" style="color:#d8eef1">For businesses</a> · <a href="/local-businesses/" style="color:#d8eef1">Local businesses</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/g/1Mg6BNxGvW/" rel="noopener" style="color:#d8eef1">Join our Facebook group</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
+const FOOTER = `<footer><div class="wrap">Weaverside · weaverside.co.uk · <a href="/villages/" style="color:#d8eef1">Villages</a> · <a href="/whats-on-today/" style="color:#d8eef1">On today</a> · <a href="/northwich-this-weekend/" style="color:#d8eef1">Northwich this weekend</a> · <a href="/free-things-to-do/" style="color:#d8eef1">Free things to do</a> · <a href="/nights-out/" style="color:#d8eef1">Nights out</a> · <a href="/christmas/" style="color:#d8eef1">Christmas events</a> · <a href="/#add" style="color:#d8eef1">Add an event</a> · <a href="/for-clubs/" style="color:#d8eef1">List your club</a> · <a href="/for-businesses/" style="color:#d8eef1">For businesses</a> · <a href="/local-businesses/" style="color:#d8eef1">Local businesses</a> · <a href="/#contact" style="color:#d8eef1">Get in touch</a> · <a href="https://www.facebook.com/share/g/1Mg6BNxGvW/" rel="noopener" style="color:#d8eef1">Join our Facebook group</a><br><small>A free community project by <a href="https://www.littlelighthousedigital.co.uk/?utm_source=weaverside&amp;utm_medium=referral" target="_blank" rel="noopener" style="color:#d8eef1">Little Lighthouse Digital</a></small></div></footer>`;
 const EXTRA_CSS = `
 .vh{background:linear-gradient(var(--sky1),var(--bg));padding:clamp(24px,4vw,48px) max(5vw,16px) 8px}
 .vh h1{margin:0 0 10px}.vh p{max-width:70ch;font-size:17px;line-height:1.6;margin:0 0 10px}
@@ -279,6 +279,96 @@ ${FOOTER}
 }
 
 // "This weekend in Northwich": town-centre events from the coming Friday to Sunday (or the rest of this weekend).
+
+// ---- quick pages: today, free, nights out ----
+const QUICK = [['/whats-on-today/', 'Today'], ['/northwich-this-weekend/', 'This weekend'], ['/free-things-to-do/', 'Free'], ['/nights-out/', 'Nights out'], ['/christmas/', 'Christmas']];
+const quickLinks = (cur) => `<p class="qlinks">${QUICK.map(([u, l]) => u === cur ? `<b>${l}</b>` : `<a href="${u}">${l}</a>`).join(' · ')} · <a href="/#whats-on">Everything</a></p>`;
+const isoOfD = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const plusDays = (n) => { const x = new Date(now); x.setDate(x.getDate() + n); return isoOfD(x); };
+const dayHead = (d) => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
+function daySections(list, days) {
+  return days.map((d) => [d, list.filter((e) => !e.run && (e.dates || []).includes(d)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))])
+    .filter(([, l]) => l.length)
+    .map(([d, l]) => `<h3 class="mh">${esc(dayHead(d))}</h3>\n  <div class="grid">${l.map((e) => eventCard({ ...e, dates: [d] }, true)).join('\n')}</div>`);
+}
+function quickPage({ path: p, title, desc, h1, intro, body, ldEvents }) {
+  const url = SITE + p;
+  const ld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Weaverside', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: h1, item: url }] }, ...ldEvents.flatMap((e) => eventLd(e, url))];
+  return `${head(title, desc, url, ld)}
+${header(false)}
+<main>
+<div class="vh"><div class="wrap">
+  <p class="crumb"><a href="/">Weaverside</a> › ${esc(h1)}</p>
+  <h1>${esc(h1)}</h1>
+  ${intro}
+  ${quickLinks(p)}
+</div></div>
+${body}
+<section class="band"><div class="wrap">
+  <p>Know of something we've missed? <a href="/#add">Add an event</a>: it's free.</p>
+  ${quickLinks(p)}
+</div></section>
+</main>
+${FOOTER}
+</body></html>
+`;
+}
+function todayPage() {
+  const t = plusDays(0), tm = plusDays(1);
+  const dated = EVENTS.filter((e) => !e.run && (e.dates || []).some((d) => d === t || d === tm));
+  const runs = EVENTS.filter((e) => e.run && e.run[0] <= t && e.run[1] >= t);
+  const secT = daySections(EVENTS, [t]), secM = daySections(EVENTS, [tm]);
+  const n = EVENTS.filter((e) => !e.run && (e.dates || []).includes(t)).length;
+  const body = `<section class="band"><div class="wrap">
+  <h2>Today: ${esc(dayHead(t))}</h2>
+  ${secT.length ? secT.join('\n').replace(/<h3 class="mh">[^<]*<\/h3>/, '') : '<p class="empty">Nothing dated is listed for today yet. See what\'s on all season below, or tomorrow\'s events.</p>'}
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>Tomorrow: ${esc(dayHead(tm))}</h2>
+  ${secM.length ? secM.join('\n').replace(/<h3 class="mh">[^<]*<\/h3>/, '') : '<p class="empty">Nothing dated is listed for tomorrow yet.</p>'}
+</div></section>
+${runs.length ? `<section class="band"><div class="wrap">
+  <h2>Also on now</h2>
+  <p>Light trails, pantos, grottos and other things running for weeks, open today.</p>
+  <div class="grid">${runs.map((e) => eventCard(e, true)).join('\n')}</div>
+</div></section>` : ''}`;
+  return quickPage({ path: '/whats-on-today/', title: "What's on in Northwich today and tonight | Weaverside",
+    desc: `${n ? n + ' things' : 'Things'} to do in Northwich and the villages today (${dayHead(t)}) and tonight, plus tomorrow: gigs, family events, markets, shows and more.`,
+    h1: "What's on in Northwich today", intro: `<p><b>${esc(dayHead(t))}.</b> Everything we know of that's on today and tonight across Northwich and the villages, plus tomorrow. This page updates every night.</p>`,
+    body, ldEvents: [...dated.map((e) => ({ ...e, dates: (e.dates || []).filter((d) => d === t || d === tm) })), ...runs] });
+}
+function freePage() {
+  const days = Array.from({ length: 35 }, (_, i) => plusDays(i));
+  const free = EVENTS.filter((e) => (e.tags || []).includes('Free') && upcoming(e));
+  const runs = free.filter((e) => e.run && e.run[0] <= days[days.length - 1]);
+  const secs = daySections(free, days);
+  const dated = free.filter((e) => !e.run && (e.dates || []).some((d) => days.includes(d)));
+  const body = `${runs.length ? `<section class="band"><div class="wrap"><h2>Free and on for a while</h2><div class="grid">${runs.map((e) => eventCard(e, true)).join('\n')}</div></div></section>` : ''}
+<section class="band"><div class="wrap">
+  <h2>Free events, day by day</h2>
+  ${secs.length ? secs.join('\n  ') : '<p class="empty">No free events listed for the next few weeks yet.</p>'}
+  <p class="nearby">Free days out any time: Marbury Country Park, Anderton Nature Park, Delamere Forest walks and Northwich's riverside paths. Many clubs offer a free first session too: see <a href="/#clubs">clubs and groups</a>.</p>
+</div></section>`;
+  return quickPage({ path: '/free-things-to-do/', title: 'Free things to do in Northwich | Weaverside',
+    desc: `${dated.length + runs.length ? dated.length + runs.length + ' free' : 'Free'} events and things to do in Northwich and the villages over the next few weeks: family days, markets, music and more.`,
+    h1: 'Free things to do in Northwich', intro: '<p>Free events coming up in Northwich and the villages over the next five weeks. This page updates every night.</p>',
+    body, ldEvents: [...dated.map((e) => ({ ...e, dates: (e.dates || []).filter((d) => days.includes(d)) })), ...runs] });
+}
+function nightsPage() {
+  const days = Array.from({ length: 28 }, (_, i) => plusDays(i));
+  const isNight = (e) => !e.run && !(e.tags || []).includes('Markets') && !/carol|lessons|christingle|crib|service|mass\b/i.test(e.title) && ((e.tags || []).includes('Live music') || ((e.time || '') >= '18:30' && !(e.tags || []).includes('Family')));
+  const nights = EVENTS.filter((e) => isNight(e) && (e.dates || []).some((d) => days.includes(d)));
+  const secs = daySections(nights, days);
+  const body = `<section class="band"><div class="wrap">
+  <h2>Coming up</h2>
+  ${secs.length ? secs.join('\n  ') : '<p class="empty">Nothing listed for the next few weeks yet.</p>'}
+</div></section>`;
+  return quickPage({ path: '/nights-out/', title: 'Nights out in Northwich: gigs, quizzes and more | Weaverside',
+    desc: `${nights.length ? nights.length + ' gigs' : 'Gigs'}, live music, quizzes, comedy and evening events in Northwich and the villages over the next four weeks.`,
+    h1: 'Nights out in Northwich', intro: '<p>Gigs, live music, quizzes, workshops and other evening events for grown-ups in Northwich and the villages over the next four weeks. This page updates every night.</p>',
+    body, ldEvents: nights.map((e) => ({ ...e, dates: (e.dates || []).filter((d) => days.includes(d)) })) });
+}
+
 function weekendPage() {
   const TOWN = 'Northwich town centre';
   const url = `${SITE}/northwich-this-weekend/`;
@@ -314,6 +404,7 @@ ${header(false)}
   <p class="crumb"><a href="/">Weaverside</a> › <a href="/northwich-town-centre/">Northwich town centre</a> › This weekend</p>
   <h1>What's on in Northwich this weekend</h1>
   <p><b>${esc(range)}.</b> Everything we know of that's happening in Northwich town centre this weekend, in one place, so you can plan a trip into town and make a day of it. This page updates every night.</p>
+  ${quickLinks('/northwich-this-weekend/')}
   ${market ? '<p>It\'s <b>Artisan Market</b> weekend, so Witton Street and Barons Quay will be full of stalls. A good day to come in.</p>' : ''}
   <p><b>Northwich Market</b> at Barons Quay is open Friday and Saturday 9am to 10pm and Sunday 10am to 5pm, with food, drink and nineteen stalls. <a href="https://northwich.market/visit-us/">Check opening hours</a> (they change over Christmas and New Year).</p>
 </div></div>
@@ -470,7 +561,7 @@ ${FOOTER}
 }
 
 function sitemap() {
-  const urls = [SITE + '/', SITE + '/northwich-this-weekend/', SITE + '/villages/', SITE + '/christmas/', SITE + '/for-clubs/', SITE + '/for-businesses/', SITE + '/local-businesses/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
+  const urls = [SITE + '/', SITE + '/whats-on-today/', SITE + '/free-things-to-do/', SITE + '/nights-out/', SITE + '/northwich-this-weekend/', SITE + '/villages/', SITE + '/christmas/', SITE + '/for-clubs/', SITE + '/for-businesses/', SITE + '/local-businesses/', ...AREAS.filter(hasPage).map((n) => `${SITE}/${slug(n)}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u, i) => `  <url><loc>${u}</loc><changefreq>daily</changefreq></url>`).join('\n')}
@@ -550,6 +641,7 @@ async function pullRemote() {
   if (missing.length) console.warn('No page yet (add an intro to villages.json):', missing.join(', '));
   fs.mkdirSync(path.join(ROOT, 'villages'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'villages', 'index.html'), villagesIndex());
+  for (const [dir, fn] of [['whats-on-today', todayPage], ['free-things-to-do', freePage], ['nights-out', nightsPage]]) { fs.mkdirSync(path.join(ROOT, dir), { recursive: true }); fs.writeFileSync(path.join(ROOT, dir, 'index.html'), fn()); }
   fs.mkdirSync(path.join(ROOT, 'northwich-this-weekend'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'northwich-this-weekend', 'index.html'), weekendPage());
   fs.mkdirSync(path.join(ROOT, 'christmas'), { recursive: true });
