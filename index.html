@@ -1238,7 +1238,9 @@ function seo(){
   const today=iso(new Date()),out=[],site="https://weaverside.co.uk/";
   const loc=(e)=>({"@type":"Place",name:e.venue||e.area,address:{"@type":"PostalAddress",addressLocality:e.area,addressRegion:"Cheshire",addressCountry:"GB"}});
   const base=(e)=>{const o={"@context":"https://schema.org","@type":"Event",name:e.title,description:e.desc||e.title,location:loc(e),eventStatus:"https://schema.org/EventScheduled",eventAttendanceMode:"https://schema.org/OfflineEventAttendanceMode",url:okUrl(e.link)||site};
-    const p=phId(keyE(e));if(p)o.image=[window.WS.photoUrl(p)];return o};
+    const p=phId(keyE(e));o.image=[p?window.WS.photoUrl(p):site+"share-v2.png"];
+    const pm=String(e.price||"").match(/£\s*(\d+(?:\.\d{1,2})?)/),fr=(e.tags||[]).includes("Free")||/^free\b/i.test(e.price||"");
+    if(pm||fr)o.offers={"@type":"Offer",price:pm?pm[1]:"0",priceCurrency:"GBP",url:o.url,availability:"https://schema.org/InStock"};return o};
   for(const e of all()){
     if(e.run){if(e.run[1]>=today)out.push(Object.assign(base(e),{startDate:e.run[0],endDate:e.run[1]}));continue}
     for(const d of e.dates||[]){if(d<today)continue;
