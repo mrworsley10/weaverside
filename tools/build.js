@@ -84,7 +84,10 @@ function clubCard(c) {
 function eventLd(e, url) {
   const loc = { '@type': 'Place', name: e.venue || e.area, address: { '@type': 'PostalAddress', addressLocality: e.area, addressRegion: 'Cheshire', addressCountry: 'GB' } };
   const img = photoUrl(PHOTOS[keyE(e)]);
-  const base = { ...(img ? { image: [img] } : {}), '@context': 'https://schema.org', '@type': 'Event', name: e.title, description: e.desc || e.title, location: loc, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', url: okUrl(e.link) || url };
+  const pm = String(e.price || '').match(/£\s*(\d+(?:\.\d{1,2})?)/);
+  const free = (e.tags || []).includes('Free') || /^free\b/i.test(e.price || '');
+  const offers = pm ? { '@type': 'Offer', price: pm[1], priceCurrency: 'GBP', url: okUrl(e.link) || url, availability: 'https://schema.org/InStock' } : free ? { '@type': 'Offer', price: '0', priceCurrency: 'GBP', url: okUrl(e.link) || url, availability: 'https://schema.org/InStock' } : null;
+  const base = { image: [img || SITE + '/share-v2.png'], ...(offers ? { offers } : {}), '@context': 'https://schema.org', '@type': 'Event', name: e.title, description: e.desc || e.title, location: loc, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', url: okUrl(e.link) || url };
   if (e.run) return [{ ...base, startDate: e.run[0], endDate: e.run[1] }];
   return (e.dates || []).filter((d) => d >= todayIso).map((d) => ({ ...base, ...(e.time ? { startDate: d + 'T' + e.time, endDate: d + 'T' + (e.end || e.time) } : { startDate: d }) }));
 }
