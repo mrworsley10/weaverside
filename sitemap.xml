@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://weaverside.co.uk/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://weaverside.co.uk/whats-on-today/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://weaverside.co.uk/free-things-to-do/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://weaverside.co.uk/nights-out/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://weaverside.co.uk/northwich-this-weekend/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://weaverside.co.uk/villages/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://weaverside.co.uk/christmas/</loc><changefreq>daily</changefreq></url>
