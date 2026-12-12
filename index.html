@@ -97,7 +97,7 @@ h2{font-size:28px;margin:8px 0 14px}
 .panel{background:var(--card);border-radius:16px;padding:18px}
 label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 .btn{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
-.btn.alt{background:var(--river)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.alt{background:var(--river);box-shadow:inset 0 0 0 1.5px light-dark(transparent,#4a9db0)}.btn.cta{display:inline-block;background:var(--red);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .1s}.btn.cta:hover{filter:brightness(1.08)}.btn.cta:active{transform:translateY(1px)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn:disabled{opacity:.55;cursor:wait}
 .note{font-size:14px;color:var(--soft)}
 .msg{font-weight:700;margin-top:10px;min-height:1.5em}
@@ -217,7 +217,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 </section>
 
 <section id="v-clubs" hidden><div class="band"><div class="wrap">
-  <div class="row" style="justify-content:space-between;align-items:center;gap:8px 16px"><h2 style="margin:0">Clubs</h2><a class="btn alt" style="text-decoration:none" href="#club">Run a club? Add it free</a></div>
+  <div class="row" style="justify-content:space-between;align-items:center;gap:8px 16px"><h2 style="margin:0">Clubs</h2><a class="btn cta" style="text-decoration:none" href="#club">＋ Run a club? Add it free →</a></div>
   <p>Regular weekly things: find something to join, not just something to go to.</p>
   <div class="row" style="margin-bottom:8px"><select id="cArea" aria-label="Area" style="flex:1 1 200px;width:auto"></select><input id="cQ" type="search" placeholder="Search clubs" aria-label="Search clubs" style="flex:1 1 200px;width:auto"></div>
   <div class="row" id="cTags" role="group" aria-label="Type" style="margin-bottom:10px"></div>
@@ -258,7 +258,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 </div></div></section>
 
 <section id="v-businesses" hidden><div class="band"><div class="wrap">
-  <div class="row" style="justify-content:space-between;align-items:center;gap:8px 16px"><h2 style="margin:0">Local businesses</h2><a class="btn alt" style="text-decoration:none" href="#business">Run a business? List it free</a></div>
+  <div class="row" style="justify-content:space-between;align-items:center;gap:8px 16px"><h2 style="margin:0">Local businesses</h2><a class="btn cta" style="text-decoration:none" href="#business">＋ Run a business? List it free →</a></div>
   <p>Independent, locally run shops, cafés, trades and services across Northwich and the villages. No national chains, just local businesses. Shop local, and keep it local.</p>
   <div class="tradebar"><button class="chip" id="bTrades" aria-pressed="false">Find a tradesperson</button><button class="chip" id="bShops" aria-pressed="false">Shops, food and services</button></div>
   <div class="row" style="margin-bottom:8px"><select id="bArea" aria-label="Area" style="flex:1 1 180px;width:auto"></select><select id="bCat" aria-label="Type of business" style="flex:1 1 180px;width:auto"></select><input id="bQ" type="search" placeholder="Search businesses" aria-label="Search businesses" style="flex:1 1 180px;width:auto"></div>
