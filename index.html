@@ -1497,7 +1497,7 @@ function renderBizQueue(list){
 // Views
 function route(){
   const h=(location.hash||"#whats-on").slice(1).replace(/(%20|\s|\/)+$/,"");const v=h.split(":")[0].toLowerCase();let ok=["whats-on","clubs","add","club","contact","admin","businesses","business","add-yours","trades","shops"].includes(v)?v:"whats-on";
-  if(ok==="trades"){ok="businesses";$("#bCat").value="Trades"}else if(ok==="shops"){ok="businesses";$("#bCat").value="not:Trades"}else if(ok==="businesses"&&v==="businesses"&&route.last!=="business")$("#bCat").value="";route.last=v;
+  if(ok==="trades"){ok="businesses";const pr=h.split(":").slice(1).map(x=>decodeURIComponent(x).toLowerCase());const t=pr[0]&&(TRADES.find(x=>slug(x)===pr[0])||TRADES.find(x=>slug(x).startsWith(pr[0])));$("#bCat").value=t?"t:"+t:"Trades";const ar=pr[1]&&AREAS.find(x=>slug(x)===pr[1]||slug(x).startsWith(pr[1]));if(ar){$("#bArea").value=ar;bWide=false}}else if(ok==="shops"){ok="businesses";$("#bCat").value="not:Trades"}else if(ok==="businesses"&&v==="businesses"&&route.last!=="business")$("#bCat").value="";route.last=v;
   if(ok==="business")openBiz(decodeURIComponent(h.slice(9)));
   if(ok==="businesses")renderBiz();
   if(ok==="club")openClub(decodeURIComponent(h.slice(5)));
