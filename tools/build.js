@@ -96,7 +96,9 @@ const upcoming = (e) => (e.run ? e.run[1] >= todayIso : (e.dates || []).some((d)
 const BCATS = [['Food & drink', 'i-food', '#c2410c', 'Food & drink'], ['Hair & beauty', 'i-star', '#b03a6f', 'Beauty'], ['Health & fitness', 'i-sport', '#4f7a30', 'Health'], ['Kids & family', 'i-kids', '#b4541a', 'Family'], ['Leisure & days out', 'i-outdoor', '#4f8a3c', 'Days out'], ['Makers & crafts', 'i-theatre', '#8a2f5f', 'Makers'], ['Motoring', 'i-pin', '#44546a', 'Motoring'], ['Pets', 'i-family', '#2b8496', 'Pets'], ['Places to stay', 'i-star', '#1f6f80', 'Stay'], ['Professional services', 'i-book', '#3d5a80', 'Services'], ['Shops', 'i-market', '#a8701a', 'Shop'], ['Trades', 'i-tag', '#1f7a8c', 'Trades'], ['Weddings & events', 'i-music', '#9a5b13', 'Events']];
 const socClean = (u) => { u = okUrl(u); if (!u) return ''; try { const x = new URL(u); if (/(^|\.)(facebook|instagram)\.com$/i.test(x.hostname)) { const id = x.pathname === '/profile.php' ? x.searchParams.get('id') : ''; return x.origin + x.pathname + (id ? '?id=' + id : ''); } } catch {} return u; };
 const bLinks = (b) => { const l = socClean(b.link); const isF = /facebook\.com/i.test(l), isI = /instagram\.com/i.test(l); return { web: isF || isI ? '' : l, fb: socClean(b.fb) || (isF ? l : ''), ig: socClean(b.ig) || (isI ? l : '') }; };
+const bW = (b) => { const w = String(b.where || '').trim(), s = slug(w); return !s || /^(northwich|cheshire|northwich-cheshire)$/.test(s) || AREAS.some((a) => slug(a) === s || slug(aName(a)) === s) ? '' : w; };
 function bizCard(b) {
+  b = { ...b, where: bW(b) };
   const c = BCATS.find((x) => x[0] === b.cat) || ['', 'i-star', '#0f4c5c', 'Local'];
   const L = bLinks(b); const u = '/#business:' + encodeURIComponent(b.name);
   const tel = b.phone ? 'tel:' + String(b.phone).replace(/[^0-9+]/g, '') : '';
@@ -117,6 +119,7 @@ const bizLabel = (b) => (b.cat === 'Trades' ? (tName(b.trade) || 'Trades') : b.c
 const bizIn = (name) => BIZ.filter((b) => b.cat !== 'Trades' && b.area === name).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 const tradesIn = (name) => BIZ.filter((b) => b.cat === 'Trades' && (b.area === name || (Array.isArray(b.covers) && b.covers.includes(name)))).sort((a, b) => bizLabel(a).localeCompare(bizLabel(b)) || a.name.localeCompare(b.name));
 function bizLd(b) {
+  b = { ...b, where: bW(b) };
   const o = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: b.name, description: b.about || undefined, address: { '@type': 'PostalAddress', streetAddress: b.where || undefined, addressLocality: b.area === 'Northwich town centre' ? 'Northwich' : b.area, addressRegion: 'Cheshire', addressCountry: 'GB' } };
   { const LL = bLinks(b); if (LL.web) o.url = LL.web; const same = [LL.fb, LL.ig].filter(Boolean); if (same.length) o.sameAs = same; } if (b.phone) o.telephone = b.phone;
   const img = photoUrl(PHOTOS[keyB(b)]); if (img) o.image = img;
