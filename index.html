@@ -282,7 +282,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
       <label>Areas you cover</label><div class="checks" id="b_covers"></div>
       <div class="grid2"><div><label for="b_regType">Registered with (optional)</label><select id="b_regType"><option value="">None / not applicable</option><option>Gas Safe</option><option>NICEIC</option><option>NAPIT</option><option>TrustMark</option><option>OFTEC</option><option>Other</option></select></div><div><label for="b_regNo">Registration number</label><input id="b_regNo" placeholder="We check it before listing"></div></div>
     </div>
-    <label for="b_where" id="b_whereL">Address or street</label><input id="b_where" placeholder="e.g. 83 Witton Street"><p class="fhint" id="b_whereH" hidden>Only if customers come to you (a shop, workshop or unit). Leave blank if you work from home or go to your customers: we'll just show the area you picked.</p>
+    <label for="b_where" id="b_whereL">Business address (optional)</label><input id="b_where" placeholder="e.g. 83 Witton Street"><p class="fhint" id="b_whereH">Only if customers come to you (a shop, café, studio, workshop or unit). Leave blank if you work from home, online or at your customers' places: we'll just show the area you picked.</p>
     <label for="b_about">About it</label><p class="note" style="margin:0 0 6px">What you do or sell, and what makes you worth a visit. A sentence or two is perfect.</p><textarea id="b_about" rows="3" placeholder="e.g. Family-run bakery making sourdough, cakes and celebration bakes, with a small café for coffee and breakfast."></textarea>
     <label>Opening hours (optional)</label>
     <div class="hrsbox"><input type="hidden" id="b_hours">
@@ -1473,7 +1473,7 @@ $("#b_trade").innerHTML=`<option value="">Choose your main trade…</option>`+TR
 $("#b_also").innerHTML=TRADES.filter(t=>t!=="Other trade").map(t=>`<label><input type="checkbox" name="b_also" value="${esc(t)}">${esc(t)}</label>`).join("");
 const bAlso=()=>[...document.querySelectorAll("input[name=b_also]:checked")].map(i=>i.value).filter(t=>t!==$("#b_trade").value);
 $("#b_covers").innerHTML=`<label><input type="checkbox" name="b_cov" value="All">All of Northwich and the villages</label>`+AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<label><input type="checkbox" name="b_cov" value="${esc(a)}">${esc(aName(a))}</label>`).join("");
-const bTradeUI=()=>{const t=$("#b_cat").value==="Trades";$("#b_tradeWrap").hidden=!t;$("#b_catsWrap").hidden=t;$("#b_whereL").textContent=t?"Business address (optional)":"Address or street";$("#b_where").placeholder=t?"e.g. Unit 4, Gadbrook Park":"e.g. 83 Witton Street";$("#b_whereH").hidden=!t};
+const bTradeUI=()=>{const t=$("#b_cat").value==="Trades";$("#b_tradeWrap").hidden=!t;$("#b_catsWrap").hidden=t;$("#b_where").placeholder=t?"e.g. Unit 4, Gadbrook Park":"e.g. 83 Witton Street"};
 $("#b_cat").addEventListener("change",bTradeUI);
 const bCovers=()=>{const v=[...document.querySelectorAll("input[name=b_cov]:checked")].map(i=>i.value);return v.includes("All")?["All"]:v};
 $("#b_area").innerHTML=AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<option value="${esc(a)}">${esc(aName(a))}</option>`).join("");
