@@ -94,12 +94,14 @@ function eventLd(e, url) {
 
 const upcoming = (e) => (e.run ? e.run[1] >= todayIso : (e.dates || []).some((d) => d >= todayIso));
 const BCATS = [['Food & drink', 'i-food', '#c2410c', 'Food & drink'], ['Hair & beauty', 'i-star', '#b03a6f', 'Beauty'], ['Health & fitness', 'i-sport', '#4f7a30', 'Health'], ['Kids & family', 'i-kids', '#b4541a', 'Family'], ['Leisure & days out', 'i-outdoor', '#4f8a3c', 'Days out'], ['Makers & crafts', 'i-theatre', '#8a2f5f', 'Makers'], ['Motoring', 'i-pin', '#44546a', 'Motoring'], ['Pets', 'i-family', '#2b8496', 'Pets'], ['Places to stay', 'i-star', '#1f6f80', 'Stay'], ['Professional services', 'i-book', '#3d5a80', 'Services'], ['Shops', 'i-market', '#a8701a', 'Shop'], ['Trades', 'i-tag', '#1f7a8c', 'Trades'], ['Weddings & events', 'i-music', '#9a5b13', 'Events']];
+const socClean = (u) => { u = okUrl(u); if (!u) return ''; try { const x = new URL(u); if (/(^|\.)(facebook|instagram)\.com$/i.test(x.hostname)) { const id = x.pathname === '/profile.php' ? x.searchParams.get('id') : ''; return x.origin + x.pathname + (id ? '?id=' + id : ''); } } catch {} return u; };
+const bLinks = (b) => { const l = socClean(b.link); const isF = /facebook\.com/i.test(l), isI = /instagram\.com/i.test(l); return { web: isF || isI ? '' : l, fb: socClean(b.fb) || (isF ? l : ''), ig: socClean(b.ig) || (isI ? l : '') }; };
 function bizCard(b) {
   const c = BCATS.find((x) => x[0] === b.cat) || ['', 'i-star', '#0f4c5c', 'Local'];
-  const link = okUrl(b.link); const u = '/#business:' + encodeURIComponent(b.name);
+  const L = bLinks(b); const u = '/#business:' + encodeURIComponent(b.name);
   const tel = b.phone ? 'tel:' + String(b.phone).replace(/[^0-9+]/g, '') : '';
   const dq = !b.where ? '' : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([b.name, b.where, /northwich/i.test(b.where) || b.area === 'Northwich town centre' ? 'Northwich' : b.area, 'Cheshire'].join(', '));
-  const dirs = [tel ? `<a class="call" href="${esc(tel)}">${ico('i-phone')}${esc(b.phone)}</a>` : '', link ? `<a href="${esc(link)}" rel="noopener">${ico('i-globe')}${/facebook\.com/i.test(link) ? 'Facebook' : /instagram\.com/i.test(link) ? 'Instagram' : 'Website'}</a>` : '', okUrl(b.book) ? `<a href="${esc(okUrl(b.book))}" rel="noopener">${ico('i-clock')}Book</a>` : '', okEmail(b.pemail) ? `<a href="#" data-em="${esc(emEnc(okEmail(b.pemail)))}">${ico('i-mail')}Email</a>` : '', dq ? `<a href="${esc(dq)}" rel="noopener">${ico('i-pin')}Directions</a>` : ''].filter(Boolean);
+  const dirs = [tel ? `<a class="call" href="${esc(tel)}">${ico('i-phone')}${esc(b.phone)}</a>` : '', L.web ? `<a href="${esc(L.web)}" rel="noopener">${ico('i-globe')}Website</a>` : '', L.fb ? `<a href="${esc(L.fb)}" rel="noopener">${ico('i-chat')}Facebook</a>` : '', L.ig ? `<a href="${esc(L.ig)}" rel="noopener">${ico('i-camera')}Instagram</a>` : '', okUrl(b.book) ? `<a href="${esc(okUrl(b.book))}" rel="noopener">${ico('i-clock')}Book</a>` : '', okEmail(b.pemail) ? `<a href="#" data-em="${esc(emEnc(okEmail(b.pemail)))}">${ico('i-mail')}Email</a>` : '', dq ? `<a href="${esc(dq)}" rel="noopener">${ico('i-pin')}Directions</a>` : ''].filter(Boolean);
   const ph = photoUrl(PHOTOS[keyB(b)]);
   const artH = ph ? `<div class="art ph" role="img" aria-label="Photo" style="--c:#ccc;--c2:${c[2]};background-image:url('${ph}')"><span class="badge">${ico(c[1])}${c[3]}</span></div>` : `<div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div>`;
   return `<article class="ev club${ph ? ' hasph' : ''}">${artH}<div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}${alsoTxt(b) ? `<span class="also"> · also ${esc(alsoTxt(b))}</span>` : ''}</div>${b.regType && b.regNo ? `<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>` : ''}<div class="ven">${ico('i-pin')}<span>${b.cat === 'Trades' && !b.where ? 'Based in ' + esc(aName(b.area)) : (b.where && b.where.toLowerCase() !== String(b.area).toLowerCase() ? esc(b.where) + '<br>' : '') + placeH('', b.area)}</span></div>${coversTxt(b) ? `<div class="meta">Covers: ${esc(coversTxt(b))}</div>` : ''}${b.hours ? `<div class="when hrs">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${dirs.length ? `<div class="bact">${dirs.join('')}</div>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
@@ -116,7 +118,7 @@ const bizIn = (name) => BIZ.filter((b) => b.cat !== 'Trades' && b.area === name)
 const tradesIn = (name) => BIZ.filter((b) => b.cat === 'Trades' && (b.area === name || (Array.isArray(b.covers) && b.covers.includes(name)))).sort((a, b) => bizLabel(a).localeCompare(bizLabel(b)) || a.name.localeCompare(b.name));
 function bizLd(b) {
   const o = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: b.name, description: b.about || undefined, address: { '@type': 'PostalAddress', streetAddress: b.where || undefined, addressLocality: b.area === 'Northwich town centre' ? 'Northwich' : b.area, addressRegion: 'Cheshire', addressCountry: 'GB' } };
-  if (okUrl(b.link)) o.url = okUrl(b.link); if (b.phone) o.telephone = b.phone;
+  { const LL = bLinks(b); if (LL.web) o.url = LL.web; const same = [LL.fb, LL.ig].filter(Boolean); if (same.length) o.sameAs = same; } if (b.phone) o.telephone = b.phone;
   const img = photoUrl(PHOTOS[keyB(b)]); if (img) o.image = img;
   if (b.cat === 'Trades') { delete o.address.streetAddress; o.areaServed = coversTxt(b) || b.area; }
   return o;
@@ -587,7 +589,7 @@ function mergeClubs(base, docs) {
 }
 
 function mergeBiz(base, docs) {
-  const F = ['name', 'area', 'cat', 'trade', 'trades', 'cats', 'covers', 'regType', 'regNo', 'where', 'about', 'hours', 'phone', 'pemail', 'link', 'book', 'byBiz'];
+  const F = ['name', 'area', 'cat', 'trade', 'trades', 'cats', 'covers', 'regType', 'regNo', 'where', 'about', 'hours', 'phone', 'pemail', 'link', 'fb', 'ig', 'book', 'byBiz'];
   const out = base.map((b) => ({ ...b })); const at = new Map(out.map((b, i) => [b.name, i]));
   for (const d of docs) {
     const v = {}; for (const k of F) if (d[k] !== undefined) v[k] = d[k];
