@@ -1457,7 +1457,7 @@ async function saveBiz(b,d,byBiz){const v={byBiz:byBiz===undefined?!!(b&&b.byBiz
 $("#bArea").innerHTML=`<option value="">All areas</option>`+AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<option value="${esc(a)}">${esc(aName(a))}</option>`).join("");
 $("#bCat").innerHTML=`<option value="">All types</option><option value="not:Trades">Shops, food and services</option>`+BCATS.filter(c=>c[0]!=="Trades").map(c=>`<option>${esc(c[0])}</option>`).join("")+`<optgroup label="Tradespeople"><option value="Trades">All tradespeople</option>${TRADES.map(t=>`<option value="t:${esc(t)}">${esc(t)}</option>`).join("")}</optgroup>`;
 $("#bTrades").onclick=()=>{$("#bCat").value="Trades";renderBiz()};$("#bShops").onclick=()=>{$("#bCat").value=$("#bCat").value==="not:Trades"?"":"not:Trades";renderBiz()};
-$("#b_trade").innerHTML=TRADES.map(t=>`<option>${esc(t)}</option>`).join("");
+$("#b_trade").innerHTML=`<option value="">Choose your main trade…</option>`+TRADES.map(t=>`<option>${esc(t)}</option>`).join("");
 $("#b_also").innerHTML=TRADES.filter(t=>t!=="Other trade").map(t=>`<label><input type="checkbox" name="b_also" value="${esc(t)}">${esc(t)}</label>`).join("");
 const bAlso=()=>[...document.querySelectorAll("input[name=b_also]:checked")].map(i=>i.value).filter(t=>t!==$("#b_trade").value);
 $("#b_covers").innerHTML=`<label><input type="checkbox" name="b_cov" value="All">All of Northwich and the villages</label>`+AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<label><input type="checkbox" name="b_cov" value="${esc(a)}">${esc(aName(a))}</label>`).join("");
@@ -1479,7 +1479,8 @@ function openBiz(name){
   if(b){$("#b_name").value=b.name;$("#b_area").value=b.area;$("#b_cat").value=b.cat;$("#b_where").value=b.where||"";$("#b_about").value=b.about||"";$("#b_hours").value=b.hours||"";hrsLoad(b.hours||"");$("#b_phone").value=b.phone||"";$("#b_pemail").value=b.pemail||"";$("#b_link").value=b.link||"";$("#b_book").value=b.book||""}
   if(!b&&AREAS.includes(preArea))$("#b_area").value=preArea;
   if(preTrade){$("#b_cat").value="Trades";$("#bizH").textContent="List your trade"}
-  if(b){$("#b_trade").value=tName(b.trade)||TRADES[0];$("#b_regType").value=b.regType||"";$("#b_regNo").value=b.regNo||""}
+  $("#b_trade").value="";
+  if(b){$("#b_trade").value=tName(b.trade)||"";$("#b_regType").value=b.regType||"";$("#b_regNo").value=b.regNo||""}
   for(const i of document.querySelectorAll("input[name=b_also]"))i.checked=!!(b&&allTrades(b).slice(1).includes(i.value));
   for(const i of document.querySelectorAll("input[name=b_cats]"))i.checked=!!(b&&b.cat!=="Trades"&&allCats(b).slice(1).includes(i.value));
   for(const i of document.querySelectorAll("input[name=b_cov]"))i.checked=!!(b&&Array.isArray(b.covers)&&b.covers.includes(i.value));
@@ -1490,6 +1491,7 @@ function openBiz(name){
 }
 $("#bizForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#bizMsg");const g=k=>$("#b_"+k).value.trim();
   const isTr=$("#b_cat").value==="Trades";
+  if(isTr&&!$("#b_trade").value){m.textContent="Please choose your main trade from the list.";$("#b_trade").focus();$("#b_trade").scrollIntoView({block:"center"});return}
   const d={kind:"biz",biz:bizOrig,name:g("name"),area:$("#b_area").value,cat:$("#b_cat").value,trade:isTr?$("#b_trade").value:"",trades:isTr?bAlso():[],cats:isTr?[]:bCats(),covers:isTr?bCovers():[],regType:isTr?$("#b_regType").value:"",regNo:isTr?g("regNo"):"",where:g("where"),about:g("about"),hours:g("hours"),phone:/https?:|www\./i.test(g("phone"))?"":g("phone"),pemail:okEmail(g("pemail")),link:okUrl(g("link"))||(/https?:\/\//i.test(g("phone"))?okUrl(g("phone").trim()):""),book:okUrl(g("book")),note:g("note"),who_by:g("role"),email:g("email"),sent:new Date().toISOString()};
   const pf=$("#b_photo").files[0];
   if(canAdmin&&db){if(!d.name){m.textContent="Needs a name.";return}const b=bizAll().find(x=>x.name===bizOrig);
@@ -1526,7 +1528,7 @@ function renderBizQueue(list){
   for(const btn of el.querySelectorAll("[data-bapp]"))btn.onclick=async()=>{btn.disabled=true;const d=get(btn.dataset.bapp);const b=bOf(d);
     try{await saveBiz(b,d,true);if(d.photo){try{await adoptPhoto(d.photo,keyB(d))}catch{}}await db.doc("pending/"+btn.dataset.bapp).delete()}catch(err){btn.disabled=false;btn.textContent="Couldn't save, try again"}};
   for(const btn of el.querySelectorAll("[data-bedq]"))btn.onclick=()=>{const d=get(btn.dataset.bedq);const id=btn.dataset.bedq;
-    const bb=bOf(d);location.hash="#business:"+encodeURIComponent(bb?bb.name:"");setTimeout(()=>{for(const k of ["name","where","about","hours","phone","pemail","link","book","regNo"])$("#b_"+k).value=d[k]||"";hrsLoad(d.hours||"");$("#b_area").value=d.area;$("#b_cat").value=d.cat;$("#b_trade").value=d.trade||TRADES[0];for(const i of document.querySelectorAll("input[name=b_also]"))i.checked=(d.trades||[]).includes(i.value);for(const i of document.querySelectorAll("input[name=b_cats]"))i.checked=(d.cats||[]).includes(i.value);$("#b_regType").value=d.regType||"";for(const i of document.querySelectorAll("input[name=b_cov]"))i.checked=(d.covers||[]).includes(i.value);bTradeUI();$("#bizMsg").textContent="Editing a submission: Save to site will also clear it from the queue.";$("#bizForm").dataset.pending=id;if(d.photo){$("#bizForm").dataset.pphoto=d.photo;$("#bizMsg").textContent+=" Their photo goes on when you save."}},50)};
+    const bb=bOf(d);location.hash="#business:"+encodeURIComponent(bb?bb.name:"");setTimeout(()=>{for(const k of ["name","where","about","hours","phone","pemail","link","book","regNo"])$("#b_"+k).value=d[k]||"";hrsLoad(d.hours||"");$("#b_area").value=d.area;$("#b_cat").value=d.cat;$("#b_trade").value=d.trade||"";for(const i of document.querySelectorAll("input[name=b_also]"))i.checked=(d.trades||[]).includes(i.value);for(const i of document.querySelectorAll("input[name=b_cats]"))i.checked=(d.cats||[]).includes(i.value);$("#b_regType").value=d.regType||"";for(const i of document.querySelectorAll("input[name=b_cov]"))i.checked=(d.covers||[]).includes(i.value);bTradeUI();$("#bizMsg").textContent="Editing a submission: Save to site will also clear it from the queue.";$("#bizForm").dataset.pending=id;if(d.photo){$("#bizForm").dataset.pphoto=d.photo;$("#bizMsg").textContent+=" Their photo goes on when you save."}},50)};
   for(const btn of el.querySelectorAll("[data-bdone]"))btn.onclick=async()=>{btn.disabled=true;const d=get(btn.dataset.bdone);try{await db.doc("pending/"+btn.dataset.bdone).delete();if(d.photo){try{await WS.removePending(d.photo)}catch{}}}catch{btn.disabled=false}};
 }
 
