@@ -26,6 +26,7 @@ const cfg = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'config.js'),
 const SB = cfg.WEAVERSIDE_CONFIG;
 let EVENTS = SEED.slice(); // + published events from Supabase with --remote
 let PHOTOS = {};          // card key -> photo asset id, with --remote
+let PHFIT = {};           // card key -> "contain" for logos / square or portrait images
 const style = src.match(/<style>([\s\S]*?)<\/style>/)[1];
 const icons = src.slice(src.indexOf('<svg width="0"') > -1 ? src.indexOf('<svg width="0"') : src.indexOf('<svg'), src.indexOf('</defs></svg>') + 13);
 const villages = JSON.parse(fs.readFileSync(path.join(__dirname, 'villages.json'), 'utf8'));
@@ -47,7 +48,7 @@ const photoUrl = (id) => (/^[A-Za-z0-9_-]{8,64}$/.test(id || '') ? `${SB.supabas
 const art = (tags, k) => {
   const c = CATS.find(([t]) => (tags || []).includes(t)) || ['', 'i-star', '#0f4c5c', "What's on"];
   const ph = photoUrl(PHOTOS[k]);
-  if (ph) return `<div class="art ph" role="img" aria-label="Photo" style="--c:#ccc;--c2:${c[2]};background-image:url('${ph}')"><span class="badge">${ico(c[1])}${c[3]}</span></div>`;
+  if (ph) return `<div class="art ph" role="img" aria-label="Photo" style="--c:#ccc;--c2:${c[2]};background-image:url('${ph}')${PHFIT[k] === 'contain' ? ';background-size:contain;background-color:light-dark(#f4f7f8,#0b1f24)' : ''}"><span class="badge">${ico(c[1])}${c[3]}</span></div>`;
   return `<div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div>`;
 };
 const hasPage = (a) => !!villages[a];
@@ -106,7 +107,7 @@ function bizCard(b) {
   const dq = !b.where ? '' : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([b.name, b.where, /northwich/i.test(b.where) || b.area === 'Northwich town centre' ? 'Northwich' : b.area, 'Cheshire'].join(', '));
   const dirs = [tel ? `<a class="call" href="${esc(tel)}">${ico('i-phone')}${esc(b.phone)}</a>` : '',  L.web ? `<a href="${esc(L.web)}" rel="noopener">${ico('i-globe')}Website</a>` : '', waUrl(b) ? `<a class="soc wa" href="${esc(waUrl(b))}" rel="noopener" aria-label="WhatsApp" title="WhatsApp">${ico('i-wa')}</a>` : '', L.fb ? `<a class="soc fb" href="${esc(L.fb)}" rel="noopener" aria-label="Facebook" title="Facebook">${ico('i-fb')}</a>` : '', L.ig ? `<a class="soc ig" href="${esc(L.ig)}" rel="noopener" aria-label="Instagram" title="Instagram">${ico('i-ig')}</a>` : '', okUrl(b.book) ? `<a href="${esc(okUrl(b.book))}" rel="noopener">${ico('i-clock')}Book</a>` : '', okEmail(b.pemail) ? `<a href="#" data-em="${esc(emEnc(okEmail(b.pemail)))}">${ico('i-mail')}Email</a>` : '', dq ? `<a href="${esc(dq)}" rel="noopener">${ico('i-pin')}Directions</a>` : ''].filter(Boolean);
   const ph = photoUrl(PHOTOS[keyB(b)]);
-  const artH = ph ? `<div class="art ph" role="img" aria-label="Photo" style="--c:#ccc;--c2:${c[2]};background-image:url('${ph}')"><span class="badge">${ico(c[1])}${c[3]}</span></div>` : `<div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div>`;
+  const artH = ph ? `<div class="art ph" role="img" aria-label="Photo" style="--c:#ccc;--c2:${c[2]};background-image:url('${ph}')${PHFIT[keyB(b)] === 'contain' ? ';background-size:contain;background-color:light-dark(#f4f7f8,#0b1f24)' : ''}"><span class="badge">${ico(c[1])}${c[3]}</span></div>` : `<div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div>`;
   return `<article class="ev club${ph ? ' hasph' : ''}">${artH}<div class="bd"><h3>${esc(b.name)}</h3><div class="meta" style="margin:2px 0 4px">${esc(bizLabel(b))}${alsoTxt(b) ? `<span class="also"> · also ${esc(alsoTxt(b))}</span>` : ''}</div>${b.regType && b.regNo ? `<div class="badge-ok">✓ ${esc(b.regType)} registered · ${esc(b.regNo)}</div>` : ''}<div class="ven">${ico('i-pin')}<span>${b.cat === 'Trades' && !b.where ? 'Based in ' + esc(aName(b.area)) : (b.where && b.where.toLowerCase() !== String(b.area).toLowerCase() ? esc(b.where) + '<br>' : '') + placeH('', b.area)}</span></div>${coversTxt(b) ? `<div class="meta">Covers: ${esc(coversTxt(b))}</div>` : ''}${b.hours ? `<div class="when hrs">${ico('i-clock')}<span>${esc(b.hours)}</span></div>` : ''}<p style="margin:6px 0">${esc(b.about)}</p>${dirs.length ? `<div class="bact">${dirs.join('')}</div>` : ''}<p class="claim">${b.byBiz ? `<span class="byc">✓ Listed by the business</span> · <a href="${esc(u)}">Update this listing</a>` : `<a href="${esc(u)}">Your business? Update this listing</a>`}</p></div></article>`;
 }
 const coversTxt = (b) => { const c = Array.isArray(b.covers) ? b.covers : []; return c.includes('All') ? 'All of Northwich and the villages' : c.map(aName).join(', '); };
@@ -627,7 +628,7 @@ async function pullRemote() {
   const seen = new Set(SEED.map((e) => e.id));
   EVENTS = SEED.concat(remote.filter((e) => !seen.has(e.id)));
   PHOTOS = {};
-  for (const { id, data } of ph) if (data && typeof data.asset === 'string') PHOTOS[id] = data.asset;
+  for (const { id, data } of ph) if (data && typeof data.asset === 'string') { PHOTOS[id] = data.asset; if (data.fit === 'contain') PHFIT[id] = 'contain'; }
   console.log(`Supabase: ${remote.length} published events, ${Object.keys(PHOTOS).length} photos`);
 }
 
