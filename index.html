@@ -249,7 +249,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <label for="k_who">About it</label><p class="note" style="margin:0 0 6px">What you do, who it's for, cost and anything people should know. A sentence or two is perfect.</p><textarea id="k_who" rows="3" placeholder="e.g. Friendly beginners' netball for ages 8 to 14. Fun games to learn the basics with qualified coaches. £3 a session, first one free."></textarea>
     <label for="k_link">Website or page</label><input id="k_link" type="text" inputmode="url" autocapitalize="off" spellcheck="false" data-url placeholder="https://"><p class="fhint">No website? A Facebook or Instagram link works fine. (Want your own site? <a href="/for-clubs/" target="_blank" rel="noopener">Little Lighthouse Digital builds them from £199</a>.)</p>
     <label for="k_pemail">Contact email (optional, <b>shown on your listing</b>)</label><input id="k_pemail" type="email" placeholder="For people to email the club"><p class="fhint">Leave blank if you'd rather people use your website or Facebook.<span class="ownem"> Your own email, at the end of the form, stays private.</span></p>
-    <label for="k_photo">A photo (optional)</label><p class="note" style="margin:0 0 6px">Landscape works best: your venue, equipment or a session. We check every photo before it goes on the site.</p><input id="k_photo" type="file" accept="image/jpeg,image/png,image/webp">
+    <label for="k_photo">A photo (optional)</label><p class="note" style="margin:0 0 6px">Landscape works best: your venue, equipment or a session. A logo is fine too: square or portrait images are shown whole. We check every photo before it goes on the site.</p><input id="k_photo" type="file" accept="image/jpeg,image/png,image/webp">
     <label class="ck" id="k_consentL" hidden style="font-weight:600;margin-top:8px"><input type="checkbox" id="k_consent" style="width:20px;min-height:20px;flex:none;margin-top:2px">I have permission to share this photo, and anyone recognisable in it (especially children) has agreed.</label>
     <label>Type</label><div class="checks" id="k_tags"></div>
     <label for="k_note">Anything else? (optional)</label><textarea id="k_note" rows="3" placeholder="e.g. We've moved, we're closed in August, we'd like a photo on the listing"></textarea>
@@ -301,7 +301,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <label for="b_link">Website</label><input id="b_link" type="text" inputmode="url" autocapitalize="off" spellcheck="false" data-url placeholder="e.g. yourbusiness.co.uk"><p class="fhint">No website? Leave this blank and add your Facebook or Instagram below. (Want your own site? <a href="/for-businesses/" target="_blank" rel="noopener">Little Lighthouse Digital builds them from £199</a>.)</p>
     <div class="grid2"><div><label for="b_fb">Facebook page (optional)</label><input id="b_fb" type="text" inputmode="url" autocapitalize="off" spellcheck="false" data-url="fb" placeholder="Page link or @name"></div><div><label for="b_ig">Instagram (optional)</label><input id="b_ig" type="text" inputmode="url" autocapitalize="off" spellcheck="false" data-url="ig" placeholder="Profile link or @username"></div></div>
     <label for="b_book">Booking link (optional)</label><input id="b_book" type="text" inputmode="url" autocapitalize="off" spellcheck="false" data-url placeholder="e.g. Fresha, Booksy, Treatwell or your own booking page"><p class="fhint">Adds a Book button to your listing.</p>
-    <label for="b_photo">A photo (optional)</label><p class="note" style="margin:0 0 6px">Landscape (wider than tall) works best: your shop front, your work or your team. We check every photo before it goes on the site.</p><input id="b_photo" type="file" accept="image/jpeg,image/png,image/webp">
+    <label for="b_photo">A photo (optional)</label><p class="note" style="margin:0 0 6px">Landscape (wider than tall) works best: your shop front, your work or your team. A logo is fine too: square or portrait images are shown whole. We check every photo before it goes on the site.</p><input id="b_photo" type="file" accept="image/jpeg,image/png,image/webp">
     <label class="ck" id="b_consentL" hidden style="font-weight:600;margin-top:8px"><input type="checkbox" id="b_consent" style="width:20px;min-height:20px;flex:none;margin-top:2px">I have permission to share this photo, and anyone recognisable in it (especially children) has agreed.</label>
     <label for="b_note">Anything else? (optional)</label><textarea id="b_note" rows="2" placeholder="e.g. We've moved, we've closed, wrong details"></textarea>
     <div class="grid2"><div><label for="b_role">Your name and role</label><input id="b_role" name="name" autocomplete="name" required placeholder="e.g. Sam, owner"></div><div><label for="b_email">Your email</label><input id="b_email" name="email" type="email" autocomplete="email" required></div></div>
@@ -1275,11 +1275,11 @@ const keyB=(b)=>"b-"+slug(b.name+"-"+b.area);
 const phId=(k)=>{const p=photos[k];return p&&/^[A-Za-z0-9_-]{8,64}$/.test(p.a)?p.a:""};
 const num=(v,d)=>{v=Number(v);return isFinite(v)?Math.max(0,Math.min(100,v)):d};
 const phStyle=(k)=>{const p=photos[k]||{};const id=phId(k);if(!id)return"";
-  return`background-image:url('${window.WS.photoUrl(id)}')`};
+  return`background-image:url('${window.WS.photoUrl(id)}')${p.fit==="contain"?";background-size:contain;background-color:light-dark(#f4f7f8,#0b1f24)":""}`};
 function art(tags,k){const c=CATS.find(([t])=>(tags||[]).includes(t))||["","i-star","#0f4c5c","What's on"];const p=phId(k);
   if(p)return`<div class="art ph" role="img" aria-label="Photo" style="--c:#ccc;--c2:${c[2]};${phStyle(k)}"><span class="badge">${ico(c[1])}${c[3]}</span></div>`;
   return`<div class="art" style="--c:${c[2]}">${ico(c[1])}<small>${c[3]}</small></div>`}
-const admBtns=(k)=>canPhoto?`<div class="adm"><button type="button" data-photo="${esc(k)}" title="Landscape photos only (wider than tall)">${phId(k)?"Change photo":"Add landscape photo"}</button>${phId(k)?`<button type="button" data-unphoto="${esc(k)}">Remove photo</button>`:""}</div>`:"";
+const admBtns=(k)=>canPhoto?`<div class="adm"><button type="button" data-photo="${esc(k)}" title="Landscape photos fill the space; logos and square or portrait images are shown whole">${phId(k)?"Change photo":"Add photo"}</button>${phId(k)?`<button type="button" data-unphoto="${esc(k)}">Remove photo</button>`:""}</div>`:"";
 function card(e,day){
   const time=e.time?`<span class="time">${esc(t12(e.time))}${e.end?"–"+esc(t12(e.end)):""}</span> · `:"";
   const runTxt=e.run?`<span class="time">${esc(fmt(pd(e.run[0]),{day:"numeric",month:"short"}))} – ${esc(fmt(pd(e.run[1]),{day:"numeric",month:"short"}))}</span> · `:"";
@@ -1528,14 +1528,13 @@ $("#bizForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#bizMsg");cons
   const pf=$("#b_photo").files[0];
   if(canAdmin&&db){if(!d.name){m.textContent="Needs a name.";return}const b=bizAll().find(x=>x.name===bizOrig);
     try{await saveBiz(b,d,$("#bizForm").dataset.pending?true:undefined);let phErr="";const pp=$("#bizForm").dataset.pphoto;delete $("#bizForm").dataset.pphoto;
-      try{if(pf&&assets)await savePhoto(keyB(d),pf);else if(pp)await adoptPhoto(pp,keyB(d))}catch(er){phErr=er&&er.code==="portrait"?" The photo is square or portrait, so it wasn't added: use Add landscape photo on the card with a photo that's wider than tall.":" The photo didn't go on: use Add landscape photo on the card."}
+      try{if(pf&&assets)await savePhoto(keyB(d),pf);else if(pp)await adoptPhoto(pp,keyB(d))}catch(er){phErr=er&&er.code==="portrait"?" The photo is square or portrait, so it wasn't added: use Add landscape photo on the card with a photo that's wider than tall.":" The photo didn't go on: use Add photo on the card."}
       const pid=$("#bizForm").dataset.pending;if(pid){delete $("#bizForm").dataset.pending;try{await db.doc("pending/"+pid).delete()}catch{}}
       $("#bizForm").dataset.for="";m.textContent=(pid?"Saved. It's live now. Back to the admin page…":"Saved. It's live now.")+phErr;setTimeout(()=>{location.hash=pid?"#admin":"#businesses"},phErr?3500:900)}catch(err){m.textContent="Couldn't save that. Try again."}return}
   if(!d.name||!d.who_by||!d.email){m.textContent="Please add the business name, your name and your email.";return}
   if($("#b_hp").value){m.textContent="Thanks! We'll add it soon.";return}
   if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
   if(pf){if(!$("#b_consent").checked){m.textContent="Please tick the box to confirm you can share the photo.";return}
-    if(!(await isLandscape(pf))){m.textContent="That photo is square or portrait. Please choose a landscape one (wider than tall), or leave the photo out.";return}
     m.textContent="Sending…";try{d.photo=await WS.uploadPending(await shrink(pf))}catch(er){m.textContent=er&&er.code==="too_large"?"That photo is too big. Try a smaller one, or leave it out.":"The photo didn't upload. Try again, or send without it.";return}}
   try{await db.collection("pending").add(d);alertOwner((bizOrig?"Business update: ":"New business: ")+d.name,{Type:bizOrig?"Update to a listed business":"New business",Business:d.name,Area:d.area,Category:d.cat,Trade:d.trade,Covers:(d.covers||[]).join(", "),Registration:d.regType?d.regType+" "+d.regNo:"",Where:d.where,About:d.about,Hours:d.hours,Phone:d.phone,Link:d.link,Booking:d.book,"Public email":d.pemail,Note:d.note,Photo:d.photo?"Yes, check it in admin":"No",From:d.who_by,Email:d.email});
     $("#bizForm").reset();$("#b_consentL").hidden=true;$("#bizForm").dataset.for="";m.innerHTML=(bizOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your business soon.")+(bLinks(d).web?"":` No website yet? <a href="/for-businesses/">Websites from £199</a>.`)}
@@ -1693,7 +1692,6 @@ $("#clubForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#clubMsg");co
   if($("#k_hp").value){m.textContent="Thanks! We'll update the listing soon.";return}
   if(!db){m.textContent="Sending isn't available right now. Please try again later.";return}
   if(pf){if(!$("#k_consent").checked){m.textContent="Please tick the box to confirm you can share the photo.";return}
-    if(!(await isLandscape(pf))){m.textContent="That photo is square or portrait. Please choose a landscape one (wider than tall), or leave the photo out.";return}
     m.textContent="Sending…";try{d.photo=await WS.uploadPending(await shrink(pf))}catch(er){m.textContent=er&&er.code==="too_large"?"That photo is too big. Try a smaller one, or leave it out.":"The photo didn't upload. Try again, or send without it.";return}}
   try{await db.collection("pending").add(d);alertOwner((clubOrig?"Club update: ":"New club: ")+d.name,{Type:clubOrig?"Update to an existing club":"New club",Club:d.name,Area:d.area,When:d.when,Where:d.where,About:d.who,Link:d.link,"Public email":d.pemail,Note:d.note,Photo:d.photo?"Yes, check it in admin":"No",From:d.who_by,Email:d.email});$("#clubForm").reset();wPrev();$("#k_consentL").hidden=true;$("#clubForm").dataset.for="";m.innerHTML=(clubOrig?"Thanks! We'll update the listing soon.":"Thanks! We'll add your club soon.")+(d.link?"":` No website yet? <a href="/for-clubs/">Club websites from £199</a>.`)}
   catch(err){m.textContent="Couldn't send that. Please try again in a moment."}};
@@ -1719,17 +1717,18 @@ $("#copyR").onclick=async()=>{try{await navigator.clipboard.writeText($("#round"
 // Live "How it will look" previews on the business, club and event forms (also when editing)
 const pvSeen={};
 const pvWarn='<p class="pvwarn">This photo is square or portrait, so it won\'t be added. Please choose a landscape one (wider than tall).</p>';
-function pvFile(box,f){isLandscape(f).then(ok=>{if(!box.isConnected)return;if(ok)pvPhoto(box,f);else box.insertAdjacentHTML("afterbegin",pvWarn)})}
-function pvPhoto(box,file,url){const a=box.querySelector(".art");if(!a)return;if(file){url=URL.createObjectURL(file);setTimeout(()=>URL.revokeObjectURL(url),60000)}if(!url)return;a.className="art ph";a.style.backgroundImage=`url('${url}')`;a.style.backgroundSize="cover";a.style.backgroundPosition="center";a.innerHTML="";const ar=box.querySelector("article");if(ar)ar.classList.add("hasph")}
+function pvFile(box,f){isLandscape(f).then(ok=>{if(box.isConnected)pvPhoto(box,f,"",!ok)})}
+function pvPhoto(box,file,url,whole){const a=box.querySelector(".art");if(!a)return;if(file){url=URL.createObjectURL(file);setTimeout(()=>URL.revokeObjectURL(url),60000)}if(!url)return;a.className="art ph";a.style.backgroundImage=`url('${url}')`;a.style.backgroundSize=whole?"contain":"cover";if(whole)a.style.backgroundColor="light-dark(#f4f7f8,#0b1f24)";a.style.backgroundRepeat="no-repeat";a.style.backgroundPosition="center";a.innerHTML="";const ar=box.querySelector("article");if(ar)ar.classList.add("hasph")}
 function pvOrigPhoto(k){const id=phId(k);return id?window.WS.photoUrl(id):""}
+const pvWhole=k=>(photos[k]||{}).fit==="contain";
 function pvBiz(force){const box=$("#bPrev");if(!box||!box.offsetParent&&!force)return;const d=bizData();const o=bizOrig?bizAll().find(x=>x.name===bizOrig):null;
   const b={...(o||{}),...d,name:d.name||"Your business name",area:d.area||AREAS[0],byBiz:true};delete b._id;
   const f=$("#b_photo").files[0],sig=JSON.stringify(b)+(f?f.name+f.size:"");if(pvSeen.b===sig)return;pvSeen.b=sig;
-  box.innerHTML=bizCard(b);if(f)pvFile(box,f);else if(o&&!phId(keyB(b)))pvPhoto(box,null,pvOrigPhoto(keyB(o)))}
+  box.innerHTML=bizCard(b);if(f)pvFile(box,f);else if(o&&!phId(keyB(b)))pvPhoto(box,null,pvOrigPhoto(keyB(o)),pvWhole(keyB(o)))}
 function pvClub(force){const box=$("#kPrev");if(!box||!box.offsetParent&&!force)return;const d=clubData();const o=clubOrig?clubsAll().find(x=>x.name===clubOrig):null;
   const c={...(o||{}),...d,name:d.name||"Your club or group",when:d.when||TBC,tags:d.tags&&d.tags.length?d.tags:["Social"],byClub:true};
   const f=$("#k_photo").files[0],sig=JSON.stringify(c)+(f?f.name+f.size:"");if(pvSeen.k===sig)return;pvSeen.k=sig;
-  box.innerHTML=clubCard(c);if(f)pvFile(box,f);else if(o&&!phId(keyC(c)))pvPhoto(box,null,pvOrigPhoto(keyC(o)))}
+  box.innerHTML=clubCard(c);if(f)pvFile(box,f);else if(o&&!phId(keyC(c)))pvPhoto(box,null,pvOrigPhoto(keyC(o)),pvWhole(keyC(o)))}
 function pvEv(p,force){const box=$("#"+p.replace("_","")+"Prev");if(!box||!box.offsetParent&&!force)return;
   const g=k=>{const el=$("#"+p+k);if(!el)return"";const v=el.value.trim();return el.hasAttribute("data-url")?fixUrl(v,el.dataset.url):v};
   const pick=g("dpick"),dates=[...new Set((dState[p]||[]).concat(pick?[pick]:[]))].sort();
@@ -1822,11 +1821,11 @@ async function shrink(file){
 }
 async function isLandscape(file){try{const bm=await createImageBitmap(file);return bm.width>bm.height*1.1}catch{return true}}
 async function savePhoto(k,file){
-  if(!(await isLandscape(file)))throw{code:"portrait"};
+  const land=await isLandscape(file);
   const blob=await shrink(file);
   const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});
   const old=phId(k);
-  await db.doc("photos/"+k).set({asset:up.id,fx:50,fy:50,fit:"cover",updated:new Date().toISOString()});
+  await db.doc("photos/"+k).set({asset:up.id,fx:50,fy:50,fit:land?"cover":"contain",updated:new Date().toISOString()});
   if(old&&old!==up.id){try{await assets.delete(old)}catch{}}
 }
 const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";picker.hidden=true;document.body.append(picker);
@@ -1839,7 +1838,7 @@ document.addEventListener("click",async(ev)=>{
 });
 picker.onchange=async()=>{const f=picker.files[0];if(!f||!pickKey)return;const b=pickBtn;
   if(b){b.disabled=true;b.textContent="Uploading…"}
-  try{await savePhoto(pickKey,f)}catch(e){if(b){b.disabled=false;b.textContent=e&&e.code==="portrait"?"That's square or portrait. Landscape only, please":e&&e.code==="too_large"?"Too big, try a smaller photo":"Upload failed, try again"}}
+  try{await savePhoto(pickKey,f)}catch(e){if(b){b.disabled=false;b.textContent=e&&e.code==="portrait"?"Upload failed, try again":e&&e.code==="too_large"?"Too big, try a smaller photo":"Upload failed, try again"}}
 };
 route();render();renderClubs();renderMine();renderQueue([]);
 $("#adminNote").textContent="Connecting…";
