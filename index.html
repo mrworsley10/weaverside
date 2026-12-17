@@ -1478,8 +1478,9 @@ function renderBiz(){
     if(!btn.dataset.sure){const lab=btn.dataset.lab||"Hide";btn.dataset.sure="1";btn.textContent="Press again to "+(lab==="Delete"?"delete for good":"hide");setTimeout(()=>{delete btn.dataset.sure;btn.textContent=lab},4000);return}
     btn.disabled=true;try{if(b._base)await db.doc("biz/"+bizDocId(b,b.name)).set({base:b._base,hidden:true,updated:new Date().toISOString()});else await db.doc("biz/"+b._id).delete()}catch{btn.disabled=false}};
 }
+async function movePhoto(from,to){const p=photos[from];if(!from||!to||from===to||!p||!p.a||photos[to])return;try{await db.doc("photos/"+to).set({asset:p.a,fx:p.fx??50,fy:p.fy??50,fit:p.fit||"cover",updated:new Date().toISOString()});await db.doc("photos/"+from).delete()}catch{}}
 async function saveBiz(b,d,byBiz){const v={byBiz:byBiz===undefined?!!(b&&b.byBiz):!!byBiz,name:d.name,area:d.area,cat:d.cat||"Professional services",trade:d.trade||"",covers:Array.isArray(d.covers)?d.covers:[],trades:Array.isArray(d.trades)?d.trades:[],cats:Array.isArray(d.cats)?d.cats:[],regType:d.regType||"",regNo:d.regNo||"",where:d.where||"",about:d.about||"",hours:d.hours||"",phone:d.phone||"",pemail:okEmail(d.pemail),link:d.link||"",fb:socClean(d.fb),ig:socClean(d.ig),wa:!!d.wa,book:okUrl(d.book),base:b?b._base:"",updated:new Date().toISOString()};
-  await db.doc("biz/"+bizDocId(b,d.name)).set(v)}
+  await db.doc("biz/"+bizDocId(b,d.name)).set(v);if(b)await movePhoto(keyB(b),keyB(v))}
 $("#bArea").innerHTML=`<option value="">All areas</option>`+AREAS.filter(x=>!NOPAGE.includes(x)).map(a=>`<option value="${esc(a)}">${esc(aName(a))}</option>`).join("");
 $("#bCat").innerHTML=`<option value="">All types</option><option value="not:Trades">Shops, food and services</option>`+BCATS.filter(c=>c[0]!=="Trades").map(c=>`<option>${esc(c[0])}</option>`).join("")+`<optgroup label="Tradespeople"><option value="Trades">All tradespeople</option>${TRADES.map(t=>`<option value="t:${esc(t)}">${esc(t)}</option>`).join("")}</optgroup>`;
 $("#bTrades").onclick=()=>{$("#bCat").value="Trades";renderBiz()};$("#bShops").onclick=()=>{$("#bCat").value=$("#bCat").value==="not:Trades"?"":"not:Trades";renderBiz()};
@@ -1609,7 +1610,7 @@ $("#ctForm").onsubmit=async(ev)=>{ev.preventDefault();const m=$("#ctMsg");const 
   catch{m.textContent="Couldn't send that. Please try again in a moment."}};
 let clubOrig="";
 async function saveClub(c,d,byClub){const v={byClub:byClub===undefined?!!(c&&c.byClub):!!byClub,name:d.name,area:d.area,when:d.when||"",where:d.where||"",who:d.who||"",link:d.link||"",pemail:okEmail(d.pemail),tags:d.tags&&d.tags.length?d.tags:(c?c.tags:["Social"]),base:c?c._base:"",updated:new Date().toISOString()};
-  await db.doc("clubs/"+clubDocId(c,d.name)).set(v)}
+  await db.doc("clubs/"+clubDocId(c,d.name)).set(v);if(c)await movePhoto(keyC(c),keyC(v))}
 function openClub(name){
   const preArea=name.startsWith("area=")?name.slice(5):"";if(preArea)name="";
   const c=clubsAll().find(x=>x.name===name);clubOrig=c?c.name:"";
