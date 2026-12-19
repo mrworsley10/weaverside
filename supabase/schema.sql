@@ -69,3 +69,10 @@ alter table public.ws_docs add constraint ws_docs_collection_check check (collec
 drop policy if exists "ws public read" on public.ws_docs;
 create policy "ws public read" on public.ws_docs for select
   using (collection in ('events', 'photos', 'clubs', 'biz') or public.ws_is_admin());
+
+-- 6. Notice bar (19 Dec 2026): allow the 'notices' collection (admin-written, public read).
+alter table public.ws_docs drop constraint if exists ws_docs_collection_check;
+alter table public.ws_docs add constraint ws_docs_collection_check check (collection in ('events', 'photos', 'pending', 'clubs', 'biz', 'notices'));
+drop policy if exists "ws public read" on public.ws_docs;
+create policy "ws public read" on public.ws_docs for select
+  using (collection in ('events', 'photos', 'clubs', 'biz', 'notices') or public.ws_is_admin());

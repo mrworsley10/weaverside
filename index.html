@@ -136,11 +136,18 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
 .fhint{font-size:14px;color:var(--soft);margin:4px 0 0}.fhint a{color:inherit}
 .hrow .grid2{grid-template-columns:1fr 1fr!important;gap:10px}.hrow label{margin-top:6px}#b_h2{border-top:1px solid var(--line);margin-top:8px}.hrsbox{margin-bottom:6px}
 .qlinks{font-size:15px;margin:10px 0 0}.qlinks a{font-weight:600}
+.nbar{font-size:15px;line-height:1.4}.nbin{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto;padding:8px max(5vw,16px)}
+.nbtx{flex:1;margin:0;font-weight:600}.nbtx a{color:inherit;text-decoration:underline;text-underline-offset:2px}.nbic{font-size:17px}
+.nbnext,.nbx{font:inherit;font-size:14px;font-weight:700;background:rgba(0,0,0,.12);color:inherit;border:0;border-radius:8px;min-height:36px;padding:4px 10px;cursor:pointer;white-space:nowrap}.nbx{background:transparent;min-width:36px}
+.nb-urgent{background:#b3261e;color:#fff}.nb-travel{background:#f2c14e;color:#2a1f00}.nb-info{background:#1f7a8c;color:#fff}.nb-new{background:#2b8496;color:#fff}
+#nbList .q{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 </style>
 <meta name="description" content="Free guide to what's on in Northwich and the villages around it: events this weekend, Christmas events, and 150 local clubs and groups to join, from Hartford to Weaverham.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Weaverside"><meta property="og:title" content="Weaverside: what's on in Northwich and the villages"><meta property="og:description" content="Events, clubs and things to do in Northwich town centre and the villages around it, all in one place."><meta property="og:url" content="https://weaverside.co.uk/"><meta property="og:image" content="https://weaverside.co.uk/share-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="config.js"></script>
+<script>window.WS_SPA=true</script>
+<script src="/notices.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="backend.js"></script>
 </head>
@@ -172,6 +179,7 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <a href="#add-yours" data-v="add-yours">Add yours</a>
   </nav>
 </header>
+<div id="nbar" hidden></div>
 
 <div class="scene" aria-hidden="true">
 <svg viewBox="0 0 1200 280" preserveAspectRatio="xMaxYMax slice">
@@ -360,6 +368,16 @@ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:0 -10px;scrollbar
     <div class="panel"><h3>Waiting for approval</h3><div id="queue"></div></div>
     <div class="panel" style="margin-top:14px"><h3>Club updates</h3><p class="note">Approve puts the change live straight away. "Edit first" opens it in the club form so you can tidy it before saving.</p><div id="cqueue"></div></div>
     <div class="panel" style="margin-top:14px"><h3>Business listings</h3><p class="note">New and updated businesses. Approve puts them live; "Edit first" opens the form so you can tidy it.</p><div id="bqueue"></div></div>
+    <div class="panel" style="margin-top:14px"><h3>Notice bar</h3><p class="note">Short notices shown in a bar at the top of every page: road closures, holiday opening times, new openings. Each one disappears by itself after its last day. Urgent shows first, then travel, then the rest. Use official facts only.</p>
+      <form id="nbForm">
+        <label for="nb_text">Notice (one line)</label><input id="nb_text" required maxlength="140" placeholder="e.g. Winnington bridge closed until 28 Dec: use the diversion">
+        <div class="grid2"><div><label for="nb_kind">Type</label><select id="nb_kind"><option value="travel">🚧 Travel or closure</option><option value="info">ℹ️ Good to know</option><option value="new">✨ New in town</option><option value="urgent">⚠️ Urgent</option></select></div>
+        <div><label for="nb_link">Link (optional)</label><input id="nb_link" placeholder="https://… or /whats-on-today/"></div></div>
+        <div class="grid2"><div><label for="nb_from">Show from</label><input id="nb_from" type="date"></div><div><label for="nb_until">Last day shown</label><input id="nb_until" type="date" required></div></div>
+        <button class="btn" style="margin-top:10px">Add notice</button> <span class="msg" id="nbMsg" aria-live="polite"></span>
+      </form>
+      <div id="nbList" style="margin-top:12px"></div>
+    </div>
     <div class="panel" style="margin-top:14px"><h3>Club changes</h3><p class="note">Clubs you've edited, added or hidden. Undo puts a built-in club back as it was.</p><div id="cchanges"></div></div>
     <div class="panel"><h3>Friday roundup</h3><p class="note">This weekend's listings, ready to post to Facebook or schedule in Metricool.</p>
       <textarea id="round" rows="10" readonly></textarea><div class="row" style="margin-top:10px"><button class="btn alt" id="copyR">Copy</button><span class="msg" id="copyMsg"></span></div></div>
@@ -1246,6 +1264,19 @@ document.addEventListener('click',function(e){var p=document.querySelector('.emp
 let photos={},canPhoto=false,assets=null;
 let dbEvents=[],when="weekend",area="",tagSel=new Set(),q="";
 let db=null,sample=null,canAdmin=false;
+let dbNotices=[];
+function renderNotices(){if(window.wsNotices)wsNotices(dbNotices);const el=$("#nbList");if(!el)return;
+  const iso0=iso(new Date()),act=window.wsActiveNotices?wsActiveNotices(dbNotices).map(n=>n.id):[];
+  const list=dbNotices.slice().sort((a,b)=>String(b.until||"").localeCompare(String(a.until||"")));
+  el.innerHTML=list.length?list.map(n=>`<div class="q"><div><b>${esc(n.text)}</b><div class="meta">${esc({travel:"Travel or closure",info:"Good to know",new:"New in town",urgent:"Urgent"}[n.kind]||"Good to know")} · ${n.from&&n.from>iso0?"from "+esc(fmtD(n.from))+" · ":""}until ${esc(fmtD(n.until))}${act.includes(n.id)?" · <b>showing now</b>":n.until&&n.until<iso0?" · ended":" · not started"}${n.link?" · link: "+esc(n.link):""}</div></div><button type="button" class="btn ghost" data-nbdel="${esc(n.id)}">Remove</button></div>`).join(""):`<p class="note">No notices yet.</p>`;
+  for(const b of el.querySelectorAll("[data-nbdel]"))b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Press again to remove";setTimeout(()=>{delete b.dataset.sure;b.textContent="Remove"},4000);return}try{await db.doc("notices/"+b.dataset.nbdel).delete()}catch{b.textContent="Couldn't remove"}}}
+const fmtD=d=>d?new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}):"";
+$("#nbForm").onsubmit=async ev=>{ev.preventDefault();const m=$("#nbMsg");const text=$("#nb_text").value.trim(),until=$("#nb_until").value,from=$("#nb_from").value;
+  if(!text||!until){m.textContent="Add the notice and its last day.";return}if(from&&from>until){m.textContent="The last day is before the start.";return}
+  let link=$("#nb_link").value.trim();if(link&&!/^(https:\/\/|\/|#)/i.test(link))link="https://"+link.replace(/^http:\/\//i,"");
+  const now=new Date().toISOString();m.textContent="Saving…";
+  try{await db.collection("notices").add({text,kind:$("#nb_kind").value,link,from:from||"",until,added:now,updated:now});$("#nbForm").reset();m.textContent="Added. It's live now."}catch{m.textContent="Couldn't save that. Are you signed in?"}};
+
 
 function win(){
   if(when==="weekend"){const d=today.getDay();let f=d===6?today:d===0?add(today,-1):add(today,5-d);if(d===5)f=today;const to=add(f,2);return[f<today?today:f,to]}
@@ -1877,6 +1908,7 @@ $("#adminNote").textContent="Connecting…";
   db.collection("events").onSnapshot(s=>{clearTimeout(timer);dbEvents=s.docs.map(d=>{const e=d.data();return{...e,id:d.id,tags:Array.isArray(e.tags)?e.tags:[],dates:Array.isArray(e.dates)?e.dates:undefined,run:Array.isArray(e.run)?e.run:undefined}});render();renderMine()},()=>clearTimeout(timer));
   db.collection("biz").onSnapshot(s=>{dbBiz=s.docs.map(d=>({...d.data(),id:d.id}));renderBiz();if(lastPending)renderQueue(lastPending)},()=>{});
   db.collection("clubs").onSnapshot(s=>{dbClubs=s.docs.map(d=>({...d.data(),id:d.id}));renderClubs();renderClubChanges();if(lastPending)renderQueue(lastPending)},()=>{});
+  db.collection("notices").onSnapshot(s=>{dbNotices=s.docs.map(d=>({...d.data(),id:d.id}));renderNotices()},()=>{});
   if(canAdmin)db.collection("pending").onSnapshot(s=>{lastPending=s.docs;renderQueue(s.docs)},()=>{});
 })();
 }
